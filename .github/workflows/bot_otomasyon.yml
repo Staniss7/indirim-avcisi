@@ -1,38 +1,35 @@
 name: Indirim Avcisi Otomatik Tarama
 
 on:
+  # Her saat başı otomatik çalışır
+  schedule:
+    - cron: '0 * * * *'
 
-Her saat başı otomatik çalışır
-
-schedule:
-- cron: '0 * * * *'
-
-İstersen GitHub üzerinden tek tıkla manuel de başlatabilirsin
-
-workflow_dispatch:
+  # İstersen GitHub üzerinden tek tıkla manuel de başlatabilirsin
+  workflow_dispatch:
 
 permissions:
-contents: write
+  contents: write
 
 jobs:
-botu-calistir:
-runs-on: ubuntu-latest
+  botu-calistir:
+    runs-on: ubuntu-latest
 
-steps:
-  - name: Depoyu İndir
-    uses: actions/checkout@v4
+    steps:
+      - name: Depoyu İndir
+        uses: actions/checkout@v4
 
-  - name: Python Kurulumu
-    uses: actions/setup-python@v5
-    with:
-      python-version: '3.11'
+      - name: Python Kurulumu
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
 
-  - name: İndirim Botunu Çalıştır
-    run: python indirim_botu.py
+      - name: İndirim Botunu Çalıştır
+        run: python indirim_botu.py
 
-  - name: Güncel JSON Dosyasını Kaydet (Commit & Push)
-    run: |
-      git config --global user.name "Indirim Avcisi Bot"
-      git config --global user.email "bot@indirimavcisi.local"
-      git add bulunan_kuponlar.json
-      git diff --quiet && git diff --staged --quiet || (git commit -m "Otomatik kupon güncellemesi" && git push)
+      - name: Güncel JSON Dosyasını Kaydet (Commit & Push)
+        run: |
+          git config --global user.name "Indirim Avcisi Bot"
+          git config --global user.email "bot@indirimavcisi.local"
+          git add bulunan_kuponlar.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Otomatik kupon güncellemesi" && git push)
