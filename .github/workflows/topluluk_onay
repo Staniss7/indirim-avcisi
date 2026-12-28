@@ -1,4 +1,38 @@
-# ... existing code ...
+name: Topluluk Fırsat Onay Sistemi
+
+on:
+  issues:
+    types: [labeled, unlabeled]
+  # Actions sekmesinden tüm aktif onaylı Issue'ları tek seferde eşitlemek için
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  topluluk_guncelle:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.label.name == 'onaylandi' ||
+      github.event.label.name == 'onaylandı'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Onaylanan fırsatı topluluk_kuponlar.json dosyasına işle
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python - << 'PY'
+          import json
+          import os
           import re
           import urllib.error
           import urllib.request
@@ -24,7 +58,37 @@
 
 
           def temiz(val: str, max_len: int = 200) -> str:
-# ... existing code ...
+              s = re.sub(r"\s+", " ", str(val or "")).strip()
+              if s.lower() in BOS_DEGERLER:
+                  return ""
+              return s[:max_len]
+
+
+          def bolumleri_ayir(body: str) -> dict:
+              bolumler = {}
+              aktif_baslik = None
+              satirlar = []
+              for raw_line in str(body or "").replace("\r", "").split("\n"):
+                  if raw_line.strip().startswith("### "):
+                      if aktif_baslik is not None:
+                          bolumler[aktif_baslik] = "\n".join(satirlar).strip()
+                      aktif_baslik = raw_line.strip()[4:].strip().lower()
+                      satirlar = []
+                  elif aktif_baslik is not None:
+                      satirlar.append(raw_line)
+              if aktif_baslik is not None:
+                  bolumler[aktif_baslik] = "\n".join(satirlar).strip()
+              return bolumler
+
+
+          def alan_al(bolumler: dict, *anahtarlar) -> str:
+              for baslik, deger in bolumler.items():
+                  for anahtar in anahtarlar:
+                      if anahtar in baslik:
+                          return deger
+              return ""
+
+
           def son_tarih_bul(metin: str) -> str:
               if not metin:
                   return ""
@@ -68,7 +132,6 @@
               cikarilan = son_tarih_bul(f"{kayit.get('sart', '')} {kayit.get('baslik', '')}")
               if cikarilan:
                   return cikarilan < bugun_key
-              # Bitiş tarihi yoksa 30 gün güvenlik sınırı
               olusturma = str(kayit.get("tarih") or "").strip()
               if olusturma:
                   try:
@@ -79,13 +142,91 @@
                   except ValueError:
                       pass
               return False
-# ... existing code ...
+
+
+          def arsiv_yukle() -> list:
+              try:
+                  with open(DOSYA, "r", encoding="utf-8") as f:
+                      veri = json.load(f)
+                      return veri if isinstance(veri, list) else []
+              except (FileNotFoundError, json.JSONDecodeError):
+                  return []
+
+
+          def arsiv_kaydet(liste: list):
+              with open(DOSYA, "w", encoding="utf-8") as f:
+                  json.dump(liste[:200], f, ensure_ascii=False, indent=2)
+
+
+          def github_istek(url: str, method: str = "GET", payload=None):
+              token = os.environ.get("GITHUB_TOKEN", "")
+              headers = {
+                  "Accept": "application/vnd.github+json",
+                  "User-Agent": "indirim-avcisi-topluluk-bot",
+              }
+              if token:
+                  headers["Authorization"] = f"Bearer {token}"
+              data = None
+              if payload is not None:
+                  data = json.dumps(payload).encode("utf-8")
+                  headers["Content-Type"] = "application/json"
+              req = urllib.request.Request(url, data=data, headers=headers, method=method)
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as resp:
+                      raw = resp.read().decode("utf-8", errors="ignore")
+                      return json.loads(raw) if raw else None
+              except urllib.error.HTTPError as e:
+                  print(f"[!] GitHub API hatası ({method} {url}): {e.code}")
+                  return None
+              except Exception as e:
+                  print(f"[!] GitHub API bağlantı hatası: {e}")
+                  return None
+
+
+          def issue_kayda_donustur(issue: dict) -> dict:
+              bolumler = bolumleri_ayir(issue.get("body", ""))
+              issue_baslik = re.sub(r"^\[fırsat önerisi\]\s*", "", str(issue.get("title", "")), flags=re.IGNORECASE).strip()
+
+              kaynak = temiz(alan_al(bolumler, "mağaza", "magaza", "site"), 60)
+              if not kaynak and ":" in issue_baslik:
+                  kaynak = temiz(issue_baslik.split(":", 1)[0], 60)
+              kaynak = kaynak or "Topluluk"
+
+              kategori = temiz(alan_al(bolumler, "kategori"), 30).lower()
+              if kategori not in IZINLI_KATEGORILER:
+                  kategori = "pazaryeri"
+
+              baslik = temiz(alan_al(bolumler, "başlık", "baslik", "kampanya baş"), 160)
+              if not baslik:
+                  baslik = temiz(issue_baslik.split(":", 1)[1] if ":" in issue_baslik else issue_baslik, 160)
+
+              kod_ham = temiz(alan_al(bolumler, "indirim kodu", "kupon kodu", "kod"), 40).upper()
+              kodlar = [kod_ham] if kod_ham and re.fullmatch(r"[A-Z0-9\-]{3,32}", kod_ham) else []
+
               sart = temiz(alan_al(bolumler, "şart", "sart", "koşul", "kosul"), 140)
               bitis_ham = temiz(alan_al(bolumler, "bitiş", "bitis", "son tarih", "son kullan"), 40)
               son_tarih = son_tarih_bul(bitis_ham) or son_tarih_bul(sart)
 
               link_ham = temiz(alan_al(bolumler, "link", "url", "bağlant", "baglant"), 500)
-# ... existing code ...
+              link = link_ham if re.match(r"^https?://", link_ham, flags=re.IGNORECASE) else ""
+
+              olusturma = str(issue.get("created_at") or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+              return {
+                  "id": f"issue-{issue.get('number')}",
+                  "kaynak": kaynak,
+                  "kategori": kategori,
+                  "tur": "kupon" if kodlar else "kampanya",
+                  "baslik": baslik,
+                  "olasi_kodlar": kodlar,
+                  "sart": sart,
+                  "son_tarih": son_tarih,
+                  "link": link,
+                  "tarih": olusturma,
+                  "taranma_zamani": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
+                  "topluluk_onayli": True,
+              }
+
+
           event_name = os.environ.get("GITHUB_EVENT_NAME", "")
           event_path = os.environ.get("GITHUB_EVENT_PATH", "")
           repo = os.environ.get("GITHUB_REPOSITORY", "")
@@ -146,4 +287,16 @@
                   arsiv_kaydet(arsiv)
                   print(f"[-] Etiket kaldırıldı, siteden çıkarıldı: {item_id}")
           PY
-# ... existing code ...
+
+      - name: Değişiklikleri GitHub'a kaydet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          [ -f topluluk_kuponlar.json ] && git add topluluk_kuponlar.json || true
+          if ! git diff --cached --quiet; then
+            git commit -m "Topluluk fırsatları güncellendi"
+            git pull --rebase --autostash origin main || true
+            git push
+          else
+            echo "Değişiklik yok."
+          fi
