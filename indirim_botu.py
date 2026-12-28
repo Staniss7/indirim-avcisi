@@ -2,8 +2,8 @@ import re
 import json
 import urllib.request
 import urllib.error
-import xml.etree.ElementTree as ET
-from datetime import datetime
+from datetime import datetime, timedelta
+from email.utils import parsedate_to_datetime
 from typing import List, Dict
 
 # ==============================================================================
@@ -72,6 +72,17 @@ TELEGRAM_KANALLARI = [
     "ucuzlukfirsatlari",
     "bedavafirsat",
     "gununfirsatlari"
+]
+
+# Doğrudan HTML olarak taranacak kampanya ve kupon web siteleri
+WEB_SITELERI = [
+    {"isim": "Teknosa Kampanyalar", "url": "https://www.teknosa.com/kampanyalar"},
+    {"isim": "Tatilsepeti Kampanyalar", "url": "https://www.tatilsepeti.com/kampanya"},
+    {"isim": "KuponCepte", "url": "https://www.kuponcepte.com.tr"},
+    {"isim": "Kuponla (Market)", "url": "https://kuponla.com/kategori/market/"},
+    {"isim": "İndirim.in (Market & Gıda)", "url": "https://indirimkodu.indirim.in/kategori/market-gida"},
+    {"isim": "İndirimKuponum (Market)", "url": "https://indirimkuponum.net/kupon-kategorisi/market/"},
+    {"isim": "KuponBurada (Market & Gıda)", "url": "https://www.kuponburada.com/kategori/market-gida/"}
 ]
 
 # ==============================================================================
@@ -202,42 +213,112 @@ def telegram_kanalini_tara(kanal_adi: str) -> List[Dict]:
                     "baslik": temiz_mesaj[:120] + ("..." if len(temiz_mesaj) > 120 else ""),
                     "olasi_kodlar": kodlar,
                     "link": url,
-                    "tarih": datetime.now().strftime("%Y-%m-%d"),
+                    "tarih": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
                     "taranma_zamani": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 }
                 bulunan_firsatlar.append(firsat)
 
-    except urllib.error.HTTPError as e:
-        print(f"[!] Telegram HTTP Hatası (@{kanal_adi}): {e.code} - {e.reason}")
     except Exception as e:
         print(f"[!] Telegram tarama hatası (@{kanal_adi}): {e}")
 
     return bulunan_firsatlar
 
 
-def demo_test_calistir():
+def web_sitesi_tara(site_adi: str, site_url: str) -> List[Dict]:
     """
-    İnternet bağlantısı veya site engeli olması durumunda Regex algoritmasının
-    nasıl çalıştığını görmek için örnek verilerle test yapar.
+    Belirtilen kampanya veya kupon web sitesinin HTML sayfasını tarar,
+    başlık/link ikililerini ve olası indirim kodlarını ayıklar.
     """
-    print("\n--- SİMÜLASYON / ALGORİTMA TESTİ ---")
-    ornek_paylasimlar = [
-        "Yemeksepeti'nde 150 TL ve üzeri siparişlerde 50 TL indirim! Kod: YEMEK50",
-        "Trendyol Süper Lig özel fırsatı, sepette kupon: TREND2026 kullanarak %15 indirim alın.",
-        "Hepsiburada elektronik ürünlerde geçerli promosyon kodu: HBTECH100 sadece bugün geçerli.",
-        "GetirYemek ilk siparişe özel SEPETTE80 kodu aktif oldu!"
-    ]
+    bulunan_firsatlar = []
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7"
+    }
+    anahtar_kelimeler = ["indirim", "kupon", "kod", "kampanya", "fırsat", "tl", "%", "bedava", "hediye", "taksit"]
 
-    for i, metin in enumerate(ornek_paylasimlar, 1):
-        kodlar = metinden_kod_cikar(metin)
-        print(f"{i}. Metin: {metin}")
-        print(f"   -> Yakalanan Kod(lar): {kodlar}\n")
+    try:
+        print(f"[*] Web sitesi taranıyor: '{site_adi}' ({site_url})")
+        istek = urllib.request.Request(site_url, headers=headers)
+        with urllib.request.urlopen(istek, timeout=15) as yanit:
+            html_icerik = yanit.read().decode("utf-8", errors="ignore")
+
+        # <a href="...">...</a> bloklarını yakala
+        link_eslesmeleri = re.findall(r'<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', html_icerik, re.DOTALL | re.IGNORECASE)
+        gorulen_basliklar = set()
+
+        for href, icerik in link_eslesmeleri:
+            # HTML etiketlerini ve fazla boşlukları temizle
+            temiz_baslik = re.sub(r"<[^>]+>", " ", icerik)
+            temiz_baslik = re.sub(r"\s+", " ", temiz_baslik).strip()
+
+            # Çok kısa veya çok uzun alakasız linkleri atla
+            if len(temiz_baslik) < 18 or len(temiz_baslik) > 140:
+                continue
+            if temiz_baslik in gorulen_basliklar:
+                continue
+
+            if any(k in temiz_baslik.lower() for k in anahtar_kelimeler):
+                gorulen_basliklar.add(temiz_baslik)
+                tam_link = href
+                if href.startswith("/"):
+                    temel = re.match(r"^(https?://[^/]+)", site_url)
+                    if temel:
+                        tam_link = temel.group(1) + href
+
+                kodlar = metinden_kod_cikar(temiz_baslik)
+                bulunan_firsatlar.append({
+                    "kaynak": site_adi,
+                    "baslik": temiz_baslik,
+                    "olasi_kodlar": kodlar,
+                    "link": tam_link if tam_link.startswith("http") else site_url,
+                    "tarih": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                    "taranma_zamani": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                })
+
+                # Her siteden en güncel/alakalı 12 fırsatı al (şişmeyi önlemek için)
+                if len(bulunan_firsatlar) >= 12:
+                    break
+
+        print(f"[+] '{site_adi}' üzerinden {len(bulunan_firsatlar)} fırsat bulundu.")
+    except urllib.error.HTTPError as e:
+        print(f"[!] HTTP Engeli/Hatası ({site_adi}): {e.code} - {e.reason}")
+    except Exception as e:
+        print(f"[!] Web sitesi tarama hatası ({site_adi}): {e}")
+
+    return bulunan_firsatlar
+
+
+def tarih_son_1_ay_mi(tarih_str: str, gun_siniri: int = 30) -> bool:
+    """
+    Verilen tarih bilgisinin son 1 ay (30 gün) içinde olup olmadığını kontrol eder.
+    Tarih parse edilemezse (ör: 'Bugün', 'Yeni') güncel kabul eder.
+    """
+    if not tarih_str:
+        return True
+    sinir = datetime.now() - timedelta(days=gun_siniri)
+    temiz = tarih_str.strip()
+    try:
+        dt = parsedate_to_datetime(temiz)
+        if dt.tzinfo is not None:
+            dt = dt.replace(tzinfo=None)
+        return dt >= sinir
+    except Exception:
+        pass
+
+    for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d"):
+        try:
+            dt = datetime.strptime(temiz[:19], fmt)
+            return dt >= sinir
+        except ValueError:
+            continue
+    return True
 
 
 def sonuclari_kaydet(veriler: List[Dict], dosya_adi: str = "bulunan_kuponlar.json"):
     """
-    Eski bulunan_kuponlar.json verilerini korur, yeni gelen ve daha önce eklenmemiş
-    fırsatları listenin en üstüne ekleyerek biriktirir (en fazla 200 güncel kayıt).
+    Eski bulunan_kuponlar.json verilerini korur, son 1 ay (30 gün) dışındaki eski
+    kayıtları temizler ve yeni gelen fırsatları listenin en üstüne ekleyerek biriktirir.
     """
     eski_veriler = []
     try:
@@ -255,17 +336,25 @@ def sonuclari_kaydet(veriler: List[Dict], dosya_adi: str = "bulunan_kuponlar.jso
 
     yeni_eklenenler = []
     for firsat in veriler:
+        if not tarih_son_1_ay_mi(firsat.get("tarih", "")):
+            continue
         anahtar = (firsat.get("kaynak", ""), firsat.get("baslik", ""))
         if anahtar not in mevcut_anahtarlar:
             yeni_eklenenler.append(firsat)
             mevcut_anahtarlar.add(anahtar)
 
-    birlesik_liste = (yeni_eklenenler + eski_veriler)[:200]
+    # Eski veriler içinden de son 1 ay içinde olanları tut
+    guncel_eski_veriler = [
+        v for v in eski_veriler
+        if tarih_son_1_ay_mi(v.get("tarih", "") or v.get("taranma_zamani", ""))
+    ]
+
+    birlesik_liste = (yeni_eklenenler + guncel_eski_veriler)[:200]
 
     try:
         with open(dosya_adi, "w", encoding="utf-8") as f:
             json.dump(birlesik_liste, f, ensure_ascii=False, indent=4)
-        print(f"[✓] {len(yeni_eklenenler)} yeni fırsat eklendi. Toplam arşiv: {len(birlesik_liste)} kayıt ('{dosya_adi}').")
+        print(f"[✓] {len(yeni_eklenenler)} yeni fırsat eklendi. Son 1 aya ait toplam: {len(birlesik_liste)} kayıt ('{dosya_adi}').")
     except IOError as e:
         print(f"[!] Dosya kaydetme hatası: {e}")
 
@@ -290,6 +379,11 @@ if __name__ == "__main__":
     for kanal in TELEGRAM_KANALLARI:
         tg_sonuc = telegram_kanalini_tara(kanal)
         tum_sonuclar.extend(tg_sonuc)
+
+    # 1.6. Özel eklenen kampanya ve kupon web sitelerini tara
+    for site in WEB_SITELERI:
+        web_sonuc = web_sitesi_tara(site["isim"], site["url"])
+        tum_sonuclar.extend(web_sonuc)
 
     # 2. Eğer gerçek kaynaklardan sonuç geldiyse ekrana yazdır ve kaydet
     if tum_sonuclar:
