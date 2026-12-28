@@ -185,7 +185,7 @@
         // GitHub raw linkini aşağıdaki tırnakların içine yapıştır:
         // Örn: "https://raw.githubusercontent.com/KULLANICI_ADIN/indirim-avcisi/main/bulunan_kuponlar.json"
         // =========================================================================
-        const CANLI_JSON_URL = "https://raw.githubusercontent.com/Staniss7/indirim-avcisi/refs/heads/main/bulunan_kuponlar.json";
+        const CANLI_JSON_URL = "";
 
         // Varsayılan Demo Veriler (Canlı URL boşsa veya ulaşılamazsa gösterilir)
         let coupons = [
@@ -239,6 +239,30 @@
         let currentTab = "all";
         let favorites = JSON.parse(localStorage.getItem("indirim_favs") || "[]");
         let votedItems = {};
+
+        // Kaynağa göre ikon ve renk seçimi
+        function getStyleForSource(source = "") {
+            const s = source.toLowerCase();
+            if (s.includes("yemek") || s.includes("getir")) {
+                return { icon: "fa-utensils", bg: "bg-rose-100 text-rose-600 dark:bg-rose-900/40 dark:text-rose-300" };
+            }
+            if (s.includes("trendyol") || s.includes("giyim") || s.includes("moda")) {
+                return { icon: "fa-bag-shopping", bg: "bg-orange-100 text-orange-600 dark:bg-orange-900/40 dark:text-orange-300" };
+            }
+            if (s.includes("hepsiburada") || s.includes("teknosa") || s.includes("amazon") || s.includes("tech") || s.includes("shiftdelete") || s.includes("webtekno")) {
+                return { icon: "fa-laptop", bg: "bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-300" };
+            }
+            if (s.includes("market") || s.includes("gıda") || s.includes("migros")) {
+                return { icon: "fa-cart-shopping", bg: "bg-emerald-100 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-300" };
+            }
+            if (s.includes("tatil")) {
+                return { icon: "fa-plane", bg: "bg-sky-100 text-sky-600 dark:bg-sky-900/40 dark:text-sky-300" };
+            }
+            if (s.includes("telegram")) {
+                return { icon: "fa-paper-plane", bg: "bg-indigo-100 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300" };
+            }
+            return { icon: "fa-tag", bg: "bg-amber-100 text-amber-600 dark:bg-amber-900/40 dark:text-amber-300" };
+        }
 
         // Karanlık Mod
         function toggleDarkMode() {
@@ -352,6 +376,9 @@
                 showToast("Raporunuz kaydedildi. 👎");
             }
             votedItems[id] = true;
+            renderCoupons();
+        }
+
         // Tarih kontrolü: Sadece son 1 ay (30 gün) içindeki kampanyaları göster
         function isWithinLastMonth(item) {
             const rawDate = item.tarih || item.taranma_zamani || "";
