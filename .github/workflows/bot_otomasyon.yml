@@ -1,48 +1,41 @@
 name: İndirim Avcısı Bot (12:00 Tarama / 00:00 Temizlik)
 
 on:
-schedule:
-# 09:00 UTC = 12:00 TSİ (Seçili 12 siteyi tam tara)
-- cron: '0 9 * * *'
-# 21:00 UTC = 00:00 TSİ (Sadece tarihi geçmiş kayıtları temizle)
-- cron: '0 21 * * *'
+  schedule:
+    # 09:00 UTC = 12:00 TSİ (Seçili 12 siteyi tam tara)
+    - cron: '0 9 * * *'
+    # 21:00 UTC = 00:00 TSİ (Sadece tarihi geçmiş kayıtları temizle)
+    - cron: '0 21 * * *'
+  # Actions sekmesinden istediğin an elle de test edebilirsin
+  workflow_dispatch:
+# ... existing code ...
+      - name: Playwright (JS sayfaları için opsiyonel tarayıcı) kur
+        if: github.event.schedule != '0 21 * * *'
+        continue-on-error: true
+        run: |
+          pip install --quiet playwright
+          playwright install chromium
 
-Actions sekmesinden istediğin an elle de test edebilirsin
+      - name: Tarihi geçmiş kayıtları temizle (00:00 TSİ)
+        if: github.event.schedule == '0 21 * * *'
+        run: python indirim_botu.py --temizle
 
-workflow_dispatch:
-
-... existing code ...
-
-  - name: Playwright (JS sayfaları için opsiyonel tarayıcı) kur
-    if: github.event.schedule != '0 21 * * *'
-    continue-on-error: true
-    run: |
-      pip install --quiet playwright
-      playwright install chromium
-
-  - name: Tarihi geçmiş kayıtları temizle (00:00 TSİ)
-    if: github.event.schedule == '0 21 * * *'
-    run: python indirim_botu.py --temizle
-
-  - name: Seçili 12 siteyi tara (AI API tanımlıysa AI doğrudan okur)
-    if: github.event.schedule != '0 21 * * *'
-    env:
-      USE_PLAYWRIGHT: 'auto'
-
-
-... existing code ...
-
-  - name: Yeni sonuçları GitHub'a kaydet
-    run: |
-      git config user.name "github-actions[bot]"
-      git config user.email "github-actions[bot]@users.noreply.github.com"
-      [ -f bulunan_kuponlar.json ] && git add bulunan_kuponlar.json || true
-      [ -f topluluk_kuponlar.json ] && git add topluluk_kuponlar.json || true
-      [ -f ai_elenenler.json ] && git add ai_elenenler.json || true
-      if ! git diff --cached --quiet; then
-        git commit -m "Otomatik güncelleme: fırsatlar/temizlik işlendi"
-        git pull --rebase --autostash origin main || true
-        git push
-      else
-        echo "Bugün değişiklik yok."
-      fi
+      - name: Seçili 12 siteyi tara (AI API tanımlıysa AI doğrudan okur)
+        if: github.event.schedule != '0 21 * * *'
+        env:
+          USE_PLAYWRIGHT: 'auto'
+# ... existing code ...
+      - name: Yeni sonuçları GitHub'a kaydet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          [ -f bulunan_kuponlar.json ] && git add bulunan_kuponlar.json || true
+          [ -f topluluk_kuponlar.json ] && git add topluluk_kuponlar.json || true
+          [ -f ai_elenenler.json ] && git add ai_elenenler.json || true
+          if ! git diff --cached --quiet; then
+            git commit -m "Otomatik güncelleme: fırsatlar/temizlik işlendi"
+            git pull --rebase --autostash origin main || true
+            git push
+          else
+            echo "Bugün değişiklik yok."
+          fi
