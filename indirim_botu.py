@@ -3,189 +3,144 @@ import os
 import sys
 import json
 import html
-import imaplib
-import email
-import base64
+import time
+import gzip
+import zlib
+import hashlib
 import urllib.request
 import urllib.parse
 import urllib.error
-import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
-from email.header import decode_header
-from email.utils import parsedate_to_datetime
-from typing import Dict, List, Optional, Tuple
+from html.parser import HTMLParser
+from typing import Dict, List, Optional, Set, Tuple
 
 # ==============================================================================
 # GENEL AYARLAR
 # ==============================================================================
+# Türkiye kalıcı olarak UTC+3 kullanır (GitHub Actions UTC saatinde çalışır)
+TURKIYE_TZ = timezone(timedelta(hours=3))
+
 KULLANICI_AJANI = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) "
-    "Chrome/128.0.0.0 Safari/537.36"
+    "Chrome/131.0.0.0 Safari/537.36"
 )
 
 DOSYA_ADI = "bulunan_kuponlar.json"
 AI_ELENENLER_DOSYASI = "ai_elenenler.json"
-SON_GUN_LIMITI = 30          # Sadece son 1 ay (30 gün) içindeki fırsatlar tutulur
-MAX_ARSIV_BOYUTU = 250       # Dosyanın gereksiz şişmesini önler
-MIN_CANLILIK_SKORU = 20      # Bu skorun altındaki ölü/geçersiz fırsatlar elenir
+SON_GUN_LIMITI = 30          # Sadece son 30 gün içindeki fırsatlar tutulur
+MAX_ARSIV_BOYUTU = 300       # Dosyanın gereksiz şişmesini önler
+SITE_BASINA_MAX_FIRSAT = 15  # Her siteden tek taramada alınacak maksimum fırsat
+USE_PLAYWRIGHT = os.environ.get("USE_PLAYWRIGHT", "auto").strip().lower()  # auto | always | off
+AI_SAYFA_MAX_KARAKTER = 14000
 
-# Gemini AI ayarları (gemini-2.5-flash emekliye ayrıldığı için güncel varsayılan)
+# Esnek AI Editör ayarları (OpenAI uyumlu tüm API'ler veya Gemini desteklenir)
+OPENAI_BASE_URL_DEFAULT = "https://api.openai.com/v1"
+OPENAI_MODEL_DEFAULT = "gpt-4o-mini"
 GEMINI_MODEL_DEFAULT = "gemini-3.5-flash-lite"
 AI_EDITOR_PARTI_BOYUTU = 12
-AI_EDITOR_MAX_PARTI = 2      # Kota koruması: her 15 dk'lık turda en fazla 24 yeni kayıt
+AI_EDITOR_MAX_PARTI = 3      # Günlük tek çalışmada en fazla 36 yeni kayıt AI'dan geçer
 
-# Kod yakalayıcının yanlışlıkla kod sanmaması gereken kelimeler
-YASAKLI_KELIMELER = {
-    "KODU", "KUPON", "KUPONU", "INDIRIM", "İNDİRİM", "KAMPANYA", "FIRSAT",
-    "SEPETTE", "SEPET", "OZEL", "ÖZEL", "YENI", "YENİ", "UCRETSIZ", "ÜCRETSİZ",
-    "KARGO", "BEDAVA", "HEMEN", "SIMDI", "ŞİMDİ", "TIKLA", "DETAY", "DAKIKA",
-    "SAAT", "GUNLUK", "AKTIF", "GECERLI", "SINIRLI", "STOK", "SONRA", "ONCE",
-    "DAHA", "YUZDE", "ADET", "URUN", "URUNLER", "MARKA", "MAGAZA", "ONLINE",
-    "MOBIL", "UYGULAMA", "HTTPS", "HTTP", "HTML", "JSON", "RSS", "ATOM", "XML",
-    "YOUTUBE", "TELEGRAM", "REDDIT", "GOOGLE", "TRENDYOL", "HEPSIBURADA",
-    "YEMEKSEPETI", "GETIR", "AMAZON", "TEKNOSA", "PAPARA", "NAYS", "TOSLA",
-    "ENPARA", "MIGROS", "TATILSEPETI", "STEAM", "EPIC", "GAMES", "TURKIYE",
-    "OCAK", "SUBAT", "MART", "NISAN", "MAYIS", "HAZIRAN", "TEMMUZ", "AGUSTOS",
-    "EYLUL", "EKIM", "KASIM", "ARALIK", "PAZARTESI", "SALI", "CARSAMBA",
-    "PERSEMBE", "CUMA", "CUMARTESI", "PAZAR", "TL", "TRY", "USD", "EUR",
-    "CASHBACK", "IADE", "İADE", "INDIRIMLER", "FIYAT", "FİYAT", "GARANTI",
-    "BONUS", "AXESS", "WORLD", "MAXIMUM", "KART", "BANKA", "GIRIS", "CIKIS"
+# ==============================================================================
+# TARANACAK SİTELER (Sadece senin gönderdiğin 12 site)
+# Format: ("Görünen Ad", "https://...", "kategori", "sayfa_tipi")
+# kategori  : teknoloji | pazaryeri | giyim | spor
+# sayfa_tipi: kampanya | outlet | detay
+# ==============================================================================
+WEB_SITELERI: List[Tuple[str, str, str, str]] = [
+    ("Teknosa Kampanyalar", "https://www.teknosa.com/kampanyalar", "teknoloji", "kampanya"),
+    ("Teknosa Outlet", "https://www.teknosa.com/outlet?sort=bestSellerPoint-desc", "teknoloji", "outlet"),
+    ("Vatan Bilgisayar Outlet", "https://www.vatanbilgisayar.com/outlet", "teknoloji", "outlet"),
+    ("Vatan Web'e Özel", "https://www.vatanbilgisayar.com/webeozel-urunler?page=2", "teknoloji", "outlet"),
+    ("Amazon Depo Fırsatları", "https://www.amazon.com.tr/s?i=warehouse-deals&srs=44219324031&bbn=44219324031&rh=n%3A44219324031%2Cp_98%3A21345978031%2Cp_n_free_shipping_eligible%3A21345962031&s=popularity-rank&rnid=21345949031", "pazaryeri", "outlet"),
+    ("Hepsiburada Kampanyalar", "https://www.hepsiburada.com/kampanyalar", "pazaryeri", "kampanya"),
+    ("N11 Süper Fırsatlar", "https://www.n11.com/super-firsatlar", "pazaryeri", "kampanya"),
+    ("Pazarama İlk Alışveriş", "https://www.pazarama.com/kampanya/ilk-alisverise-kupon", "pazaryeri", "detay"),
+    ("Pazarama Fırsatlar", "https://www.pazarama.com/firsatlar", "pazaryeri", "kampanya"),
+    ("Decathlon İndirimleri", "https://www.decathlon.com.tr/deals/spor-indirimleri", "spor", "outlet"),
+    ("Boyner Outlet", "https://www.boyner.com.tr/outlet-x-c3357225", "giyim", "outlet"),
+    ("Columbia İndirim", "https://www.columbia.com.tr/indirim", "giyim", "outlet"),
+]
+
+# Kod yakalayıcının yanlışlıkla kod sanmaması gereken genel kelimeler
+YASAKLI_KELIMELER: Set[str] = {
+    "KODU", "KODUN", "KODUNU", "KUPON", "KUPONU", "KUPONLAR", "KUPONLARI",
+    "INDIRIM", "İNDİRİM", "INDIRIMI", "INDIRIMLER", "INDIRIMLI", "KAMPANYA",
+    "KAMPANYASI", "KAMPANYALAR", "FIRSAT", "FIRSATI", "FIRSATLARI", "SEPETTE",
+    "SEPET", "SEPETI", "SEPETINIZDE", "OZEL", "ÖZEL", "YENI", "YENİ", "UCRETSIZ",
+    "ÜCRETSİZ", "KARGO", "BEDAVA", "HEMEN", "SIMDI", "ŞİMDİ", "TIKLA", "DETAY",
+    "DETAYI", "DAKIKA", "SAAT", "GUNLUK", "GUNCEL", "AKTIF", "GECERLI", "SINIRLI",
+    "STOK", "SONRA", "ONCE", "DAHA", "YUZDE", "ADET", "URUN", "URUNLER", "URUNDE",
+    "MARKA", "MAGAZA", "ONLINE", "MOBIL", "UYGULAMA", "HTTPS", "HTTP", "HTML",
+    "JSON", "TRENDYOL", "HEPSIBURADA", "YEMEKSEPETI", "GETIR", "AMAZON", "TEKNOSA",
+    "MIGROS", "CARREFOUR", "CARREFOURSA", "TATILSEPETI", "TURKIYE", "OCAK", "SUBAT",
+    "MART", "NISAN", "MAYIS", "HAZIRAN", "TEMMUZ", "AGUSTOS", "EYLUL", "EKIM",
+    "KASIM", "ARALIK", "PAZARTESI", "SALI", "CARSAMBA", "PERSEMBE", "CUMA",
+    "CUMARTESI", "PAZAR", "TRY", "USD", "EUR", "CASHBACK", "IADE", "İADE",
+    "FIYAT", "FİYAT", "GARANTI", "BONUS", "AXESS", "WORLD", "MAXIMUM", "KART",
+    "BANKA", "GIRIS", "CIKIS", "YAZIN", "YAZARAK", "KULLANIN", "ALIN", "HEPSI",
+    "GOSTER", "TUMU", "EKLE", "PAYLAS", "DEVAM", "DEVAMI", "KAZAN", "KAZANIN",
+    "KADAR", "UZERI", "VE", "ILE", "ICIN", "BU", "HER", "TEK", "ILK", "NET",
+    "PROMO",
+    "PROMOSYON", "ODEME", "SAYFASINDA", "ALANINA", "GIRIN", "KOPYALA", "KOPYALAYIN",
+    "GORE", "TARIHINE", "DAHIL", "HARIC", "GECEN", "OLARAK", "YADA", "VEYA",
+    "OUTLET", "WEBE", "SUPER", "PAZARAMA", "BOYNER", "COLUMBIA", "DECATHLON",
+    "VATAN", "BILGISAYAR", "STOKTA", "SEPETE", "INCELE", "FILTRE", "FILTER",
+    "PLUS", "PRIME", "ERKEK", "KADIN", "COCUK", "UNISEX", "BEDEN", "RENK",
 }
 
-# Canlılık skoru metin sinyalleri
-POZITIF_SINYALLER = [
-    "çalıştı", "calisti", "eyvallah", "kaptım", "kaptim",
-    "oldu", "geçerli", "gecerli", "aktif", "teşekkür", "tesekkur"
-]
-NEGATIF_SINYALLER = [
-    "bitti", "limit doldu", "geçersiz", "gecersiz", "olmuyor",
-    "tükendi", "tukendi", "kapandı", "kapandi", "süresi doldu", "sona erdi"
-]
+TURKCE_AYLAR: Dict[str, int] = {
+    "ocak": 1, "oca": 1,
+    "şubat": 2, "subat": 2, "şub": 2, "sub": 2,
+    "mart": 3, "mar": 3,
+    "nisan": 4, "nis": 4,
+    "mayıs": 5, "mayis": 5, "may": 5,
+    "haziran": 6, "haz": 6,
+    "temmuz": 7, "tem": 7,
+    "ağustos": 8, "agustos": 8, "ağu": 8, "agu": 8,
+    "eylül": 9, "eylul": 9, "eyl": 9,
+    "ekim": 10, "eki": 10,
+    "kasım": 11, "kasim": 11, "kas": 11,
+    "aralık": 12, "aralik": 12, "ara": 12,
+}
+
+KAMPANYA_ANAHTARLARI = (
+    "indirim", "kupon", "kampanya", "fırsat", "firsat", "cashback",
+    "hediye", "taksit", "iade", "ücretsiz", "kargo", "bedava",
+    "sepette", "₺", "tl", "%", "kod", "alana", "al 1 öde", "al 3 öde",
+    "outlet", "web'e özel", "webe özel", "süper fırsat", "depo", "warehouse",
+)
+
+MENU_GURULTUSU = {
+    "giriş yap", "kayıt ol", "üye ol", "sepetim", "hesabım", "iletişim",
+    "hakkımızda", "gizlilik politikası", "çerez politikası", "kullanım şartları",
+    "kullanım koşulları", "ana sayfa", "anasayfa", "tümü", "tümünü gör",
+    "devamını oku", "devamı", "kodu aç", "kodu al", "kodu göster",
+    "kampanyayı göster", "kampanyaya git", "mağazaya git", "ürünleri gör",
+    "kampanya koşulları", "abone ol", "daha fazla kupon", "daha fazla marka",
+    "doğrulama politikası", "sorumluluk reddi", "kod öner", "kupon gönder",
+    "tüm kategoriler", "tüm markalar", "tüm kuponlar", "tüm aktüeller",
+    "sizi arayalım", "biz sizi arayalım", "bizi takip edin", "kategoriler",
+    "markalar", "mağazalar", "keşfet", "popüler markalar", "detayı gör",
+    "paylaş", "çalıştı mı?", "tekrar dene",
+}
+
+SURESI_DOLAN_BOLUM_ISARETLERI = (
+    "kaçırdığınız fırsatlar",
+    "süresi dolan fırsatlar",
+    "süresi dolmuş fırsatlar",
+    "son günü geçen fırsatlar",
+    "geçmiş kampanyalar",
+)
 
 # ==============================================================================
-# KAYNAK LİSTELERİ (İstediğin gibi ekleme/çıkarma yapabilirsin)
+# TARİH, METİN VE TEKİLLEŞTİRME YARDIMCILARI
 # ==============================================================================
 
-# 1) Derin Google Haberler RSS (when:7d + oran/TL filtreleri) & Teknoloji RSS
-RSS_KAYNAKLARI: List[Tuple[str, str, str, str]] = [
-    (
-        "Trendyol (Haberler)",
-        "https://news.google.com/rss/search?q=trendyol+(indirim+kodu+OR+kupon+OR+sepette)+when:7d&hl=tr&gl=TR&ceid=TR:tr",
-        "genel", ""
-    ),
-    (
-        "Hepsiburada (Haberler)",
-        "https://news.google.com/rss/search?q=hepsiburada+(indirim+kodu+OR+kupon+OR+sepette)+when:7d&hl=tr&gl=TR&ceid=TR:tr",
-        "genel", ""
-    ),
-    (
-        "Yemeksepeti (Haberler)",
-        "https://news.google.com/rss/search?q=yemeksepeti+(indirim+kodu+OR+kupon+OR+TL)+when:7d&hl=tr&gl=TR&ceid=TR:tr",
-        "genel", ""
-    ),
-    (
-        "Getir (Haberler)",
-        "https://news.google.com/rss/search?q=getir+(indirim+kodu+OR+kampanya+OR+TL)+when:7d&hl=tr&gl=TR&ceid=TR:tr",
-        "genel", ""
-    ),
-    (
-        "Amazon TR (Haberler)",
-        "https://news.google.com/rss/search?q=%22amazon+türkiye%22+OR+%22amazon.com.tr%22+(indirim+OR+kupon+OR+fırsat)+when:7d&hl=tr&gl=TR&ceid=TR:tr",
-        "genel", ""
-    ),
-    (
-        "N11 & Migros (Haberler)",
-        "https://news.google.com/rss/search?q=(n11+OR+migros)+(indirim+kodu+OR+kupon+OR+kampanya)+when:7d&hl=tr&gl=TR&ceid=TR:tr",
-        "genel", ""
-    ),
-    (
-        "Banka & Cashback (Haberler)",
-        "https://news.google.com/rss/search?q=(papara+OR+nays+OR+tosla+OR+enpara)+(cashback+OR+iade+OR+kampanya)+when:7d&hl=tr&gl=TR&ceid=TR:tr",
-        "genel", "Cashback"
-    ),
-    (
-        "Yılbaşı 2027 (Haberler)",
-        "https://news.google.com/rss/search?q=(yılbaşı+OR+2027+OR+%22yıl+sonu%22)+(indirim+OR+kupon+OR+kampanya)+when:7d&hl=tr&gl=TR&ceid=TR:tr",
-        "yilbasi", "Yılbaşı 2027"
-    ),
-    (
-        "Ekşi Sözlük (İndirim)",
-        "https://news.google.com/rss/search?q=site:eksisozluk.com+(indirim+kodu+OR+kupon)&hl=tr&gl=TR&ceid=TR:tr",
-        "genel", "Topluluk"
-    ),
-    (
-        "Boşa Çıkan Kod Arama",
-        "https://news.google.com/rss/search?q=(%22kullanmayacak+olan%22+OR+%22boşa+çıkacak%22)+(kod+OR+kupon)+when:7d&hl=tr&gl=TR&ceid=TR:tr",
-        "bosa_cikacak", "Boşa Çıkan Kod"
-    ),
-    ("ShiftDelete.Net", "https://shiftdelete.net/feed", "genel", ""),
-    ("Webtekno", "https://www.webtekno.com/rss.xml", "genel", ""),
-]
+def simdi_tr() -> datetime:
+    """Türkiye yerel saatini (UTC+3) saat dilimi bilgisi olmadan döndürür."""
+    return datetime.now(TURKIYE_TZ).replace(tzinfo=None)
 
-# 2) Google Alerts RSS/Atom linkleri (istersen oluşturup buraya yapıştır)
-GOOGLE_ALERTS_RSS: List[Tuple[str, str]] = [
-    # ("Google Alert - Kupon", "https://www.google.com/alerts/feeds/..."),
-]
-
-# 3) YouTube RSS kanalları (kanal_id bulup ekleyebilirsin)
-YOUTUBE_KANALLARI: List[Tuple[str, str]] = [
-    # ("Örnek Kanal", "https://www.youtube.com/feeds/videos.xml?channel_id=UC..."),
-]
-
-# 4) Podcast Show Notes RSS akışları
-PODCAST_RSS: List[Tuple[str, str]] = [
-    # ("Örnek Podcast", "https://..."),
-]
-
-# 5) Herkese açık Telegram kanalları ('@' işareti olmadan yazılır)
-TELEGRAM_KANALLARI: List[str] = [
-    "bayanaktuel",
-    "firsatlarco",
-]
-
-# 6) Doğrudan taranacak kampanya, kupon ve cashback web siteleri
-WEB_SITELERI: List[Tuple[str, str]] = [
-    ("Teknosa Kampanyalar", "https://www.teknosa.com/kampanyalar"),
-    ("Tatilsepeti Kampanya", "https://www.tatilsepeti.com/kampanya"),
-    ("KuponCepte", "https://www.kuponcepte.com.tr"),
-    ("Kuponla (Market)", "https://kuponla.com/kategori/market/"),
-    ("İndirim.in (Market & Gıda)", "https://indirimkodu.indirim.in/kategori/market-gida"),
-    ("İndirimKuponum (Market)", "https://indirimkuponum.net/kupon-kategorisi/market/"),
-    ("KuponBurada (Market & Gıda)", "https://www.kuponburada.com/kategori/market-gida/"),
-    ("Papara Cashback", "https://www.papara.com/cashback"),
-    ("Nays Kampanyalar", "https://www.naysapp.com.tr/firsatlar"),
-    ("Tosla Kampanyalar", "https://tosla.com/kampanyalar"),
-    ("Enpara Kampanyalar", "https://www.qnbfinansbank.enpara.com/kampanyalar"),
-]
-
-# 7) Reddit JSON API kaynakları
-REDDIT_KAYNAKLARI: List[Tuple[str, str]] = [
-    (
-        "Reddit (r/Turkey)",
-        "https://www.reddit.com/r/Turkey/search.json?q=indirim+OR+kupon+OR+kampanya+OR+cashback&restrict_sr=1&sort=new&t=month&limit=20"
-    ),
-]
-
-# 8) Sitemap erken uyarı sistemi
-SITEMAP_KAYNAKLARI: List[Tuple[str, str]] = [
-    ("Teknosa (Sitemap)", "https://www.teknosa.com/sitemap.xml"),
-    ("Tatilsepeti (Sitemap)", "https://www.tatilsepeti.com/sitemap.xml"),
-]
-
-# 9) Her zaman çalışan davet / referans kodların (kendi kodlarını ekleyebilirsin)
-DAVET_KODLARI: List[Dict] = [
-    # {
-    #     "kaynak": "Davet - Papara",
-    #     "baslik": "Arkadaşını getir kampanyasıyla yeni üyelere özel ödül!",
-    #     "olasi_kodlar": ["DAVETKODUN"],
-    #     "link": "https://www.papara.com",
-    # },
-]
-
-# ==============================================================================
-# YARDIMCI FONKSİYONLAR
-# ==============================================================================
 
 def simdi_utc_str() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
@@ -201,24 +156,49 @@ def html_temizle(metin: str) -> str:
     return temiz
 
 
-def turkce_tarih_metni() -> str:
-    aylar = [
-        "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
-        "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
-    ]
-    simdi = datetime.now()
-    return f"{simdi.day} {aylar[simdi.month - 1]} {simdi.year}"
+def metin_norm(metin: str) -> str:
+    """Tekilleştirme karşılaştırması için başlık/metni normalize eder."""
+    if not metin:
+        return ""
+    s = html_temizle(metin).replace("İ", "i").replace("I", "ı").lower()
+    tr_tablo = str.maketrans("çğıöşü", "cgiosu")
+    s = s.translate(tr_tablo)
+    s = re.sub(r"[^a-z0-9]+", " ", s).strip()
+    return s
+
+
+def link_norm(url: str) -> str:
+    """Tracking parametrelerini ve son eğik çizgiyi temizler."""
+    if not url:
+        return ""
+    try:
+        parcalar = urllib.parse.urlsplit(url.strip())
+        if parcalar.scheme not in ("http", "https"):
+            return ""
+        silinecek_onekler = ("utm_", "fbclid", "gclid", "mc_", "ref", "aff")
+        sorgu = [
+            (k, v) for k, v in urllib.parse.parse_qsl(parcalar.query, keep_blank_values=False)
+            if not k.lower().startswith(silinecek_onekler)
+        ]
+        yol = parcalar.path.rstrip("/") or "/"
+        temiz_sorgu = urllib.parse.urlencode(sorted(sorgu))
+        return urllib.parse.urlunsplit((parcalar.scheme.lower(), parcalar.netloc.lower(), yol, temiz_sorgu, ""))
+    except Exception:
+        return url.strip().rstrip("/")
+
+
+def kayit_id_uret(kaynak: str, baslik: str) -> str:
+    ham = f"{metin_norm(kaynak)}|{metin_norm(baslik)}"
+    return "w_" + hashlib.sha1(ham.encode("utf-8")).hexdigest()[:12]
 
 
 def tarih_parse(tarih_str: str) -> Optional[datetime]:
-    """Farklı tarih biçimlerini saat diliminden arındırılmış UTC datetime nesnesine çevirir."""
     if not tarih_str:
         return None
     s = str(tarih_str).strip()
     if not s:
         return None
 
-    # ISO 8601 (2026-12-28T14:30:00Z veya +03:00)
     try:
         iso_aday = s.replace("Z", "+00:00")
         dt = datetime.fromisoformat(iso_aday)
@@ -228,24 +208,139 @@ def tarih_parse(tarih_str: str) -> Optional[datetime]:
     except ValueError:
         pass
 
-    # RFC 2822 (RSS pubDate: Mon, 28 Dec 2026 15:00:00 GMT)
-    try:
-        dt = parsedate_to_datetime(s)
-        if dt is not None:
-            if dt.tzinfo is not None:
-                dt = dt.astimezone(timezone.utc).replace(tzinfo=None)
-            return dt
-    except (TypeError, ValueError):
-        pass
-
-    # Yaygın sayısal formatlar
-    for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d", "%d.%m.%Y %H:%M", "%d.%m.%Y"):
+    for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d", "%d.%m.%Y", "%d/%m/%Y"):
         try:
             return datetime.strptime(s, fmt)
         except ValueError:
             continue
-
     return None
+
+
+def _gecerli_tarih_olustur(gun: int, ay: int, yil: int) -> Optional[datetime]:
+    if yil < 2020 or yil > 2035:
+        return None
+    try:
+        return datetime(yil, ay, gun)
+    except ValueError:
+        return None
+
+
+def _yil_tahmin_et(ay: int, referans_gun: datetime) -> int:
+    """Yılsız Türkçe tarihler için en mantıklı yılı tahmin eder (örn. Aralık'ta '11 Ocak' -> gelecek yıl)."""
+    if ay < referans_gun.month - 6:
+        return referans_gun.year + 1
+    if ay > referans_gun.month + 6:
+        return referans_gun.year - 1
+    return referans_gun.year
+
+
+def turkce_tarih_ve_durum_analizi(
+    metin: str,
+    referans_tarih: Optional[datetime] = None
+) -> Tuple[bool, Optional[datetime], Optional[datetime]]:
+    """
+    Metin içindeki tarih ve süre sinyallerini inceler.
+    Dönüş: (suresi_doldu_mu, yayin_tarihi, bitis_tarihi)
+    """
+    alt = (metin or "").replace("İ", "i").replace("I", "ı").lower()
+    bugun = simdi_tr().replace(hour=0, minute=0, second=0, microsecond=0)
+    ref_gun = referans_tarih.replace(hour=0, minute=0, second=0, microsecond=0) if referans_tarih else bugun
+
+    # Kesin süresi dolmuş ibareler
+    bitmis_kaliplar = (
+        "süresi doldu", "suresi doldu", "sona erdi", "kampanya bitti",
+        "geçerliliği doldu", "artık geçerli değil", "son günü geçti",
+    )
+    if any(k in alt for k in bitmis_kaliplar) or re.search(r"son\s+günü\s+.{3,25}\s+idi", alt):
+        return True, None, None
+
+    # Hâlâ aktif olduğunu belirten görece ifadeler ("Son 3 gün", "Bugün bitiyor", "Yarın bitiyor")
+    aktif_isaret = bool(re.search(
+        r"\b(bugün bitiyor|yarın bitiyor|son \d+ gün|\d+ gün kaldı|süresiz)\b",
+        alt
+    ))
+
+    # Bitiş tarihi kalıplarını bul (ISO, tarih aralığı, sayısal ve Türkçe ay adlı tarihler)
+    bitis_tarihi: Optional[datetime] = None
+
+    def _bitis_guncelle(dt: Optional[datetime]):
+        nonlocal bitis_tarihi
+        if dt:
+            bitis_tarihi = max(bitis_tarihi, dt) if bitis_tarihi else dt
+
+    for m in re.finditer(r"(?:son\s*gün|son\s*tarih|bitiş|bitis|geçerlilik\s*sonu)\s*[:\-]?\s*(20\d{2})-(\d{1,2})-(\d{1,2})", alt):
+        _bitis_guncelle(_gecerli_tarih_olustur(int(m.group(3)), int(m.group(2)), int(m.group(1))))
+
+    for m in re.finditer(r"\d{1,2}[./]\d{1,2}[./]20\d{2}\s*[-–]\s*(\d{1,2})[./](\d{1,2})[./](20\d{2})", alt):
+        _bitis_guncelle(_gecerli_tarih_olustur(int(m.group(1)), int(m.group(2)), int(m.group(3))))
+
+    for m in re.finditer(r"(?:son\s*gün|son\s*tarih|bitiş|bitis|geçerlilik\s*sonu)\s*[:\-]?\s*(\d{1,2})[./](\d{1,2})[./](20\d{2})", alt):
+        _bitis_guncelle(_gecerli_tarih_olustur(int(m.group(1)), int(m.group(2)), int(m.group(3))))
+
+    for m in re.finditer(r"(\d{1,2})[./](\d{1,2})[./](20\d{2})(?:\s+(?:saat\s+)?\d{1,2}[.:]\d{2})?\s*(?:tarihine\s*kadar|['’]?(?:y?[ae]|n?[ae])\s*kadar|bitiş|bitis)", alt):
+        _bitis_guncelle(_gecerli_tarih_olustur(int(m.group(1)), int(m.group(2)), int(m.group(3))))
+
+    ay_deseni = "|".join(sorted(TURKCE_AYLAR.keys(), key=len, reverse=True))
+    for m in re.finditer(rf"\b\d{{1,2}}\s*[-–]\s*(\d{{1,2}})\s+({ay_deseni})\s*(20\d{{2}})?\b", alt):
+        ay = TURKCE_AYLAR.get(m.group(2), 0)
+        yil = int(m.group(3)) if m.group(3) else _yil_tahmin_et(ay, ref_gun)
+        _bitis_guncelle(_gecerli_tarih_olustur(int(m.group(1)), ay, yil))
+
+    for m in re.finditer(rf"(?:son\s*gün|son\s*tarih|bitiş|bitis|geçerlilik\s*sonu)\s*[:\-]?\s*(\d{{1,2}})\s+({ay_deseni})\s*(20\d{{2}})?", alt):
+        ay = TURKCE_AYLAR.get(m.group(2), 0)
+        yil = int(m.group(3)) if m.group(3) else _yil_tahmin_et(ay, ref_gun)
+        _bitis_guncelle(_gecerli_tarih_olustur(int(m.group(1)), ay, yil))
+
+    for m in re.finditer(
+        rf"(\d{{1,2}})\s+({ay_deseni})\s*(20\d{{2}})?(?:\s+(?:saat\s+)?\d{{1,2}}[.:]\d{{2}})?\s*(?:tarihine\s*kadar|['’]?(?:y?[ae]|n?[ae])\s*kadar|['’]?d[ae]\s*sona\s*er)",
+        alt
+    ):
+        ay = TURKCE_AYLAR.get(m.group(2), 0)
+        yil = int(m.group(3)) if m.group(3) else _yil_tahmin_et(ay, ref_gun)
+        _bitis_guncelle(_gecerli_tarih_olustur(int(m.group(1)), ay, yil))
+
+    # Açık bitiş tarihi yoksa görece ifadelerden somut bitiş tarihi üret
+    if bitis_tarihi is None:
+        if "bugün bitiyor" in alt:
+            bitis_tarihi = ref_gun
+        elif "yarın bitiyor" in alt:
+            bitis_tarihi = ref_gun + timedelta(days=1)
+        else:
+            gorece_m = re.search(r"\bson\s+(\d{1,3})\s+gün\b|\b(\d{1,3})\s+gün\s+kaldı\b", alt)
+            if gorece_m:
+                gun_sayisi = int(gorece_m.group(1) or gorece_m.group(2))
+                if 0 <= gun_sayisi <= 365:
+                    bitis_tarihi = ref_gun + timedelta(days=gun_sayisi)
+
+    # Açık bitiş tarihi bugünden önceyse süresi dolmuştur
+    if bitis_tarihi and bitis_tarihi < bugun:
+        return True, None, bitis_tarihi
+
+    # Metin içindeki diğer tüm tarihleri (yayın tarihi vb.) topla
+    diger_tarihler: List[datetime] = []
+    for m in re.finditer(r"\b(\d{1,2})[./](\d{1,2})[./](20\d{2})\b", alt):
+        dt = _gecerli_tarih_olustur(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+        if dt:
+            diger_tarihler.append(dt)
+    for m in re.finditer(rf"\b(\d{{1,2}})\s+({ay_deseni})\s+(20\d{{2}})\b", alt):
+        ay = TURKCE_AYLAR.get(m.group(2), 0)
+        dt = _gecerli_tarih_olustur(int(m.group(1)), ay, int(m.group(3)))
+        if dt:
+            diger_tarihler.append(dt)
+
+    # Açık bitiş tarihi veya "bugün bitiyor / son X gün" yoksa çok eski tarihli kartları ele
+    yayin_tarihi: Optional[datetime] = None
+    gecmis_tarihler = [d for d in diger_tarihler if d <= bugun + timedelta(days=1)]
+    if gecmis_tarihler:
+        yayin_tarihi = max(gecmis_tarihler)
+    elif diger_tarihler and not bitis_tarihi:
+        bitis_tarihi = max(diger_tarihler)
+
+    otuz_gun_once = bugun - timedelta(days=SON_GUN_LIMITI)
+    if not bitis_tarihi and not aktif_isaret and yayin_tarihi and yayin_tarihi < otuz_gun_once:
+        return True, yayin_tarihi, None
+
+    return False, yayin_tarihi, bitis_tarihi
 
 
 def tarih_son_1_ay_mi(tarih_str: str) -> bool:
@@ -256,182 +351,942 @@ def tarih_son_1_ay_mi(tarih_str: str) -> bool:
     return dt >= sinir
 
 
-def http_get_metin(url: str, timeout: int = 15, extra_headers: Optional[Dict] = None) -> str:
-    headers = {
-        "User-Agent": KULLANICI_AJANI,
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,application/json;q=0.8,*/*;q=0.7",
-        "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8",
-        "Accept-Encoding": "identity",
-    }
-    if extra_headers:
-        headers.update(extra_headers)
-    req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=timeout) as yanit:
-        raw = yanit.read()
-        charset = yanit.headers.get_content_charset() or "utf-8"
-        return raw.decode(charset, errors="ignore")
+def kayit_suresi_doldu_mu(kayit: Dict, bugun: Optional[datetime] = None) -> Tuple[bool, str]:
+    """
+    Kaydın süresi dolmuş mu kontrol eder; eksik son_tarih varsa başlık/şart metninden çıkarır.
+    Bitiş tarihi olan kayıtlar o günün sonuna kadar tutulur (ertesi gün 00:00 TSİ'de silinir).
+    Bitiş tarihi olmayan kayıtlar için 30 günlük güvenlik sınırı uygulanır.
+    """
+    if bugun is None:
+        bugun = simdi_tr().replace(hour=0, minute=0, second=0, microsecond=0)
 
+    son_tarih_str = str(kayit.get("son_tarih") or "").strip()
+    son_dt = tarih_parse(son_tarih_str) if son_tarih_str else None
+    if son_dt is not None:
+        son_gun = son_dt.replace(hour=0, minute=0, second=0, microsecond=0)
+        return (son_gun < bugun), son_gun.strftime("%Y-%m-%d")
 
-def kod_ayikla(metin: str) -> List[str]:
-    """Metin içinden yüksek güvenilirlikli olası indirim/kupon kodlarını ayıklar."""
-    if not metin:
-        return []
-    adaylar: List[str] = []
+    ref_dt = tarih_parse(kayit.get("tarih", "") or kayit.get("taranma_zamani", ""))
+    metin = f"{kayit.get('baslik', '')} {kayit.get('ham_baslik', '')} {kayit.get('sart', '')}"
+    suresi_doldu, _, bitis_dt = turkce_tarih_ve_durum_analizi(metin, referans_tarih=ref_dt)
+    if suresi_doldu:
+        return True, bitis_dt.strftime("%Y-%m-%d") if bitis_dt else ""
 
-    # 1. Bağlamsal kalıp: "kod: ABC123", "kupon kodu: YENIYIL", "indirim kodu SEPET100"
-    baglam_deseni = re.compile(
-        r"(?:indirim\s*kodu|kupon\s*kodu|kampanya\s*kodu|promo\s*kod|özel\s*kod|kod)\s*[:=\-]?\s*[\"']?([A-Za-z0-9]{4,18})[\"']?",
-        flags=re.IGNORECASE
-    )
-    for eslesme in baglam_deseni.findall(metin):
-        aday = eslesme.upper().strip()
-        if _kod_gecerli_mi(aday) and aday not in adaylar:
-            adaylar.append(aday)
+    if bitis_dt is not None:
+        son_gun = bitis_dt.replace(hour=0, minute=0, second=0, microsecond=0)
+        return (son_gun < bugun), son_gun.strftime("%Y-%m-%d")
 
-    # 2. Büyük harf + rakam karışık promosyon kodu benzeri kelimeler (örn. SEPET100, MODA15)
-    karisik_desen = re.compile(r"\b([A-Z]{2,}[0-9]{2,}|[A-Z]{3,}[0-9]{1,}[A-Z0-9]*)\b")
-    for eslesme in karisik_desen.findall(metin):
-        aday = eslesme.upper().strip()
-        if _kod_gecerli_mi(aday) and aday not in adaylar:
-            adaylar.append(aday)
+    if not tarih_son_1_ay_mi(kayit.get("tarih", "") or kayit.get("taranma_zamani", "")):
+        return True, ""
+
+    return False, ""
+
+    # 3. Büyük harf + rakam karışık promosyon kodu kalıpları (örn: 250ARALK, ILK300, WFYM2026, ARALK-350)
+    karisik = re.compile(r"\b([A-Z]{2,}-?[0-9]{2,}|[0-9]{2,}[A-Z]{3,}[0-9]*|[A-Z]{3,}[0-9]+[A-Z0-9]*)\b")
+    for eslesme in karisik.findall(hazir):
+        ekle(eslesme)
 
     return adaylar[:4]
 
 
-def _kod_gecerli_mi(kod: str) -> bool:
-    if len(kod) < 4 or len(kod) > 18:
-        return False
-    if kod in YASAKLI_KELIMELER:
-        return False
-    if kod.isdigit():
-        return False
-    # Fiyat/oran ifadelerini ele (örn: 500TL, 100TL, 50GB, 2026YILI gibi gürültü)
-    if re.fullmatch(r"\d+(TL|TRY|USD|EUR|GB|MB|ML|KG|GR|CM|MM|IN|INC)", kod):
-        return False
-    # Tek karakter tekrarı (AAAA vb.)
-    if len(set(kod)) <= 1:
-        return False
-    return True
+# ==============================================================================
+# HTTP İNDİRME VE AKILLI HTML KART AYRIŞTIRICI
+# ==============================================================================
 
-
-def metin_sinyallerini_say(metin: str) -> Tuple[int, int]:
-    alt = (metin or "").lower()
-    poz = sum(1 for k in POZITIF_SINYALLER if k in alt)
-    neg = sum(1 for k in NEGATIF_SINYALLER if k in alt)
-    return poz, neg
-
-
-def canlilik_skoru_hesapla(
-    metin: str,
-    tarih_str: str,
-    pozitif_oy: int = 0,
-    negatif_oy: int = 0,
-    tur: str = "genel"
-) -> Tuple[int, int, int]:
-    """
-    Canlılık skoru (0-100):
-    - Davet kodları sürekli aktiftir (95).
-    - Tahmini kodlar doğrulanmadığı için 50 puanla işaretlenir.
-    - Normal fırsatlarda pozitif/negatif yorumlar ve 30 güne yayılmış yumuşak
-      zaman aşımı kullanılır (taze kodları üstte tutar, 1 aylık arşivi öldürmez).
-    """
-    if tur == "davet":
-        return 95, max(pozitif_oy, 1), 0
-    if tur == "tahmini":
-        return 50, pozitif_oy, negatif_oy
-
-    poz_metin, neg_metin = metin_sinyallerini_say(metin)
-    toplam_poz = max(pozitif_oy, poz_metin)
-    toplam_neg = max(negatif_oy, neg_metin)
-
-    dt = tarih_parse(tarih_str)
-    yas_gun = 0.0
-    if dt is not None:
-        fark = (datetime.now(timezone.utc).replace(tzinfo=None) - dt).total_seconds()
-        yas_gun = max(0.0, fark / 86400.0)
-
-    # 30 günlük pencerede günlük ~1.3 puanlık dengeli düşüş (maks -40)
-    zaman_cezasi = min(40, int(yas_gun * 1.33))
-    skor = 70 + (10 * toplam_poz) - (20 * toplam_neg) - zaman_cezasi
-    skor = max(0, min(100, skor))
-    return skor, toplam_poz, toplam_neg
-
-
-def tur_ve_etiket_belirle(
-    baslik: str,
-    tam_metin: str,
-    varsayilan_tur: str = "genel",
-    varsayilan_etiket: str = ""
-) -> Tuple[str, str]:
-    alt = f"{baslik} {tam_metin}".lower()
-    tur = varsayilan_tur
-    etiket = varsayilan_etiket
-
-    if any(k in alt for k in ("fiyat hatası", "fiyat hatasi", "dip fiyat", "yanlış fiyat", "%70", "%80", "%90")):
-        return "flas", "Fiyat Hatası / Flaş"
-    if any(k in alt for k in ("boşa çıkacak", "bosa cikacak", "kullanmayacak olan", "tek kullanımlık")):
-        return "bosa_cikacak", "Boşa Çıkan Kod"
-    if tur == "genel" and any(k in alt for k in ("yılbaşı", "yilbasi", "2027", "yıl sonu", "yil sonu")):
-        return "yilbasi", etiket or "Yılbaşı 2027"
-    if tur == "genel" and ("youtube" in alt or "podcast" in alt or "sponsor kodu" in alt):
-        return "influencer", etiket or "Sponsor Kodu"
-    return tur, etiket
-
-
-def firsat_kaydi_olustur(
-    kaynak: str,
-    baslik: str,
-    tam_metin: str,
-    link: str,
-    tarih: str = "",
-    varsayilan_tur: str = "genel",
-    varsayilan_etiket: str = "",
-    ek_kodlar: Optional[List[str]] = None
-) -> Dict:
-    temiz_baslik = html_temizle(baslik)[:180]
-    temiz_metin = html_temizle(tam_metin)
-    tarih_son = tarih or simdi_utc_str()
-
-    kodlar = kod_ayikla(f"{temiz_baslik} {temiz_metin}")
-    if ek_kodlar:
-        for k in ek_kodlar:
-            ku = str(k).strip().upper()
-            if _kod_gecerli_mi(ku) and ku not in kodlar:
-                kodlar.append(ku)
-
-    tur, etiket = tur_ve_etiket_belirle(temiz_baslik, temiz_metin, varsayilan_tur, varsayilan_etiket)
-    skor, poz, neg = canlilik_skoru_hesapla(temiz_metin, tarih_son, tur=tur)
-
-    kayit: Dict = {
-        "kaynak": kaynak,
-        "baslik": temiz_baslik,
-        "olasi_kodlar": kodlar,
-        "link": (link or "").strip(),
-        "tarih": tarih_son,
-        "taranma_zamani": simdi_utc_str(),
-        "tur": tur,
-        "canlilik_skoru": skor,
-        "pozitif_sinyal": poz,
-        "negatif_sinyal": neg,
+def http_get_metin(url: str, timeout: int = 20) -> str:
+    headers = {
+        "User-Agent": KULLANICI_AJANI,
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8",
+        "Accept-Encoding": "gzip, deflate",
+        "Cache-Control": "no-cache",
     }
-    if etiket:
-        kayit["etiket"] = etiket
-    return kayit
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=timeout) as yanit:
+        raw = yanit.read()
+        encoding = (yanit.headers.get("Content-Encoding") or "").lower()
+        if "gzip" in encoding:
+            try:
+                raw = gzip.decompress(raw)
+            except OSError:
+                pass
+        elif "deflate" in encoding:
+            try:
+                raw = zlib.decompress(raw)
+            except zlib.error:
+                raw = zlib.decompress(raw, -zlib.MAX_WBITS)
+        charset = yanit.headers.get_content_charset() or "utf-8"
+        return raw.decode(charset, errors="ignore")
+
+
+def fiyat_bilgisi_cikar(metin: str) -> str:
+    """Outlet ve indirim ürün kartlarından oran ve fiyat özetini çıkarır."""
+    parcalar: List[str] = []
+    oran_m = re.search(r"%\s*(\d{1,2})\s*(?:'?[ye]?[ae]?\s*varan)?\s*indirim", metin, flags=re.IGNORECASE)
+    if not oran_m:
+        oran_m = re.search(r"%\s*(\d{1,2})", metin)
+    if oran_m:
+        parcalar.append(f"%{oran_m.group(1)} İndirim")
+
+    fiyatlar = re.findall(r"\b\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?\s*(?:TL|₺)", metin)
+    temiz_fiyatlar: List[str] = []
+    for f in fiyatlar:
+        nf = re.sub(r"\s+", " ", f.replace("₺", "TL")).strip()
+        if nf not in temiz_fiyatlar:
+            temiz_fiyatlar.append(nf)
+    if temiz_fiyatlar:
+        parcalar.append(" / ".join(temiz_fiyatlar[:2]))
+
+    return " • ".join(parcalar)[:110]
+
+
+def gorunur_metin_uzunlugu(sayfa_html: str) -> int:
+    if not sayfa_html:
+        return 0
+    return len(html_temizle(sayfa_html))
+
+
+class PlaywrightTarayici:
+    """
+    JS ile yüklenen e-ticaret sayfaları (Hepsiburada, Boyner, Decathlon, Pazarama vb.)
+    için yalnızca gerektiğinde tek bir Chromium oturumu açan hafif yardımcı.
+    """
+    def __init__(self):
+        self._pw = None
+        self._browser = None
+        self._context = None
+        self._kullanilamaz = USE_PLAYWRIGHT == "off"
+
+    def _baslat(self) -> bool:
+        if self._kullanilamaz:
+            return False
+        if self._context is not None:
+            return True
+        try:
+            from playwright.sync_api import sync_playwright
+            self._pw = sync_playwright().start()
+            self._browser = self._pw.chromium.launch(
+                headless=True,
+                args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-blink-features=AutomationControlled"],
+            )
+            self._context = self._browser.new_context(
+                user_agent=KULLANICI_AJANI,
+                locale="tr-TR",
+                timezone_id="Europe/Istanbul",
+                viewport={"width": 1366, "height": 900},
+            )
+            # Hız ve düşük bellek için görsel/video/font indirmeyi engelle
+            self._context.route(
+                "**/*",
+                lambda route: route.abort()
+                if route.request.resource_type in ("image", "media", "font")
+                else route.continue_()
+            )
+            print("[i] Başsız tarayıcı (Playwright) hazır.")
+            return True
+        except Exception as e:
+            print(f"[i] Playwright kullanılamıyor ({e}); standart HTTP modu kullanılacak.")
+            self._kullanilamaz = True
+            self.kapat()
+            return False
+
+    def html_getir(self, url: str, timeout_ms: int = 30000) -> str:
+        if not self._baslat():
+            return ""
+        page = None
+        try:
+            page = self._context.new_page()
+            page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
+            page.wait_for_timeout(2500)
+            # Lazy-load ürün ve kampanya kartlarını tetikle
+            page.evaluate("window.scrollBy(0, 900)")
+            page.wait_for_timeout(900)
+            page.evaluate("window.scrollBy(0, 900)")
+            page.wait_for_timeout(700)
+            return page.content()
+        except Exception as e:
+            print(f"[!] Playwright sayfa hatası ({url}): {e}")
+            return ""
+        finally:
+            if page is not None:
+                try:
+                    page.close()
+                except Exception:
+                    pass
+
+    def kapat(self):
+        for nesne, metod in ((self._context, "close"), (self._browser, "close"), (self._pw, "stop")):
+            if nesne is not None:
+                try:
+                    getattr(nesne, metod)()
+                except Exception:
+                    pass
+        self._context = None
+        self._browser = None
+        self._pw = None
+
+
+def sayfa_icerigi_getir(
+    url: str,
+    kaynak_adi: str,
+    tarayici: Optional[PlaywrightTarayici] = None
+) -> str:
+    """Önce hızlı HTTP dener; engel veya boş JS iskeleti görürse Playwright'a geçer."""
+    sayfa = ""
+    http_hatasi = False
+
+    if USE_PLAYWRIGHT != "always":
+        try:
+            sayfa = http_get_metin(url, timeout=20)
+        except urllib.error.HTTPError as e:
+            http_hatasi = True
+            print(f"[!] [{kaynak_adi}] HTTP {e.code} ({e.reason}) alındı.")
+        except Exception as e:
+            http_hatasi = True
+            print(f"[!] [{kaynak_adi}] HTTP bağlantı hatası: {e}")
+
+    bos_js_sayfasi = (
+        not sayfa
+        or gorunur_metin_uzunlugu(sayfa) < 350
+        or ("enable javascript" in sayfa.lower() and gorunur_metin_uzunlugu(sayfa) < 1000)
+    )
+
+    if tarayici is not None and (USE_PLAYWRIGHT == "always" or http_hatasi or bos_js_sayfasi):
+        pw_html = tarayici.html_getir(url)
+        if pw_html and gorunur_metin_uzunlugu(pw_html) > gorunur_metin_uzunlugu(sayfa):
+            print(f"[i] [{kaynak_adi}] Playwright ile yüklendi.")
+            return pw_html
+
+    return sayfa
+
+
+def json_ld_firsatlari_cikar(
+    sayfa_html: str,
+    kaynak_adi: str,
+    sayfa_url: str,
+    kategori: str,
+    sayfa_tipi: str = "kampanya"
+) -> List[Dict]:
+    """Sayfada yapısal JSON-LD (Offer / Product / SaleEvent / Article) varsa temiz veriyi çeker."""
+    bulunanlar: List[Dict] = []
+    bloklar = re.findall(
+        r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>',
+        sayfa_html, flags=re.IGNORECASE | re.DOTALL
+    )
+    gecerli_tipler = {"offer", "saleevent", "event", "article", "newsarticle", "blogposting"}
+    if sayfa_tipi == "outlet":
+        gecerli_tipler.add("product")
+
+    def gez(nesne):
+        if isinstance(nesne, list):
+            for x in nesne:
+                gez(x)
+            return
+        if not isinstance(nesne, dict):
+            return
+        tip = nesne.get("@type", "")
+        tip_str = " ".join(tip).lower() if isinstance(tip, list) else str(tip).lower()
+        if any(t in tip_str for t in gecerli_tipler):
+            ad = html_temizle(str(nesne.get("name") or nesne.get("headline") or ""))
+            aciklama = html_temizle(str(nesne.get("description") or ""))
+            birlesik = f"{ad} {aciklama}"
+            fiyat_etiketi = ""
+            offers = nesne.get("offers")
+            offer_obj = offers[0] if isinstance(offers, list) and offers else (offers if isinstance(offers, dict) else {})
+            ham_fiyat = offer_obj.get("price") or offer_obj.get("lowPrice") or nesne.get("price")
+            if ham_fiyat:
+                fiyat_etiketi = f"Fiyat: {ham_fiyat} TL"
+
+            kosul_ok = (sayfa_tipi == "outlet" and bool(fiyat_etiketi)) or any(
+                k in birlesik.lower() for k in KAMPANYA_ANAHTARLARI
+            )
+            if 12 <= len(ad) <= 180 and kosul_ok:
+                bitis_ham_str = str(
+                    nesne.get("validThrough") or offer_obj.get("priceValidUntil") or nesne.get("endDate") or ""
+                )
+                suresi_doldu, yayin_dt, bitis_dt = turkce_tarih_ve_durum_analizi(f"{birlesik} {bitis_ham_str}")
+                bitis_ham = tarih_parse(bitis_ham_str)
+                if bitis_ham and bitis_ham < simdi_tr().replace(hour=0, minute=0, second=0, microsecond=0):
+                    return
+                if not suresi_doldu:
+                    raw_link = str(nesne.get("url") or offer_obj.get("url") or sayfa_url).strip()
+                    tam_link = urllib.parse.urljoin(sayfa_url, raw_link)
+                    if not tam_link.startswith(("http://", "https://")):
+                        tam_link = sayfa_url
+                    kodlar = kod_ayikla(birlesik)
+                    sart_parcalari = []
+                    if fiyat_etiketi:
+                        sart_parcalari.append(fiyat_etiketi)
+                    son_dt = bitis_ham or bitis_dt
+                    if son_dt:
+                        sart_parcalari.append(f"Son gün: {son_dt.strftime('%d.%m.%Y')}")
+                    bulunanlar.append({
+                        "id": kayit_id_uret(kaynak_adi, ad),
+                        "kaynak": kaynak_adi,
+                        "kategori": kategori,
+                        "tur": "kupon" if kodlar else sayfa_tipi,
+                        "baslik": ad,
+                        "ham_baslik": ad,
+                        "olasi_kodlar": kodlar,
+                        "sart": " • ".join(sart_parcalari),
+                        "son_tarih": son_dt.strftime("%Y-%m-%d") if son_dt else "",
+                        "link": tam_link,
+                        "tarih": yayin_dt.strftime("%Y-%m-%d %H:%M:%S") if yayin_dt else simdi_utc_str(),
+                        "taranma_zamani": simdi_utc_str(),
+                    })
+        for v in nesne.values():
+            if isinstance(v, (dict, list)):
+                gez(v)
+
+    for b in bloklar:
+        try:
+            veri = json.loads(b.strip())
+            gez(veri)
+        except Exception:
+            continue
+
+    return bulunanlar
+
+
+VOID_TAGS = {
+    "area", "base", "br", "col", "embed", "hr", "img", "input",
+    "link", "meta", "param", "source", "track", "wbr",
+}
+IGNORED_TAGS = {
+    "script", "style", "noscript", "svg", "select", "option",
+    "nav", "footer", "form", "iframe", "canvas",
+}
+CARD_CLASS_RE = re.compile(
+    r"(coupon|kupon|kampanya|campaign|offer|deal|firsat|fırsat|promo|voucher|discount|"
+    r"indirim-kart|card-body|post-item|product-list__item|product-card|product-item|"
+    r"prd-item|s-result-item|showcase|outlet-item|urun-kart|campaign-item|moria-productcard)",
+    flags=re.IGNORECASE
+)
+HEADING_TAGS = {"h1", "h2", "h3", "h4", "h5"}
+CODE_ATTRS = ("data-code", "data-coupon", "data-coupon-code", "data-clipboard-text", "data-copy", "data-kod")
+
+
+class KampanyaKartParser(HTMLParser):
+    """
+    İç içe <div> etiketlerini bozmadan kampanya/kupon kartlarını, başlıklarını,
+    gizli data-* kodlarını ve linklerini çıkarır.
+    """
+    def __init__(self, base_url: str):
+        super().__init__(convert_charrefs=True)
+        self.base_url = base_url
+        self.ignore_depth = 0
+        self.stopped = False
+        self.stack: List[str] = []
+        self.card_stack: List[Dict] = []
+        self.emitted_cards: List[Dict] = []
+        self.fallback_links: List[Tuple[str, str]] = []
+        self.current_a_href: Optional[str] = None
+        self.current_a_text: List[str] = []
+        self.in_heading = 0
+        self.current_heading: List[str] = []
+
+    def _is_card_start(self, tag: str, attr_map: Dict[str, str]) -> bool:
+        if tag == "article":
+            return True
+        if tag in ("div", "li", "section"):
+            kimlik = f"{attr_map.get('class', '')} {attr_map.get('id', '')}"
+            if CARD_CLASS_RE.search(kimlik):
+                return True
+        return False
+
+    def handle_starttag(self, tag: str, attrs: List[Tuple[str, Optional[str]]]):
+        if self.stopped:
+            return
+        t = tag.lower()
+        attr_map = {k.lower(): (v or "") for k, v in attrs}
+
+        if t in IGNORED_TAGS:
+            self.ignore_depth += 1
+            return
+        if self.ignore_depth > 0:
+            return
+
+        if t in VOID_TAGS:
+            return
+
+        self.stack.append(t)
+
+        # Yeni kart başlangıcıysa yığına ekle
+        is_card = self._is_card_start(t, attr_map)
+        if is_card:
+            self.card_stack.append({
+                "tag": t,
+                "depth": len(self.stack),
+                "texts": [],
+                "headings": [],
+                "links": [],
+                "data_codes": [],
+                "child_cards": 0,
+            })
+
+        # Aktif kart varsa içindeki data-* kupon kodlarını topla
+        for code_attr in CODE_ATTRS:
+            val = attr_map.get(code_attr, "").strip()
+            if val and self.card_stack:
+                for c in self.card_stack:
+                    c["data_codes"].append(val)
+
+        if t in HEADING_TAGS:
+            self.in_heading += 1
+            self.current_heading = []
+
+        if t == "a":
+            href = attr_map.get("href", "").strip()
+            if href and not href.startswith(("#", "javascript:", "mailto:", "tel:")):
+                tam_url = urllib.parse.urljoin(self.base_url, html.unescape(href))
+                if tam_url.startswith(("http://", "https://")):
+                    self.current_a_href = tam_url
+                    self.current_a_text = []
+                    for c in self.card_stack:
+                        c["links"].append(tam_url)
+
+    def handle_startendtag(self, tag: str, attrs: List[Tuple[str, Optional[str]]]):
+        if self.stopped or self.ignore_depth > 0:
+            return
+        attr_map = {k.lower(): (v or "") for k, v in attrs}
+        for code_attr in CODE_ATTRS:
+            val = attr_map.get(code_attr, "").strip()
+            if val and self.card_stack:
+                for c in self.card_stack:
+                    c["data_codes"].append(val)
+
+    def handle_data(self, data: str):
+        if self.stopped or self.ignore_depth > 0:
+            return
+        parca = re.sub(r"\s+", " ", data).strip()
+        if not parca:
+            return
+
+        # "Kaçırdığınız fırsatlar" gibi süresi dolmuş bölüme gelindiyse taramayı durdur
+        parca_alt = parca.replace("İ", "i").replace("I", "ı").lower()
+        if len(parca) < 60 and any(m in parca_alt for m in SURESI_DOLAN_BOLUM_ISARETLERI):
+            self.stopped = True
+            return
+
+        for c in self.card_stack:
+            c["texts"].append(parca)
+
+        if self.in_heading > 0:
+            self.current_heading.append(parca)
+
+        if self.current_a_href is not None:
+            self.current_a_text.append(parca)
+
+    def handle_endtag(self, tag: str):
+        t = tag.lower()
+        if t in IGNORED_TAGS:
+            if self.ignore_depth > 0:
+                self.ignore_depth -= 1
+            return
+        if self.stopped or self.ignore_depth > 0 or t in VOID_TAGS:
+            return
+
+        if t in HEADING_TAGS and self.in_heading > 0:
+            baslik = re.sub(r"\s+", " ", " ".join(self.current_heading)).strip()
+            self.in_heading -= 1
+            self.current_heading = []
+            if 10 <= len(baslik) <= 200:
+                for c in self.card_stack:
+                    c["headings"].append(baslik)
+
+        if t == "a" and self.current_a_href is not None:
+            link_metni = re.sub(r"\s+", " ", " ".join(self.current_a_text)).strip()
+            if 18 <= len(link_metni) <= 200:
+                self.fallback_links.append((self.current_a_href, link_metni))
+            self.current_a_href = None
+            self.current_a_text = []
+
+        if self.stack:
+            depth = len(self.stack)
+            self.stack.pop()
+            if self.card_stack and self.card_stack[-1]["depth"] == depth:
+                kart = self.card_stack.pop()
+                tam_metin = re.sub(r"\s+", " ", " ".join(kart["texts"])).strip()
+                # Çok büyük kapsayıcı div'leri (tüm sayfayı saran container) atla
+                if kart["child_cards"] == 0 and 22 <= len(tam_metin) <= 950:
+                    kart["full_text"] = tam_metin
+                    self.emitted_cards.append(kart)
+                    if self.card_stack:
+                        self.card_stack[-1]["child_cards"] += 1
+                elif kart["child_cards"] > 0 and self.card_stack:
+                    self.card_stack[-1]["child_cards"] += kart["child_cards"]
+
+
+def _en_iyi_link_sec(linkler: List[str], varsayilan_url: str) -> str:
+    yasak_yol = (
+        "/giris", "/login", "/kayit", "/register", "/iletisim", "/gizlilik",
+        "/bulten", "/cerez", "/hakkimizda", "/kvkk", "/kosullar", "/yardim",
+        "facebook.com", "instagram.com", "twitter.com", "x.com", "t.me/",
+        "youtube.com", "play.google.com", "apps.apple.com", "linkedin.com",
+    )
+    varsayilan_norm = link_norm(varsayilan_url)
+    for l in linkler:
+        alt = l.lower()
+        if any(y in alt for y in yasak_yol):
+            continue
+        if link_norm(l) != varsayilan_norm:
+            return l
+    return varsayilan_url
+
+
+def _karttan_baslik_sec(kart: Dict) -> str:
+    for h in kart.get("headings", []):
+        alt = h.lower().strip()
+        if alt in MENU_GURULTUSU:
+            continue
+        if len(h) >= 14:
+            return h[:180]
+
+    metin = kart.get("full_text", "")
+    # Tekrar eden cümlecikleri temizleyip ilk anlamlı parçayı seç
+    if len(metin) <= 165:
+        return metin
+
+    # İlk cümle/parçadan düzgün başlık kes
+    kes = metin[:160]
+    if " " in kes:
+        kes = kes.rsplit(" ", 1)[0]
+    return kes.strip(" -–|,;:")
+
+
+class _SayfaMetinBuilder(HTMLParser):
+    """
+    AI sayfa tarayıcısı için HTML'i kompakt satırlara ve [link_id] işaretlerine
+    dönüştürür; AI yalnızca gerçek sayfada var olan link ID'lerini seçebilir.
+    """
+    BLOCK_END = {"div", "li", "article", "section", "p", "h1", "h2", "h3", "h4", "tr", "br"}
+
+    def __init__(self, base_url: str, max_link: int = 85):
+        super().__init__(convert_charrefs=True)
+        self.base_url = base_url
+        self.max_link = max_link
+        self.ignore_depth = 0
+        self.stopped = False
+        self.parcalar: List[str] = []
+        self.a_stack: List[Optional[str]] = []
+        self.link_indeks: Dict[str, str] = {}
+        self.url_to_id: Dict[str, str] = {}
+        self.base_domain = urllib.parse.urlsplit(base_url).netloc.lower().replace("www.", "")
+
+    def _uygun_link_mi(self, tam_url: str) -> bool:
+        alt = tam_url.lower()
+        if not alt.startswith(("http://", "https://")):
+            return False
+        yasak = (
+            "/giris", "/login", "/kayit", "/register", "/iletisim", "/gizlilik",
+            "/kvkk", "/cerez", "/hakkimizda", "/yardim", "/sepet", "/hesabim",
+            "facebook.com", "instagram.com", "twitter.com", "x.com", "t.me/",
+            "youtube.com", "play.google.com", "apps.apple.com", "linkedin.com",
+        )
+        if any(y in alt for y in yasak):
+            return False
+        hedef_domain = urllib.parse.urlsplit(tam_url).netloc.lower().replace("www.", "")
+        return bool(hedef_domain and (self.base_domain in hedef_domain or hedef_domain in self.base_domain))
+
+    def handle_starttag(self, tag: str, attrs: List[Tuple[str, Optional[str]]]):
+        if self.stopped:
+            return
+        t = tag.lower()
+        if t in IGNORED_TAGS:
+            self.ignore_depth += 1
+            return
+        if self.ignore_depth > 0:
+            return
+
+        if t == "a":
+            attr_map = {k.lower(): (v or "") for k, v in attrs}
+            href = attr_map.get("href", "").strip()
+            link_id: Optional[str] = None
+            if href and not href.startswith(("#", "javascript:", "mailto:", "tel:")):
+                tam_url = urllib.parse.urljoin(self.base_url, html.unescape(href))
+                norm = link_norm(tam_url)
+                if norm and self._uygun_link_mi(tam_url) and norm != link_norm(self.base_url):
+                    if norm in self.url_to_id:
+                        link_id = self.url_to_id[norm]
+                    elif len(self.link_indeks) < self.max_link:
+                        link_id = str(len(self.link_indeks) + 1)
+                        self.link_indeks[link_id] = tam_url
+                        self.url_to_id[norm] = link_id
+            self.a_stack.append(link_id)
+
+    def handle_data(self, data: str):
+        if self.stopped or self.ignore_depth > 0:
+            return
+        parca = re.sub(r"\s+", " ", data).strip()
+        if not parca:
+            return
+        parca_alt = parca.replace("İ", "i").replace("I", "ı").lower()
+        if len(parca) < 60 and any(m in parca_alt for m in SURESI_DOLAN_BOLUM_ISARETLERI):
+            self.stopped = True
+            return
+        self.parcalar.append(parca + " ")
+
+    def handle_endtag(self, tag: str):
+        t = tag.lower()
+        if t in IGNORED_TAGS:
+            if self.ignore_depth > 0:
+                self.ignore_depth -= 1
+            return
+        if self.stopped or self.ignore_depth > 0:
+            return
+        if t == "a" and self.a_stack:
+            lid = self.a_stack.pop()
+            if lid:
+                self.parcalar.append(f"[#{lid}] ")
+        if t in self.BLOCK_END:
+            self.parcalar.append("\n")
+
+    def ozet_olustur(self, limit: int = AI_SAYFA_MAX_KARAKTER) -> str:
+        ham = "".join(self.parcalar)
+        satirlar: List[str] = []
+        gorulen: Set[str] = set()
+        for s in ham.splitlines():
+            temiz = re.sub(r"\s+", " ", s).strip()
+            if len(temiz) < 8:
+                continue
+            alt = temiz.lower()
+            if alt in MENU_GURULTUSU or alt in gorulen:
+                continue
+            gorulen.add(alt)
+            satirlar.append(temiz)
+        return "\n".join(satirlar)[:limit]
+
+
+def ai_sayfadan_firsatlari_cikar(
+    sayfa_html: str,
+    kaynak_adi: str,
+    sayfa_url: str,
+    kategori: str,
+    sayfa_tipi: str
+) -> Optional[List[Dict]]:
+    """
+    AI API anahtarı tanımlıysa sayfa içeriğini doğrudan yapay zekaya okutup
+    yapılandırılmış kampanya/kupon/outlet kayıtları üretir.
+    API tanımlı değilse veya yanıt geçersizse None döndürerek klasik HTML
+    ayrıştırıcının devreye girmesini sağlar.
+    """
+    saglayici, _, _, model = aktif_ai_saglayicisi()
+    if not saglayici or not sayfa_html:
+        return None
+
+    builder = _SayfaMetinBuilder(sayfa_url)
+    try:
+        builder.feed(sayfa_html)
+        builder.close()
+    except Exception:
+        pass
+
+    sayfa_metni = builder.ozet_olustur(AI_SAYFA_MAX_KARAKTER)
+    if len(sayfa_metni) < 120:
+        return None
+
+    if sayfa_tipi == "detay":
+        gorev = "Bu tek kampanya detay sayfasındaki ana kampanyayı/kuponu (kod, min. sepet ve son tarih dahil) 1-3 kayıt olarak çıkar."
+    elif sayfa_tipi == "outlet":
+        gorev = (
+            "Bu outlet/indirimli ürün listesinden en dikkat çekici (indirim oranı veya fiyatı net görünen) "
+            f"en fazla {SITE_BASINA_MAX_FIRSAT} ürünü çıkar. Başlığa ürün adını yaz; şart alanına fiyat ve varsa indirim oranını ekle."
+        )
+    else:
+        gorev = (
+            f"Bu kampanya sayfasından gerçek ve aktif en fazla {SITE_BASINA_MAX_FIRSAT} kampanya/kuponu çıkar."
+        )
+
+    prompt = (
+        f"Kaynak: {kaynak_adi} ({sayfa_url})\n"
+        f"Görev: {gorev}\n"
+        "Kurallar:\n"
+        "1) SADECE geçerli bir JSON dizisi döndür.\n"
+        "2) ASLA sayfada olmayan kupon kodu, fiyat veya kampanya uydurma.\n"
+        "3) Menü, çerez uyarısı, footer veya süresi dolmuş kayıtları ekleme.\n"
+        "4) link_id alanına satırın yanındaki [#N] etiketinden sadece sayıyı yaz (yoksa null).\n"
+        'Çıktı formatı: [{"baslik":"...","kodlar":[],"sart":"...","son_tarih":"","link_id":1}]\n\n'
+        f"Sayfa İçeriği:\n{sayfa_metni}"
+    )
+
+    print(f"[*] AI Tarayıcı ({saglayici} / {model}) -> [{kaynak_adi}] okunuyor...")
+    yanit = ai_api_cagir(
+        prompt,
+        sistem_mesaji="Sadece geçerli JSON dizisi döndüren, uydurma veri üretmeyen bir Türkiye indirim ve outlet tarama asistanısın."
+    )
+    liste = json_blok_ayikla(yanit)
+    if not isinstance(liste, list):
+        print(f"[!] [{kaynak_adi}] AI yanıtı okunamadı; klasik HTML ayrıştırıcıya geçiliyor.")
+        return None
+
+    ust_havuz = sayfa_metni.upper()
+    bugun = simdi_tr().replace(hour=0, minute=0, second=0, microsecond=0)
+    sonuclar: List[Dict] = []
+    gorulen: Set[str] = set()
+
+    for ham in liste[:SITE_BASINA_MAX_FIRSAT]:
+        if not isinstance(ham, dict):
+            continue
+        baslik = html_temizle(str(ham.get("baslik") or ""))[:180]
+        if len(baslik) < 12:
+            continue
+        nb = metin_norm(baslik)
+        if not nb or nb in gorulen:
+            continue
+
+        # Halüsinasyon koruması: sadece sayfada gerçekten geçen kodları kabul et
+        temiz_kodlar: List[str] = []
+        for k in (ham.get("kodlar") if isinstance(ham.get("kodlar"), list) else []):
+            ku = str(k).strip().upper()
+            if _kod_gecerli_mi(ku) and ku in ust_havuz and ku not in temiz_kodlar:
+                temiz_kodlar.append(ku)
+
+        sart = html_temizle(str(ham.get("sart") or ""))[:140]
+        suresi_doldu, yayin_dt, bitis_dt = turkce_tarih_ve_durum_analizi(f"{baslik} {sart} {ham.get('son_tarih', '')}")
+        son_ham = tarih_parse(str(ham.get("son_tarih") or ""))
+        son_dt = son_ham or bitis_dt
+        if suresi_doldu or (son_dt and son_dt < bugun):
+            continue
+
+        lid = ham.get("link_id")
+        secili_link = sayfa_url
+        if lid is not None:
+            secili_link = builder.link_indeks.get(str(lid).strip().lstrip("#"), sayfa_url)
+
+        gorulen.add(nb)
+        sonuclar.append({
+            "id": kayit_id_uret(kaynak_adi, baslik),
+            "kaynak": kaynak_adi,
+            "kategori": kategori,
+            "tur": "kupon" if temiz_kodlar else ("kampanya" if sayfa_tipi == "detay" else sayfa_tipi),
+            "baslik": baslik,
+            "ham_baslik": baslik,
+            "olasi_kodlar": temiz_kodlar,
+            "sart": sart,
+            "son_tarih": son_dt.strftime("%Y-%m-%d") if son_dt else "",
+            "link": secili_link,
+            "tarih": yayin_dt.strftime("%Y-%m-%d %H:%M:%S") if yayin_dt else simdi_utc_str(),
+            "taranma_zamani": simdi_utc_str(),
+            "ai_dogrulandi": True,
+            "ai_cikarildi": True,
+        })
+
+    print(f"[✓] [{kaynak_adi}] AI Tarayıcı: {len(sonuclar)} aktif fırsat çıkardı.")
+    return sonuclar
+
+
+def detay_sayfasi_tara(sayfa_html: str, kaynak_adi: str, url: str, kategori: str) -> List[Dict]:
+    """Tek kampanya detay sayfalarını (örn. Pazarama İlk Alışveriş) okur."""
+    h1_m = re.search(r"<h1[^>]*>(.*?)</h1>", sayfa_html, flags=re.IGNORECASE | re.DOTALL)
+    title_m = re.search(r"<title[^>]*>(.*?)</title>", sayfa_html, flags=re.IGNORECASE | re.DOTALL)
+    baslik = html_temizle(h1_m.group(1) if h1_m else (title_m.group(1) if title_m else kaynak_adi))
+    baslik = re.split(r"\s+[|\-–]\s+", baslik)[0].strip()[:180]
+
+    temiz_html = re.sub(
+        r"<(script|style|noscript|svg|nav|footer|select|form)[^>]*>.*?</\1>",
+        " ", sayfa_html, flags=re.IGNORECASE | re.DOTALL
+    )
+    govde = html_temizle(temiz_html)[:3000]
+    if len(baslik) < 12 or not any(k in f"{baslik} {govde}".lower() for k in KAMPANYA_ANAHTARLARI):
+        return []
+
+    suresi_doldu, yayin_dt, bitis_dt = turkce_tarih_ve_durum_analizi(f"{baslik} {govde}")
+    if suresi_doldu:
+        print(f"[i] [{kaynak_adi}] Kampanya süresi dolmuş görünüyor, atlandı.")
+        return []
+
+    kodlar = kod_ayikla(f"{baslik} {govde}")
+    sart_parcalari: List[str] = []
+    fiyat_ozet = fiyat_bilgisi_cikar(f"{baslik} {govde}")
+    if fiyat_ozet:
+        sart_parcalari.append(fiyat_ozet)
+    if bitis_dt:
+        sart_parcalari.append(f"Son gün: {bitis_dt.strftime('%d.%m.%Y')}")
+
+    return [{
+        "id": kayit_id_uret(kaynak_adi, baslik),
+        "kaynak": kaynak_adi,
+        "kategori": kategori,
+        "tur": "kupon" if kodlar else "kampanya",
+        "baslik": baslik,
+        "ham_baslik": baslik,
+        "olasi_kodlar": kodlar,
+        "sart": " • ".join(sart_parcalari)[:130],
+        "son_tarih": bitis_dt.strftime("%Y-%m-%d") if bitis_dt else "",
+        "link": url,
+        "tarih": yayin_dt.strftime("%Y-%m-%d %H:%M:%S") if yayin_dt else simdi_utc_str(),
+        "taranma_zamani": simdi_utc_str(),
+    }]
+
+
+def web_sitesi_tara(
+    kaynak_adi: str,
+    url: str,
+    kategori: str,
+    sayfa_tipi: str = "kampanya",
+    tarayici: Optional[PlaywrightTarayici] = None
+) -> List[Dict]:
+    """Tek bir kampanya/kupon/outlet web sayfasını tarar ve aktif fırsatları döndürür."""
+    sonuclar: List[Dict] = []
+    gorulen_basliklar: Set[str] = set()
+    elenen_eski = 0
+
+    sayfa = sayfa_icerigi_getir(url, kaynak_adi, tarayici=tarayici)
+    if not sayfa:
+        print(f"[!] [{kaynak_adi}] Sayfa içeriği alınamadı; diğer sitelerle devam ediliyor.")
+        return []
+
+    def _klasik_ayristir(ham_html: str) -> List[Dict]:
+        nonlocal elenen_eski
+        if sayfa_tipi == "detay":
+            return detay_sayfasi_tara(ham_html, kaynak_adi, url, kategori)
+
+        cikan: List[Dict] = []
+        yerel_gorulen: Set[str] = set()
+
+        def aday_ekle(baslik: str, tam_metin: str, link: str, ek_kodlar: Optional[List[str]] = None):
+            nonlocal elenen_eski
+            temiz_baslik = html_temizle(baslik)[:180]
+            if len(temiz_baslik) < 14:
+                return
+            if temiz_baslik.lower().strip() in MENU_GURULTUSU:
+                return
+
+            birlesik = f"{temiz_baslik} {tam_metin}"
+            birlesik_alt = birlesik.replace("İ", "i").replace("I", "ı").lower()
+            fiyat_ozet = fiyat_bilgisi_cikar(birlesik)
+            uygun = any(k in birlesik_alt for k in KAMPANYA_ANAHTARLARI) or (sayfa_tipi == "outlet" and bool(fiyat_ozet))
+            if not uygun:
+                return
+
+            norm_b = metin_norm(temiz_baslik)
+            if not norm_b or norm_b in yerel_gorulen:
+                return
+
+            suresi_doldu, yayin_dt, bitis_dt = turkce_tarih_ve_durum_analizi(birlesik)
+            if suresi_doldu:
+                elenen_eski += 1
+                return
+
+            kodlar = kod_ayikla(birlesik, ek_kodlar=ek_kodlar)
+            sart_parca: List[str] = []
+            if sayfa_tipi == "outlet" and fiyat_ozet:
+                sart_parca.append(fiyat_ozet)
+            if bitis_dt:
+                sart_parca.append(f"Son gün: {bitis_dt.strftime('%d.%m.%Y')}")
+
+            yerel_gorulen.add(norm_b)
+            cikan.append({
+                "id": kayit_id_uret(kaynak_adi, temiz_baslik),
+                "kaynak": kaynak_adi,
+                "kategori": kategori,
+                "tur": "kupon" if kodlar else sayfa_tipi,
+                "baslik": temiz_baslik,
+                "ham_baslik": temiz_baslik,
+                "olasi_kodlar": kodlar,
+                "sart": " • ".join(sart_parca)[:130],
+                "son_tarih": bitis_dt.strftime("%Y-%m-%d") if bitis_dt else "",
+                "link": link or url,
+                "tarih": yayin_dt.strftime("%Y-%m-%d %H:%M:%S") if yayin_dt else simdi_utc_str(),
+                "taranma_zamani": simdi_utc_str(),
+            })
+
+        # 1. Yapısal JSON-LD verileri
+        for kayit in json_ld_firsatlari_cikar(ham_html, kaynak_adi, url, kategori, sayfa_tipi=sayfa_tipi):
+            nb = metin_norm(kayit["baslik"])
+            if nb and nb not in yerel_gorulen:
+                yerel_gorulen.add(nb)
+                cikan.append(kayit)
+                if len(cikan) >= SITE_BASINA_MAX_FIRSAT:
+                    return cikan
+
+        # 2. HTML kart ayrıştırıcı
+        parser = KampanyaKartParser(url)
+        try:
+            parser.feed(ham_html)
+            parser.close()
+        except Exception:
+            pass
+
+        for kart in parser.emitted_cards:
+            baslik = _karttan_baslik_sec(kart)
+            link = _en_iyi_link_sec(kart.get("links", []), url)
+            aday_ekle(baslik, kart.get("full_text", ""), link, ek_kodlar=kart.get("data_codes"))
+            if len(cikan) >= SITE_BASINA_MAX_FIRSAT:
+                break
+
+        # 3. Kart az geldiyse temiz <a> etiketlerinden tamamla
+        if len(cikan) < 4:
+            for href, link_metni in parser.fallback_links:
+                link = _en_iyi_link_sec([href], url)
+                aday_ekle(link_metni, link_metni, link)
+                if len(cikan) >= SITE_BASINA_MAX_FIRSAT:
+                    break
+
+        return cikan
+
+    # AI API tanımlıysa doğrudan yapay zeka ile oku (site başına günde 1 istek)
+    ai_sonuc = ai_sayfadan_firsatlari_cikar(sayfa, kaynak_adi, url, kategori, sayfa_tipi)
+    if ai_sonuc is not None and len(ai_sonuc) > 0:
+        return ai_sonuc
+
+    sonuclar = _klasik_ayristir(sayfa)
+
+    # Klasik HTML çok az sonuç verdiyse Playwright ile tekrar dene
+    min_beklenen = 1 if sayfa_tipi == "detay" else 2
+    if len(sonuclar) < min_beklenen and tarayici is not None and USE_PLAYWRIGHT == "auto":
+        pw_html = tarayici.html_getir(url)
+        if pw_html and pw_html != sayfa:
+            ai_pw = ai_sayfadan_firsatlari_cikar(pw_html, kaynak_adi, url, kategori, sayfa_tipi)
+            if ai_pw is not None and len(ai_pw) > 0:
+                return ai_pw
+            pw_sonuclar = _klasik_ayristir(pw_html)
+            if len(pw_sonuclar) > len(sonuclar):
+                sonuclar = pw_sonuclar
+
+    for k in sonuclar:
+        nb = metin_norm(k["baslik"])
+        gorulen_basliklar.add(nb)
+
+    print(f"[+] [{kaynak_adi}]: {len(sonuclar)} aktif fırsat (Eski/bitmiş elenen: {elenen_eski})")
+    return sonuclar
+
+
+# ==============================================================================
+# ESNEK YAPAY ZEKA EDİTÖR KATMANI (OpenAI Uyumlu Herhangi Bir API veya Gemini)
+# ==============================================================================
+
+def aktif_ai_saglayicisi() -> Tuple[str, str, str, str]:
+    """
+    Hangi yapay zeka API'sinin tanımlı olduğunu belirler:
+    1) AI_API_KEY -> OpenAI uyumlu herhangi bir API (OpenAI, Groq, OpenRouter, DeepSeek vb.)
+    2) GEMINI_API_KEY -> Google Gemini API
+    Dönüş: (saglayici, api_key, base_url, model)
+    """
+    ai_key = os.environ.get("AI_API_KEY", "").strip()
+    if ai_key:
+        base_url = os.environ.get("AI_BASE_URL", "").strip() or OPENAI_BASE_URL_DEFAULT
+        model = os.environ.get("AI_MODEL", "").strip() or OPENAI_MODEL_DEFAULT
+        return "openai_compatible", ai_key, base_url, model
+
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if gemini_key:
+        model = os.environ.get("GEMINI_MODEL", "").strip() or GEMINI_MODEL_DEFAULT
+        return "gemini", gemini_key, "", model
+
+    return "", "", "", ""
 
 
 def json_blok_ayikla(metin: str):
-    """AI yanıtındaki markdown kod bloklarını temizleyip JSON dizi/nesne ayrıştırır."""
     if not metin:
         return None
     temiz = metin.strip()
     temiz = re.sub(r"^```(?:json)?\s*", "", temiz, flags=re.IGNORECASE)
     temiz = re.sub(r"\s*```$", "", temiz).strip()
-
     try:
         return json.loads(temiz)
     except json.JSONDecodeError:
         pass
-
     dizi_bas = temiz.find("[")
     dizi_son = temiz.rfind("]")
     if dizi_bas != -1 and dizi_son > dizi_bas:
@@ -439,1044 +1294,315 @@ def json_blok_ayikla(metin: str):
             return json.loads(temiz[dizi_bas:dizi_son + 1])
         except json.JSONDecodeError:
             pass
-
-    nesne_bas = temiz.find("{")
-    nesne_son = temiz.rfind("}")
-    if nesne_bas != -1 and nesne_son > nesne_bas:
-        try:
-            return json.loads(temiz[nesne_bas:nesne_son + 1])
-        except json.JSONDecodeError:
-            pass
-
     return None
 
 
-# ==============================================================================
-# GEMINI AI KATMANLARI (x-goog-api-key başlığı ile güvenli çağrı)
-# ==============================================================================
-
-def gemini_api_cagir(
+def ai_api_cagir(
     prompt: str,
-    google_search_aktif: bool = False,
-    timeout: int = 40
-) -> Tuple[str, List[Dict]]:
-    """
-    Gemini REST API (generateContent) üzerinden ek kütüphane gerektirmeden
-    istek atar. API anahtarı URL yerine x-goog-api-key başlığında gönderilir.
-    """
-    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not gemini_key:
-        return "", []
-
-    model = os.environ.get("GEMINI_MODEL", GEMINI_MODEL_DEFAULT).strip() or GEMINI_MODEL_DEFAULT
-    endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-
-    payload: Dict = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"maxOutputTokens": 4096},
-    }
-    if google_search_aktif:
-        payload["tools"] = [{"google_search": {}}]
-
-    try:
-        istek = urllib.request.Request(
-            endpoint,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={
-                "Content-Type": "application/json",
-                "x-goog-api-key": gemini_key,
-                "Accept-Encoding": "identity",
-            },
-            method="POST",
-        )
-        with urllib.request.urlopen(istek, timeout=timeout) as yanit:
-            veri = json.loads(yanit.read().decode("utf-8", errors="ignore"))
-
-        adaylar = veri.get("candidates", []) or []
-        if not adaylar:
-            return "", []
-
-        aday = adaylar[0]
-        parcalar = aday.get("content", {}).get("parts", []) or []
-        yanit_metni = "".join(p.get("text", "") for p in parcalar).strip()
-
-        grounding_kaynaklar: List[Dict] = []
-        chunks = aday.get("groundingMetadata", {}).get("groundingChunks", []) or []
-        for ch in chunks:
-            web = ch.get("web") or {}
-            uri = (web.get("uri") or "").strip()
-            if uri.startswith(("https://", "http://")):
-                grounding_kaynaklar.append({
-                    "uri": uri,
-                    "title": (web.get("title") or "").strip(),
-                })
-
-        return yanit_metni, grounding_kaynaklar
-    except urllib.error.HTTPError as e:
-        hata_detay = ""
-        try:
-            hata_detay = e.read().decode("utf-8", errors="ignore")[:240]
-        except Exception:
-            pass
-        print(f"[!] Gemini API HTTP hatası ({e.code}): {e.reason} {hata_detay}")
-    except Exception as e:
-        print(f"[!] Gemini API çağrı hatası: {e}")
-
-    return "", []
-
-
-def gorselden_kod_oku(gorsel_url: str) -> str:
-    """
-    Telegram/kampanya görsellerindeki indirim kodlarını okur.
-    GEMINI_API_KEY tanımlıysa Gemini Vision API (başlık tabanlı güvenli kimlik),
-    yoksa kuruluysa yerel pytesseract kullanır.
-    """
-    if not gorsel_url or not gorsel_url.startswith(("https://", "http://")):
+    timeout: int = 40,
+    sistem_mesaji: str = "Sadece geçerli JSON dizisi döndüren bir Türkiye indirim ve kupon editörüsün."
+) -> str:
+    saglayici, api_key, base_url, model = aktif_ai_saglayicisi()
+    if not saglayici:
         return ""
 
-    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     try:
-        req = urllib.request.Request(gorsel_url, headers={"User-Agent": KULLANICI_AJANI})
-        with urllib.request.urlopen(req, timeout=12) as yanit:
-            icerik = yanit.read()
-            mime_type = yanit.headers.get_content_type() or "image/jpeg"
-
-        # Çok büyük görselleri atla (kota ve hız koruması)
-        if not icerik or len(icerik) > 4 * 1024 * 1024:
-            return ""
-
-        if gemini_key:
-            model = os.environ.get("GEMINI_MODEL", GEMINI_MODEL_DEFAULT).strip() or GEMINI_MODEL_DEFAULT
-            endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        if saglayici == "openai_compatible":
+            endpoint = f"{base_url.rstrip('/')}/chat/completions"
             payload = {
-                "contents": [{
-                    "parts": [
-                        {"text": "Bu görselde bir indirim/kupon kodu veya kampanya metni varsa kısa ve düz metin olarak yaz. Yoksa sadece YOK yaz."},
-                        {"inline_data": {"mime_type": mime_type, "data": base64.b64encode(icerik).decode("ascii")}},
-                    ]
-                }],
-                "generationConfig": {"maxOutputTokens": 200},
+                "model": model,
+                "messages": [
+                    {"role": "system", "content": sistem_mesaji},
+                    {"role": "user", "content": prompt},
+                ],
+                "temperature": 0.1,
             }
             istek = urllib.request.Request(
                 endpoint,
                 data=json.dumps(payload).encode("utf-8"),
                 headers={
                     "Content-Type": "application/json",
-                    "x-goog-api-key": gemini_key,
-                    "Accept-Encoding": "identity",
+                    "Authorization": f"Bearer {api_key}",
+                    "User-Agent": KULLANICI_AJANI,
                 },
                 method="POST",
             )
-            with urllib.request.urlopen(istek, timeout=20) as g_yanit:
-                veri = json.loads(g_yanit.read().decode("utf-8", errors="ignore"))
-                parcalar = veri.get("candidates", [{}])[0].get("content", {}).get("parts", [])
-                metin = "".join(p.get("text", "") for p in parcalar).strip()
-                return "" if metin.upper() == "YOK" else metin
+            with urllib.request.urlopen(istek, timeout=timeout) as yanit:
+                veri = json.loads(yanit.read().decode("utf-8", errors="ignore"))
+            return str(veri.get("choices", [{}])[0].get("message", {}).get("content", "")).strip()
 
-        # Opsiyonel yerel OCR fallback
+        if saglayici == "gemini":
+            endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+            payload = {
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"maxOutputTokens": 4096},
+            }
+            istek = urllib.request.Request(
+                endpoint,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={
+                    "Content-Type": "application/json",
+                    "x-goog-api-key": api_key,
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(istek, timeout=timeout) as yanit:
+                veri = json.loads(yanit.read().decode("utf-8", errors="ignore"))
+            parcalar = veri.get("candidates", [{}])[0].get("content", {}).get("parts", []) or []
+            return "".join(p.get("text", "") for p in parcalar).strip()
+    except urllib.error.HTTPError as e:
+        detay = ""
         try:
-            import io
-            from PIL import Image  # type: ignore
-            import pytesseract  # type: ignore
-            img = Image.open(io.BytesIO(icerik))
-            return pytesseract.image_to_string(img, lang="tur").strip()
-        except ImportError:
-            return ""
+            detay = e.read().decode("utf-8", errors="ignore")[:200]
+        except Exception:
+            pass
+        print(f"[!] AI API HTTP hatası ({e.code}, {saglayici}): {detay}")
     except Exception as e:
-        print(f"[!] Görsel OCR hatası ({gorsel_url}): {e}")
+        print(f"[!] AI API hatası ({saglayici}): {e}")
+
     return ""
 
 
 def mevcut_arsivi_yukle(dosya_adi: str = DOSYA_ADI) -> List[Dict]:
     try:
         with open(dosya_adi, "r", encoding="utf-8") as f:
-            yuklenen = json.load(f)
-            return yuklenen if isinstance(yuklenen, list) else []
+            veri = json.load(f)
+            return veri if isinstance(veri, list) else []
     except (FileNotFoundError, json.JSONDecodeError):
         return []
 
 
-def ai_elenenleri_yukle(dosya_adi: str = AI_ELENENLER_DOSYASI) -> List[str]:
+def ai_elenenleri_yukle() -> List[str]:
     try:
-        with open(dosya_adi, "r", encoding="utf-8") as f:
-            yuklenen = json.load(f)
-            return yuklenen if isinstance(yuklenen, list) else []
+        with open(AI_ELENENLER_DOSYASI, "r", encoding="utf-8") as f:
+            veri = json.load(f)
+            return veri if isinstance(veri, list) else []
     except (FileNotFoundError, json.JSONDecodeError):
         return []
 
 
-def ai_elenenleri_kaydet(elenenler: List[str], dosya_adi: str = AI_ELENENLER_DOSYASI):
+def ai_elenenleri_kaydet(elenenler: List[str]):
     try:
-        with open(dosya_adi, "w", encoding="utf-8") as f:
+        with open(AI_ELENENLER_DOSYASI, "w", encoding="utf-8") as f:
             json.dump(elenenler[-500:], f, ensure_ascii=False, indent=2)
     except IOError as e:
-        print(f"[!] AI elenenler önbelleği kaydedilemedi: {e}")
+        print(f"[!] AI elenenler kaydedilemedi: {e}")
 
 
-def ai_editor_ile_iyilestir(adaylar: List[Dict], mevcut_arsiv: List[Dict]) -> List[Dict]:
+def arsiv_anahtarlarini_uret(kayitlar: List[Dict]) -> Set[Tuple[str, str]]:
+    anahtarlar: Set[Tuple[str, str]] = set()
+    for v in kayitlar:
+        nk = metin_norm(v.get("kaynak", ""))
+        nb = metin_norm(v.get("baslik", ""))
+        if nk and nb:
+            anahtarlar.add((nk, nb))
+        nh = metin_norm(v.get("ham_baslik", ""))
+        if nk and nh:
+            anahtarlar.add((nk, nh))
+    return anahtarlar
+
+
+def ai_editor_ile_iyilestir(yeni_adaylar: List[Dict]) -> List[Dict]:
     """
-    Katman 2 — AI Editör / Doğrulayıcı:
-    Yalnızca arşivde olmayan yeni kayıtları toplu (parti halinde) Gemini API'ye gönderir.
-    API anahtarı yoksa veya kota/hata oluşursa otomatik olarak Regex moduna düşer.
+    Yalnızca arşivde olmayan yeni fırsatları aktif AI API'sine gönderir.
+    API anahtarı yoksa veya hata olursa hiçbir kayıt kaybetmeden doğrudan ham
+    temizlenmiş verileri döndürür.
     """
-    mevcut_anahtarlar = set()
-    for v in mevcut_arsiv:
-        mevcut_anahtarlar.add((v.get("kaynak", ""), v.get("baslik", "")))
-        if v.get("ham_baslik"):
-            mevcut_anahtarlar.add((v.get("kaynak", ""), v.get("ham_baslik", "")))
+    if not yeni_adaylar:
+        return []
+
+    saglayici, _, _, model = aktif_ai_saglayicisi()
+    if not saglayici:
+        print(f"[i] AI API anahtarı tanımlı değil; {len(yeni_adaylar)} yeni fırsat doğrudan HTML/Regex modunda eklenecek.")
+        return yeni_adaylar
 
     elenen_liste = ai_elenenleri_yukle()
     elenen_set = set(elenen_liste)
+    filtreli_adaylar = [
+        a for a in yeni_adaylar
+        if f"{metin_norm(a.get('kaynak', ''))}||{metin_norm(a.get('baslik', ''))}" not in elenen_set
+    ]
 
-    yeni_adaylar: List[Dict] = []
-    gorulen = set()
-    for a in adaylar:
-        if a.get("tur", "genel") in ("davet", "tahmini"):
-            continue
-        kaynak = a.get("kaynak", "")
-        baslik = a.get("baslik", "")
-        anahtar = (kaynak, baslik)
-        elenen_anahtar = f"{kaynak}||{baslik}"
-        if anahtar in mevcut_anahtarlar or anahtar in gorulen or elenen_anahtar in elenen_set:
-            continue
-        gorulen.add(anahtar)
-        yeni_adaylar.append(a)
-
-    if not yeni_adaylar:
-        print("[i] AI Editör: İncelenecek yeni fırsat bulunmadı (kota harcanmadı).")
+    if not filtreli_adaylar:
+        print("[i] AI Editör: Tüm yeni adaylar daha önce elendi (kota harcanmadı).")
         return []
 
-    if not os.environ.get("GEMINI_API_KEY", "").strip():
-        print(f"[i] GEMINI_API_KEY tanımlı değil; {len(yeni_adaylar)} yeni fırsat Regex modunda eklenecek.")
-        return yeni_adaylar
-
     maks_adet = AI_EDITOR_PARTI_BOYUTU * AI_EDITOR_MAX_PARTI
-    islenen_kisim = yeni_adaylar[:maks_adet]
-    kalan_ham = yeni_adaylar[maks_adet:]
+    islenen = filtreli_adaylar[:maks_adet]
+    kalan = filtreli_adaylar[maks_adet:]
 
-    gecerli_turler = {"genel", "flas", "bosa_cikacak", "influencer", "yilbasi"}
     sonuclar: List[Dict] = []
-    elenen_sayisi = 0
-    duzenlenen_sayisi = 0
+    elenen_sayac = 0
+    temizlenen_sayac = 0
 
-    for bas in range(0, len(islenen_kisim), AI_EDITOR_PARTI_BOYUTU):
-        parti = islenen_kisim[bas:bas + AI_EDITOR_PARTI_BOYUTU]
-        girdi_verisi = [
+    for bas in range(0, len(islenen), AI_EDITOR_PARTI_BOYUTU):
+        parti = islenen[bas:bas + AI_EDITOR_PARTI_BOYUTU]
+        girdi = [
             {
                 "index": i,
-                "kaynak": kayit.get("kaynak", ""),
-                "baslik": kayit.get("baslik", "")[:240],
-                "olasi_kodlar": kayit.get("olasi_kodlar", []),
-                "tarih": kayit.get("tarih", ""),
+                "kaynak": k.get("kaynak", ""),
+                "baslik": k.get("baslik", "")[:220],
+                "olasi_kodlar": k.get("olasi_kodlar", []),
+                "sart": k.get("sart", ""),
             }
-            for i, kayit in enumerate(parti)
+            for i, k in enumerate(parti)
         ]
 
         prompt = (
-            "Sen Türkiye e-ticaret indirim ve kupon editörüsün. "
-            "Aşağıdaki JSON listesindeki her fırsatı incele ve SADECE geçerli bir JSON dizisi döndür.\n"
+            "Aşağıdaki listedeki Türkiye e-ticaret kampanya/kupon kayıtlarını incele ve "
+            "SADECE geçerli bir JSON dizisi döndür.\n"
             "Kurallar:\n"
-            "1) Gerçek ve aktif bir indirim, kupon, cashback, ücretsiz oyun/ürün veya fiyat hatası ise gecerli_mi: true yap.\n"
-            "2) Reklam, genel haber, menü linki, kategori başlığı veya süresi dolmuş kampanyalarda gecerli_mi: false yap.\n"
-            "3) ASLA metinde olmayan yeni indirim kodu uydurma. Yanlış yakalanmış kelimeleri kodlar listesinden çıkar.\n"
-            "4) temiz_baslik alanı en fazla 120 karakter, net ve anlaşılır Türkçe olsun.\n"
-            "5) sart alanında metinde geçen min. sepet, son tarih veya ilk sipariş şartı varsa kısa yaz, yoksa boş bırak.\n"
-            "6) tur sadece şunlardan biri olabilir: genel, flas, bosa_cikacak, influencer, yilbasi.\n"
-            "Çıktı formatı:\n"
-            '[{"index":0,"gecerli_mi":true,"temiz_baslik":"...","kodlar":[],"sart":"","tur":"genel","etiket":""}]\n\n'
-            f"Veri:\n{json.dumps(girdi_verisi, ensure_ascii=False)}"
+            "1) Gerçek bir indirim/kupon/kampanya ise gecerli_mi: true yap.\n"
+            "2) Menü linki, reklam, boş başlık veya süresi dolmuş kampanyada gecerli_mi: false yap.\n"
+            "3) ASLA metinde olmayan kod uydurma; sadece doğru kodları bırak.\n"
+            "4) temiz_baslik en fazla 120 karakter, sade Türkçe olsun.\n"
+            "5) sart alanında min. sepet / son tarih / ilk sipariş şartı varsa kısa yaz.\n"
+            'Çıktı formatı: [{"index":0,"gecerli_mi":true,"temiz_baslik":"...","kodlar":[],"sart":""}]\n\n'
+            f"Veri:\n{json.dumps(girdi, ensure_ascii=False)}"
         )
 
-        print(f"[*] AI Editör çalışıyor: {len(parti)} yeni kayıt inceleniyor...")
-        yanit_metni, _ = gemini_api_cagir(prompt, google_search_aktif=False, timeout=35)
-        kararlar = json_blok_ayikla(yanit_metni)
-
+        print(f"[*] AI Editör ({saglayici} / {model}): {len(parti)} yeni kayıt inceleniyor...")
+        yanit = ai_api_cagir(prompt)
+        kararlar = json_blok_ayikla(yanit)
         if not isinstance(kararlar, list):
-            print("[!] AI Editör yanıtı ayrıştırılamadı; bu parti ham Regex verisiyle korunuyor.")
+            print("[!] AI yanıtı okunamadı; bu parti ham haliyle korunuyor.")
             sonuclar.extend(parti)
             continue
 
-        karar_haritasi = {
-            k.get("index"): k for k in kararlar if isinstance(k, dict) and isinstance(k.get("index"), int)
-        }
-
-        for i, orijinal in enumerate(parti):
-            karar = karar_haritasi.get(i)
+        harita = {k.get("index"): k for k in kararlar if isinstance(k, dict) and isinstance(k.get("index"), int)}
+        for i, orj in enumerate(parti):
+            karar = harita.get(i)
             if karar is None:
-                sonuclar.append(orijinal)
+                sonuclar.append(orj)
                 continue
 
-            kaynak = orijinal.get("kaynak", "")
-            ham_baslik = orijinal.get("baslik", "")
-
+            elenen_anahtar = f"{metin_norm(orj.get('kaynak', ''))}||{metin_norm(orj.get('baslik', ''))}"
             if karar.get("gecerli_mi") is False:
-                elenen_anahtar = f"{kaynak}||{ham_baslik}"
                 if elenen_anahtar not in elenen_set:
                     elenen_liste.append(elenen_anahtar)
                     elenen_set.add(elenen_anahtar)
-                elenen_sayisi += 1
+                elenen_sayac += 1
                 continue
 
-            guncel = dict(orijinal)
-            guncel["ham_baslik"] = ham_baslik
-            temiz_baslik = html_temizle(str(karar.get("temiz_baslik") or ham_baslik))[:180]
-            guncel["baslik"] = temiz_baslik or ham_baslik
+            guncel = dict(orj)
+            guncel["ham_baslik"] = orj.get("ham_baslik") or orj.get("baslik", "")
+            tb = html_temizle(str(karar.get("temiz_baslik") or guncel["baslik"]))[:180]
+            guncel["baslik"] = tb or guncel["baslik"]
 
-            # Halüsinasyon koruması: sadece kaynak metin/regex adaylarında geçen kodları tut
-            kaynak_metin_buyuk = f"{ham_baslik} {' '.join(orijinal.get('olasi_kodlar', []) or [])}".upper()
-            temiz_kodlar = []
-            for k in (karar.get("kodlar") if isinstance(karar.get("kodlar"), list) else (orijinal.get("olasi_kodlar") or [])):
+            # Halüsinasyon koruması: sadece kaynakta geçen kodları kabul et
+            izinli_havuz = f"{orj.get('baslik', '')} {' '.join(orj.get('olasi_kodlar', []))}".upper()
+            temiz_kodlar: List[str] = []
+            for k in (karar.get("kodlar") if isinstance(karar.get("kodlar"), list) else orj.get("olasi_kodlar", [])):
                 ku = str(k).strip().upper()
-                if _kod_gecerli_mi(ku) and ku in kaynak_metin_buyuk and ku not in temiz_kodlar:
+                if _kod_gecerli_mi(ku) and ku in izinli_havuz and ku not in temiz_kodlar:
                     temiz_kodlar.append(ku)
             guncel["olasi_kodlar"] = temiz_kodlar
 
-            sart = html_temizle(str(karar.get("sart") or ""))[:120]
-            if sart:
-                guncel["sart"] = sart
-
-            ai_tur = str(karar.get("tur") or orijinal.get("tur", "genel")).strip()
-            guncel["tur"] = ai_tur if ai_tur in gecerli_turler else orijinal.get("tur", "genel")
-
-            ai_etiket = html_temizle(str(karar.get("etiket") or orijinal.get("etiket", "")))[:30]
-            if ai_etiket:
-                guncel["etiket"] = ai_etiket
-
+            ai_sart = html_temizle(str(karar.get("sart") or orj.get("sart", "")))[:120]
+            if ai_sart:
+                guncel["sart"] = ai_sart
             guncel["ai_dogrulandi"] = True
-            skor, poz, neg = canlilik_skoru_hesapla(
-                f"{guncel['baslik']} {guncel.get('sart', '')}",
-                guncel.get("tarih", ""),
-                pozitif_oy=int(guncel.get("pozitif_sinyal", 0) or 0),
-                negatif_oy=int(guncel.get("negatif_sinyal", 0) or 0),
-                tur=guncel["tur"],
-            )
-            guncel["canlilik_skoru"] = skor
-            guncel["pozitif_sinyal"] = poz
-            guncel["negatif_sinyal"] = neg
-
-            duzenlenen_sayisi += 1
+            temizlenen_sayac += 1
             sonuclar.append(guncel)
 
-    if elenen_sayisi > 0:
+    if elenen_sayac > 0:
         ai_elenenleri_kaydet(elenen_liste)
 
-    print(f"[✓] AI Editör tamamlandı: {duzenlenen_sayisi} fırsat temizlendi, {elenen_sayisi} çöp/reklam elendi.")
-    sonuclar.extend(kalan_ham)
-    return sonuclar
-
-
-def ai_arama_ajani_calistir() -> List[Dict]:
-    """
-    Katman 3A — Web Arama Destekli AI Keşif Ajanı (--ai-kesif modu):
-    6 saatte bir ayrı çalışır; Gemini Google Arama Grounding kullanarak
-    doğrulanmış kaynak linkli aktif indirim ve kampanyaları toplar.
-    """
-    if not os.environ.get("GEMINI_API_KEY", "").strip():
-        print("[!] AI Keşif Ajanı için GEMINI_API_KEY tanımlı değil; işlem atlanıyor.")
-        return []
-
-    bugun_str = turkce_tarih_metni()
-    gorevler = [
-        {
-            "ad": "E-Ticaret, Yemek & Yılbaşı",
-            "sorgu": (
-                f"Bugün {bugun_str}. Google Arama kullanarak Türkiye'de şu an aktif olan "
-                "Trendyol, Hepsiburada, Amazon TR, Yemeksepeti, Getir, Migros, N11 ve "
-                "yılbaşı / yıl sonu indirim kodlarını, kuponlarını ve kampanyalarını ara."
-            ),
-        },
-        {
-            "ad": "Banka Cashback & Teknoloji",
-            "sorgu": (
-                f"Bugün {bugun_str}. Google Arama kullanarak Türkiye'de şu an aktif olan "
-                "Papara, Nays, Tosla, Enpara cashback kampanyalarını ve Teknosa, Vatan, "
-                "MediaMarkt, Tatilsepeti güncel indirim kampanyalarını ara."
-            ),
-        },
-    ]
-
-    gecerli_turler = {"genel", "flas", "bosa_cikacak", "influencer", "yilbasi"}
-    bulunanlar: List[Dict] = []
-
-    for gorev in gorevler:
-        prompt = (
-            f"{gorev['sorgu']}\n\n"
-            "Kurallar:\n"
-            "1) SADECE arama sonuçlarında gerçekten gördüğün aktif ve doğrulanabilir kampanyaları listele.\n"
-            "2) Asla indirim kodu veya link uydurma. Kesin bir kod yoksa kodlar alanını boş liste [] bırak.\n"
-            "3) En fazla 8 kaliteli fırsat döndür ve SADECE geçerli JSON dizisi yaz:\n"
-            '[{"marka":"Hepsiburada","baslik":"Kısa ve net kampanya başlığı","kodlar":["KOD123"],"sart":"Min. sepet / son tarih","link":"https://...","tur":"genel","kaynak_index":0}]'
-        )
-
-        print(f"[*] AI Keşif Ajanı arıyor: {gorev['ad']}")
-        yanit_metni, grounding_kaynaklar = gemini_api_cagir(prompt, google_search_aktif=True, timeout=45)
-
-        if not grounding_kaynaklar:
-            print(f"[!] AI Keşif ({gorev['ad']}): Arama doğrulama kaynağı dönmedi; halüsinasyon riskine karşı atlanıyor.")
-            continue
-
-        ogeler = json_blok_ayikla(yanit_metni)
-        if not isinstance(ogeler, list):
-            print(f"[!] AI Keşif ({gorev['ad']}): JSON çıktısı ayrıştırılamadı.")
-            continue
-
-        gorev_sayac = 0
-        for oge in ogeler[:8]:
-            if not isinstance(oge, dict):
-                continue
-
-            marka = html_temizle(str(oge.get("marka") or "Fırsat"))[:40]
-            baslik = html_temizle(str(oge.get("baslik") or ""))[:180]
-            if len(baslik) < 12:
-                continue
-
-            aday_link = str(oge.get("link") or "").strip()
-            kaynak_idx = oge.get("kaynak_index")
-            if not aday_link.startswith(("https://", "http://")):
-                if isinstance(kaynak_idx, int) and 0 <= kaynak_idx < len(grounding_kaynaklar):
-                    aday_link = grounding_kaynaklar[kaynak_idx]["uri"]
-                else:
-                    aday_link = grounding_kaynaklar[0]["uri"]
-
-            temiz_kodlar = []
-            for k in (oge.get("kodlar") if isinstance(oge.get("kodlar"), list) else []):
-                ku = str(k).strip().upper()
-                if _kod_gecerli_mi(ku) and ku not in temiz_kodlar:
-                    temiz_kodlar.append(ku)
-
-            sart = html_temizle(str(oge.get("sart") or ""))[:120]
-            ai_tur = str(oge.get("tur") or "genel").strip()
-            varsayilan_tur = ai_tur if ai_tur in gecerli_turler else "genel"
-
-            kayit = firsat_kaydi_olustur(
-                kaynak=f"AI Keşif ({marka})",
-                baslik=baslik,
-                tam_metin=f"{marka} {baslik} {sart}",
-                link=aday_link,
-                tarih=simdi_utc_str(),
-                varsayilan_tur=varsayilan_tur,
-                varsayilan_etiket="AI Keşif",
-                ek_kodlar=temiz_kodlar,
-            )
-            if sart:
-                kayit["sart"] = sart
-            kayit["ai_dogrulandi"] = True
-            kayit["ai_kesif"] = True
-            if isinstance(kaynak_idx, int) and 0 <= kaynak_idx < len(grounding_kaynaklar):
-                kayit["dogrulanan_kaynak"] = grounding_kaynaklar[kaynak_idx]["uri"]
-            else:
-                kayit["dogrulanan_kaynak"] = grounding_kaynaklar[0]["uri"]
-
-            bulunanlar.append(kayit)
-            gorev_sayac += 1
-
-        print(f"[+] AI Keşif ({gorev['ad']}): {gorev_sayac} doğrulanmış fırsat bulundu.")
-
-    return bulunanlar
-
-
-# ==============================================================================
-# VERİ TOPLAYICILAR (Katman 1 — Hızlı ve Ücretsiz Toplayıcılar)
-# ==============================================================================
-
-def _xml_cocuk_metni(eleman: ET.Element, *isimler: str) -> str:
-    """RSS/Atom namespace farklarına takılmadan çocuk etiket metnini okur."""
-    aranan = {x.lower() for x in isimler}
-    for cocuk in eleman:
-        yerel_ad = cocuk.tag.split("}")[-1].lower()
-        if yerel_ad in aranan and cocuk.text:
-            return cocuk.text.strip()
-    return ""
-
-
-def _xml_link_bul(eleman: ET.Element) -> str:
-    for cocuk in eleman:
-        yerel_ad = cocuk.tag.split("}")[-1].lower()
-        if yerel_ad == "link":
-            href = cocuk.attrib.get("href", "").strip()
-            if href.startswith(("https://", "http://")):
-                return href
-            if cocuk.text and cocuk.text.strip().startswith(("https://", "http://")):
-                return cocuk.text.strip()
-    return ""
-
-
-def rss_tara(
-    kaynak_adi: str,
-    url: str,
-    varsayilan_tur: str = "genel",
-    varsayilan_etiket: str = "",
-    sadece_indirim_filtresi: bool = False,
-    limit: int = 15,
-) -> List[Dict]:
-    """RSS 2.0, Google Haberler, Atom (Google Alerts / YouTube) ve Podcast akışlarını tarar."""
-    sonuclar: List[Dict] = []
-    indirim_anahtarlari = (
-        "indirim", "kupon", "kampanya", "fırsat", "firsat", "cashback",
-        "hediye", "ücretsiz", "bedava", "kod", "sepette", "iade"
-    )
-    try:
-        icerik = http_get_metin(url, timeout=15)
-        kok = ET.fromstring(icerik)
-
-        ogeler = [el for el in kok.iter() if el.tag.split("}")[-1].lower() in ("item", "entry")]
-        for oge in ogeler[:limit]:
-            baslik = html_temizle(_xml_cocuk_metni(oge, "title"))
-            aciklama = html_temizle(_xml_cocuk_metni(oge, "description", "summary", "content"))
-            link = _xml_link_bul(oge)
-            tarih_ham = _xml_cocuk_metni(oge, "pubDate", "published", "updated")
-            dt = tarih_parse(tarih_ham)
-            tarih_str = dt.strftime("%Y-%m-%d %H:%M:%S") if dt else simdi_utc_str()
-
-            if not baslik or len(baslik) < 10:
-                continue
-            if not tarih_son_1_ay_mi(tarih_str):
-                continue
-
-            birlesik = f"{baslik} {aciklama}".lower()
-            if sadece_indirim_filtresi and not any(k in birlesik for k in indirim_anahtarlari):
-                continue
-
-            sonuclar.append(
-                firsat_kaydi_olustur(
-                    kaynak=kaynak_adi,
-                    baslik=baslik,
-                    tam_metin=f"{baslik} {aciklama[:600]}",
-                    link=link,
-                    tarih=tarih_str,
-                    varsayilan_tur=varsayilan_tur,
-                    varsayilan_etiket=varsayilan_etiket,
-                )
-            )
-        print(f"[+] RSS [{kaynak_adi}]: {len(sonuclar)} fırsat")
-    except Exception as e:
-        print(f"[!] RSS hatası ({kaynak_adi}): {e}")
-    return sonuclar
-
-
-def youtube_kanallarini_tara() -> List[Dict]:
-    sonuclar: List[Dict] = []
-    for ad, rss_url in YOUTUBE_KANALLARI:
-        kayitlar = rss_tara(
-            kaynak_adi=f"YouTube ({ad})",
-            url=rss_url,
-            varsayilan_tur="influencer",
-            varsayilan_etiket="YouTube Sponsor",
-            sadece_indirim_filtresi=True,
-            limit=8,
-        )
-        # Opsiyonel: youtube-transcript-api kuruluysa altyazıda kod geçen satırları da kontrol et
-        try:
-            from youtube_transcript_api import YouTubeTranscriptApi  # type: ignore
-            for k in kayitlar:
-                if k.get("olasi_kodlar"):
-                    continue
-                eslesme = re.search(r"[?&]v=([A-Za-z0-9_-]{11})", k.get("link", ""))
-                if not eslesme:
-                    continue
-                try:
-                    parcalar = YouTubeTranscriptApi.get_transcript(eslesme.group(1), languages=["tr", "en"])
-                    altyazi_metni = " ".join(p.get("text", "") for p in parcalar)
-                    if "kod" in altyazi_metni.lower():
-                        yeni_kodlar = kod_ayikla(altyazi_metni)
-                        if yeni_kodlar:
-                            k["olasi_kodlar"] = yeni_kodlar
-                except Exception:
-                    continue
-        except ImportError:
-            pass
-        sonuclar.extend(kayitlar)
-    return sonuclar
-
-
-def podcast_tara() -> List[Dict]:
-    sonuclar: List[Dict] = []
-    for ad, rss_url in PODCAST_RSS:
-        sonuclar.extend(
-            rss_tara(
-                kaynak_adi=f"Podcast ({ad})",
-                url=rss_url,
-                varsayilan_tur="influencer",
-                varsayilan_etiket="Podcast Sponsor",
-                sadece_indirim_filtresi=True,
-                limit=8,
-            )
-        )
-    return sonuclar
-
-
-def telegram_kanalini_tara(kanal_adi: str) -> List[Dict]:
-    """Herkese açık Telegram kanalının web önizleme sayfasını (t.me/s/...) tarar."""
-    sonuclar: List[Dict] = []
-    kanal = kanal_adi.strip().lstrip("@")
-    url = f"https://t.me/s/{kanal}"
-    try:
-        sayfa = http_get_metin(url, timeout=15)
-        bloklar = re.split(r'class="tgme_widget_message_wrap[^"]*"', sayfa)[1:]
-
-        for blok in bloklar[-20:]:
-            post_eslesme = re.search(r'data-post="([^"]+)"', blok)
-            post_link = f"https://t.me/{post_eslesme.group(1)}" if post_eslesme else url
-
-            tarih_eslesme = re.search(r'<time[^>]+datetime="([^"]+)"', blok)
-            dt = tarih_parse(tarih_eslesme.group(1)) if tarih_eslesme else None
-            tarih_str = dt.strftime("%Y-%m-%d %H:%M:%S") if dt else simdi_utc_str()
-            if not tarih_son_1_ay_mi(tarih_str):
-                continue
-
-            metin_eslesme = re.search(
-                r'class="tgme_widget_message_text[^"]*"[^>]*>(.*?)</div>',
-                blok, flags=re.DOTALL
-            )
-            metin = html_temizle(metin_eslesme.group(1)) if metin_eslesme else ""
-
-            # Görsel içi OCR, Gemini API kotasını korumak için tamamen kapatıldı.
-            tam_metin = metin.strip()
-            if len(tam_metin) < 15:
-                continue
-
-            # Dış kampanya linki varsa öncelik ver, yoksa Telegram mesaj linkini kullan
-            dis_linkler = re.findall(r'href="(https?://[^"]+)"', metin_eslesme.group(1) if metin_eslesme else "")
-            secili_link = post_link
-            for dl in dis_linkler:
-                if "t.me/" not in dl and "telegram.org" not in dl:
-                    secili_link = html.unescape(dl)
-                    break
-
-            ilk_satir = tam_metin[:160]
-            sonuclar.append(
-                firsat_kaydi_olustur(
-                    kaynak=f"Telegram (@{kanal})",
-                    baslik=ilk_satir,
-                    tam_metin=tam_metin,
-                    link=secili_link,
-                    tarih=tarih_str,
-                )
-            )
-        print(f"[+] Telegram [@{kanal}]: {len(sonuclar)} fırsat")
-    except Exception as e:
-        print(f"[!] Telegram hatası (@{kanal}): {e}")
-    return sonuclar
-
-
-def web_sitesi_tara(kaynak_adi: str, url: str) -> List[Dict]:
-    """Ek kütüphane gerektirmeden web kampanya sayfalarındaki başlık ve linkleri ayıklar."""
-    sonuclar: List[Dict] = []
-    anahtar_kelimeler = (
-        "indirim", "kupon", "kampanya", "fırsat", "firsat", "cashback",
-        "tl", "%", "hediye", "taksit", "iade", "ücretsiz", "kargo"
-    )
-    menu_gurultusu = {
-        "giriş yap", "kayıt ol", "sepetim", "hesabım", "iletişim", "hakkımızda",
-        "gizlilik politikası", "çerez politikası", "ana sayfa", "tümü", "devamını oku"
-    }
-    try:
-        sayfa = http_get_metin(url, timeout=15)
-        gorulen = set()
-
-        for href, ic in re.findall(r'<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', sayfa, flags=re.IGNORECASE | re.DOTALL):
-            metin = html_temizle(ic)
-            if len(metin) < 22 or len(metin) > 190:
-                continue
-            alt = metin.lower()
-            if alt in menu_gurultusu or metin in gorulen:
-                continue
-            if not any(k in alt for k in anahtar_kelimeler):
-                continue
-
-            tam_link = urllib.parse.urljoin(url, html.unescape(href.strip()))
-            if not tam_link.startswith(("https://", "http://")):
-                continue
-
-            gorulen.add(metin)
-            sonuclar.append(
-                firsat_kaydi_olustur(
-                    kaynak=kaynak_adi,
-                    baslik=metin,
-                    tam_metin=metin,
-                    link=tam_link,
-                    tarih=simdi_utc_str(),
-                )
-            )
-            if len(sonuclar) >= 12:
-                break
-        print(f"[+] Web [{kaynak_adi}]: {len(sonuclar)} fırsat")
-    except Exception as e:
-        print(f"[!] Web tarama hatası ({kaynak_adi}): {e}")
-    return sonuclar
-
-
-def reddit_tara() -> List[Dict]:
-    sonuclar: List[Dict] = []
-    for kaynak_adi, url in REDDIT_KAYNAKLARI:
-        try:
-            ham = http_get_metin(url, timeout=15, extra_headers={"User-Agent": "IndirimAvcisiBot/2.1"})
-            veri = json.loads(ham)
-            gonderiler = veri.get("data", {}).get("children", []) or []
-            for ch in gonderiler:
-                d = ch.get("data") or {}
-                baslik = html_temizle(d.get("title", ""))
-                metin = html_temizle(d.get("selftext", ""))[:500]
-                if len(baslik) < 12:
-                    continue
-                created_utc = d.get("created_utc")
-                tarih_str = (
-                    datetime.fromtimestamp(float(created_utc), tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
-                    if created_utc else simdi_utc_str()
-                )
-                if not tarih_son_1_ay_mi(tarih_str):
-                    continue
-                permalink = d.get("permalink", "")
-                link = f"https://www.reddit.com{permalink}" if permalink else d.get("url", "")
-                sonuclar.append(
-                    firsat_kaydi_olustur(
-                        kaynak=kaynak_adi,
-                        baslik=baslik,
-                        tam_metin=f"{baslik} {metin}",
-                        link=link,
-                        tarih=tarih_str,
-                    )
-                )
-            print(f"[+] Reddit [{kaynak_adi}]: {len(sonuclar)} fırsat")
-        except Exception as e:
-            print(f"[!] Reddit hatası ({kaynak_adi}): {e}")
-    return sonuclar
-
-
-def epic_games_ucretsiz_tara() -> List[Dict]:
-    sonuclar: List[Dict] = []
-    url = "https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions?locale=tr&country=TR&allowCountries=TR"
-    try:
-        veri = json.loads(http_get_metin(url, timeout=15))
-        ogeler = (
-            veri.get("data", {})
-            .get("Catalog", {})
-            .get("searchStore", {})
-            .get("elements", []) or []
-        )
-        for oge in ogeler:
-            fiyat = (oge.get("price", {}).get("totalPrice", {}) or {}).get("discountPrice")
-            promos = oge.get("promotions") or {}
-            aktif_promolar = promos.get("promotionalOffers") or []
-            if fiyat != 0 or not aktif_promolar:
-                continue
-
-            ad = html_temizle(oge.get("title", ""))
-            if not ad:
-                continue
-            slug = (
-                oge.get("catalogNs", {}).get("mappings", [{}])[0].get("pageSlug")
-                or oge.get("productSlug")
-                or oge.get("urlSlug")
-                or ""
-            )
-            link = f"https://store.epicgames.com/tr/p/{slug}" if slug else "https://store.epicgames.com/tr/free-games"
-
-            bitis_str = ""
-            try:
-                offers = aktif_promolar[0].get("promotionalOffers") or []
-                if offers and offers[0].get("endDate"):
-                    dt_b = tarih_parse(offers[0]["endDate"])
-                    if dt_b:
-                        bitis_str = f"Son tarih: {dt_b.strftime('%d.%m.%Y')}"
-            except Exception:
-                pass
-
-            kayit = firsat_kaydi_olustur(
-                kaynak="Epic Games",
-                baslik=f"Ücretsiz Oyun: {ad} (Epic Games Store)",
-                tam_metin=f"Epic Games ücretsiz oyun {ad} {bitis_str}",
-                link=link,
-                tarih=simdi_utc_str(),
-                varsayilan_etiket="Ücretsiz Oyun",
-            )
-            if bitis_str:
-                kayit["sart"] = bitis_str
-            sonuclar.append(kayit)
-        print(f"[+] Epic Games: {len(sonuclar)} ücretsiz oyun")
-    except Exception as e:
-        print(f"[!] Epic Games hatası: {e}")
-    return sonuclar
-
-
-def sitemap_tara() -> List[Dict]:
-    sonuclar: List[Dict] = []
-    kelimeler = ("kampanya", "indirim", "kupon", "firsat", "fırsat", "ozel", "hediye", "yilbasi", "2027")
-    for kaynak_adi, url in SITEMAP_KAYNAKLARI:
-        try:
-            icerik = http_get_metin(url, timeout=10)
-            kok = ET.fromstring(icerik)
-            sayac = 0
-            for url_el in kok.iter():
-                if url_el.tag.split("}")[-1].lower() != "url":
-                    continue
-                loc = _xml_cocuk_metni(url_el, "loc")
-                lastmod = _xml_cocuk_metni(url_el, "lastmod")
-                if not loc or not any(k in loc.lower() for k in kelimeler):
-                    continue
-                if lastmod and not tarih_son_1_ay_mi(lastmod):
-                    continue
-                slug_baslik = urllib.parse.unquote(loc.rstrip("/").split("/")[-1]).replace("-", " ").replace("_", " ").strip().title()
-                if len(slug_baslik) < 8:
-                    continue
-                dt = tarih_parse(lastmod) if lastmod else None
-                tarih_str = dt.strftime("%Y-%m-%d %H:%M:%S") if dt else simdi_utc_str()
-                sonuclar.append(
-                    firsat_kaydi_olustur(
-                        kaynak=kaynak_adi,
-                        baslik=f"Yeni Kampanya Sayfası: {slug_baslik}",
-                        tam_metin=slug_baslik,
-                        link=loc,
-                        tarih=tarih_str,
-                        varsayilan_etiket="Erken Uyarı",
-                    )
-                )
-                sayac += 1
-                if sayac >= 5:
-                    break
-            print(f"[+] Sitemap [{kaynak_adi}]: {sayac} erken uyarı")
-        except Exception as e:
-            print(f"[!] Sitemap hatası ({kaynak_adi}): {e}")
-    return sonuclar
-
-
-def _mime_baslik_coz(deger: str) -> str:
-    if not deger:
-        return ""
-    parcalar = decode_header(deger)
-    sonuc = []
-    for metin, encoding in parcalar:
-        if isinstance(metin, bytes):
-            sonuc.append(metin.decode(encoding or "utf-8", errors="ignore"))
-        else:
-            sonuc.append(str(metin))
-    return "".join(sonuc).strip()
-
-
-def ebulten_imap_tara() -> List[Dict]:
-    """IMAP_HOST, IMAP_USER, IMAP_PASS ortam değişkenleri varsa özel e-bülten kutusunu okur."""
-    host = os.environ.get("IMAP_HOST", "").strip()
-    user = os.environ.get("IMAP_USER", "").strip()
-    password = os.environ.get("IMAP_PASS", "").strip()
-    if not (host and user and password):
-        return []
-
-    sonuclar: List[Dict] = []
-    try:
-        mail = imaplib.IMAP4_SSL(host, timeout=15)
-        mail.login(user, password)
-        mail.select("INBOX")
-        _, veri = mail.search(None, "ALL")
-        id_listesi = (veri[0] or b"").split()[-15:]
-
-        for mid in reversed(id_listesi):
-            _, msg_veri = mail.fetch(mid, "(RFC822)")
-            ham_eposta = msg_veri[0][1] if msg_veri and isinstance(msg_veri[0], tuple) else None
-            if not ham_eposta:
-                continue
-            mesaj = email.message_from_bytes(ham_eposta)
-            konu = _mime_baslik_coz(mesaj.get("Subject", ""))
-            gonderen = _mime_baslik_coz(mesaj.get("From", "E-Bülten")).split("<")[0].strip().strip('"')
-            dt = tarih_parse(mesaj.get("Date", ""))
-            tarih_str = dt.strftime("%Y-%m-%d %H:%M:%S") if dt else simdi_utc_str()
-            if not tarih_son_1_ay_mi(tarih_str):
-                continue
-
-            govde = ""
-            if mesaj.is_multipart():
-                for part in mesaj.walk():
-                    if part.get_content_type() in ("text/plain", "text/html"):
-                        payload = part.get_payload(decode=True)
-                        if payload:
-                            govde += " " + payload.decode(part.get_content_charset() or "utf-8", errors="ignore")
-            else:
-                payload = mesaj.get_payload(decode=True)
-                if payload:
-                    govde = payload.decode(mesaj.get_content_charset() or "utf-8", errors="ignore")
-
-            temiz_govde = html_temizle(govde)[:1500]
-            if not any(k in f"{konu} {temiz_govde}".lower() for k in ("indirim", "kupon", "kod", "kampanya", "%")):
-                continue
-
-            link_eslesme = re.search(r"https?://[^\s\"'<>]+", govde)
-            sonuclar.append(
-                firsat_kaydi_olustur(
-                    kaynak=f"E-Bülten ({gonderen[:25]})",
-                    baslik=konu or temiz_govde[:120],
-                    tam_metin=f"{konu} {temiz_govde}",
-                    link=link_eslesme.group(0) if link_eslesme else "",
-                    tarih=tarih_str,
-                    varsayilan_etiket="Özel Bülten",
-                )
-            )
-        mail.logout()
-        print(f"[+] E-Bülten (IMAP): {len(sonuclar)} fırsat")
-    except Exception as e:
-        print(f"[!] E-Bülten IMAP hatası: {e}")
-    return sonuclar
-
-
-def meta_reklam_tara() -> List[Dict]:
-    """META_AD_LIBRARY_TOKEN tanımlıysa Meta Reklam Kütüphanesi'nden aktif kampanyaları çeker."""
-    token = os.environ.get("META_AD_LIBRARY_TOKEN", "").strip()
-    if not token:
-        return []
-    sonuclar: List[Dict] = []
-    try:
-        q = urllib.parse.quote("indirim kodu")
-        url = (
-            "https://graph.facebook.com/v20.0/ads_archive"
-            f"?ad_reached_countries=['TR']&ad_active_status=ACTIVE&search_terms={q}"
-            f"&fields=page_name,ad_creative_bodies,ad_snapshot_url&limit=10&access_token={urllib.parse.quote(token)}"
-        )
-        veri = json.loads(http_get_metin(url, timeout=15))
-        for ad in veri.get("data", []) or []:
-            marka = html_temizle(ad.get("page_name", "Meta Reklam"))[:40]
-            metinler = ad.get("ad_creative_bodies") or []
-            metin = html_temizle(metinler[0]) if metinler else ""
-            if len(metin) < 15:
-                continue
-            sonuclar.append(
-                firsat_kaydi_olustur(
-                    kaynak=f"Meta Reklam ({marka})",
-                    baslik=metin[:160],
-                    tam_metin=metin,
-                    link=ad.get("ad_snapshot_url", ""),
-                    tarih=simdi_utc_str(),
-                    varsayilan_etiket="Aktif Reklam",
-                )
-            )
-        print(f"[+] Meta Reklam Kütüphanesi: {len(sonuclar)} fırsat")
-    except Exception as e:
-        print(f"[!] Meta Reklam hatası: {e}")
-    return sonuclar
-
-
-def sezonsal_tahmin_uret() -> List[Dict]:
-    """Mevcut aya göre doğrulanmamış sezonsal kod kalıpları üretir (ayrı 'Tahmini' sekmesinde)."""
-    ay = datetime.now().month
-    yil = datetime.now().year
-    sonraki_yil = yil + 1 if ay == 12 else yil
-
-    if ay in (11, 12, 1):
-        kodlar = [f"YILBASI{sonraki_yil}", f"HOSGELDIN{sonraki_yil}", f"KIS{sonraki_yil}"]
-        baslik = f"Yılbaşı / Kış {sonraki_yil} sezonu için markaların sık kullandığı tahmini kod desenleri (denenerek doğrulanmalı)"
-    else:
-        kodlar = [f"SEPETTE100", f"ILKSIPARIS", f"HOSGELDIN{yil}"]
-        baslik = f"{yil} sezonu için e-ticaret ve yemek platformlarında sık açılan tahmini kod desenleri"
-
-    return [{
-        "kaynak": "Desen Motoru (Tahmin)",
-        "baslik": baslik,
-        "olasi_kodlar": kodlar,
-        "link": "",
-        "tarih": simdi_utc_str(),
-        "taranma_zamani": simdi_utc_str(),
-        "tur": "tahmini",
-        "etiket": "Tahmini Kod",
-        "canlilik_skoru": 50,
-        "pozitif_sinyal": 0,
-        "negatif_sinyal": 0,
-    }]
-
-
-def davet_vitrini_olustur() -> List[Dict]:
-    sonuclar: List[Dict] = []
-    for d in DAVET_KODLARI:
-        sonuclar.append({
-            "kaynak": d.get("kaynak", "Davet Kodu"),
-            "baslik": d.get("baslik", ""),
-            "olasi_kodlar": [str(k).upper() for k in (d.get("olasi_kodlar") or [])],
-            "link": d.get("link", ""),
-            "tarih": simdi_utc_str(),
-            "taranma_zamani": simdi_utc_str(),
-            "tur": "davet",
-            "etiket": "Her Zaman Çalışan",
-            "canlilik_skoru": 95,
-            "pozitif_sinyal": 1,
-            "negatif_sinyal": 0,
-        })
+    print(f"[✓] AI Editör tamamlandı: {temizlenen_sayac} temizlendi, {elenen_sayac} elendi.")
+    sonuclar.extend(kalan)
     return sonuclar
 
 
 # ==============================================================================
-# ARŞİVLEME VE BİRİKTİRME
+# ARŞİVLEME (Sadece Seçili Siteleri Tut ve Sadece Yenileri Üste Ekle)
 # ==============================================================================
 
-def sonuclari_kaydet(veriler: List[Dict], dosya_adi: str = DOSYA_ADI):
-    """
-    Eski bulunan_kuponlar.json verilerini korur, son 30 gün dışındaki kayıtları temizler,
-    Canlılık Skorunu yeniden hesaplar ve yeni fırsatları listenin en üstüne ekler.
-    """
-    eski_veriler = mevcut_arsivi_yukle(dosya_adi)
+def sonuclari_kaydet(taranan_veriler: List[Dict], dosya_adi: str = DOSYA_ADI):
+    izinli_kaynaklar = {metin_norm(ad) for ad, *_ in WEB_SITELERI}
+    bugun = simdi_tr().replace(hour=0, minute=0, second=0, microsecond=0)
 
-    # Davet/tahmin kayıtlarını her çalıştırmada güncel haliyle yenile
-    eski_normal = [v for v in eski_veriler if v.get("tur", "genel") not in ("davet", "tahmini")]
+    eski_ham = mevcut_arsivi_yukle(dosya_adi)
 
-    mevcut_anahtarlar = set()
-    for v in eski_normal:
-        mevcut_anahtarlar.add((v.get("kaynak", ""), v.get("baslik", "")))
-        if v.get("ham_baslik"):
-            mevcut_anahtarlar.add((v.get("kaynak", ""), v.get("ham_baslik", "")))
-
-    yeni_eklenenler: List[Dict] = []
-    ozel_vitrin: List[Dict] = []
-
-    for firsat in veriler:
-        tur = firsat.get("tur", "genel")
-        if tur in ("davet", "tahmini"):
-            ozel_vitrin.append(firsat)
-            continue
-        if not tarih_son_1_ay_mi(firsat.get("tarih", "")):
-            continue
-        anahtar = (firsat.get("kaynak", ""), firsat.get("baslik", ""))
-        ham_anahtar = (firsat.get("kaynak", ""), firsat.get("ham_baslik", "")) if firsat.get("ham_baslik") else None
-        if anahtar not in mevcut_anahtarlar and (ham_anahtar is None or ham_anahtar not in mevcut_anahtarlar):
-            yeni_eklenenler.append(firsat)
-            mevcut_anahtarlar.add(anahtar)
-            if ham_anahtar:
-                mevcut_anahtarlar.add(ham_anahtar)
-
+    # Eski kayıtlardan sadece izinli 12 siteye ait olan ve süresi dolmamışları koru
     korunan_eskiler: List[Dict] = []
-    for v in eski_normal:
-        if not tarih_son_1_ay_mi(v.get("tarih", "")):
+    for v in eski_ham:
+        if metin_norm(v.get("kaynak", "")) not in izinli_kaynaklar:
             continue
-        skor, poz, neg = canlilik_skoru_hesapla(
-            f"{v.get('baslik', '')} {v.get('sart', '')}",
-            v.get("tarih", ""),
-            pozitif_oy=int(v.get("pozitif_sinyal", 0) or 0),
-            negatif_oy=int(v.get("negatif_sinyal", 0) or 0),
-            tur=v.get("tur", "genel"),
-        )
-        v["canlilik_skoru"] = skor
-        v["pozitif_sinyal"] = poz
-        v["negatif_sinyal"] = neg
-        if skor >= MIN_CANLILIK_SKORU:
-            korunan_eskiler.append(v)
+        doldu, bulunan_son = kayit_suresi_doldu_mu(v, bugun)
+        if doldu:
+            continue
+        if bulunan_son and not v.get("son_tarih"):
+            v = dict(v)
+            v["son_tarih"] = bulunan_son
+        korunan_eskiler.append(v)
 
-    birlesik = yeni_eklenenler + korunan_eskiler
-    if not ozel_vitrin:
-        ozel_vitrin = [v for v in eski_veriler if v.get("tur", "genel") in ("davet", "tahmini")]
+    mevcut_anahtarlar = arsiv_anahtarlarini_uret(korunan_eskiler)
 
-    nihai = (birlesik[:MAX_ARSIV_BOYUTU - len(ozel_vitrin)]) + ozel_vitrin
+    # Tarananlardan sadece süresi dolmamış ve arşivde OLMAYAN (yeni) fırsatları ayır
+    sadece_yeniler: List[Dict] = []
+    for f in taranan_veriler:
+        doldu, bulunan_son = kayit_suresi_doldu_mu(f, bugun)
+        if doldu:
+            continue
+        if bulunan_son and not f.get("son_tarih"):
+            f = dict(f)
+            f["son_tarih"] = bulunan_son
+        anahtar = (metin_norm(f.get("kaynak", "")), metin_norm(f.get("baslik", "")))
+        if not anahtar[0] or not anahtar[1]:
+            continue
+        if anahtar in mevcut_anahtarlar:
+            continue
+        mevcut_anahtarlar.add(anahtar)
+        sadece_yeniler.append(f)
+
+    print(f"\n[i] Tarama özeti -> Toplam çekilen: {len(taranan_veriler)} | Zaten mevcut/eski: {len(taranan_veriler) - len(sadece_yeniler)} | Yeni bulunan: {len(sadece_yeniler)}")
+
+    # AI Tarayıcı tarafından doğrudan çıkarılan kayıtları tekrar AI'a gönderme (kota tasarrufu)
+    dogrudan_ai_yeniler = [x for x in sadece_yeniler if x.get("ai_cikarildi")]
+    klasik_yeniler = [x for x in sadece_yeniler if not x.get("ai_cikarildi")]
+    onayli_klasik = ai_editor_ile_iyilestir(klasik_yeniler) if klasik_yeniler else []
+    onayli_yeniler = dogrudan_ai_yeniler + onayli_klasik
+
+    nihai = (onayli_yeniler + korunan_eskiler)[:MAX_ARSIV_BOYUTU]
 
     try:
         with open(dosya_adi, "w", encoding="utf-8") as f:
             json.dump(nihai, f, ensure_ascii=False, indent=2)
         print(
-            f"\n[✓] Kaydedildi -> {dosya_adi} "
-            f"(Yeni: {len(yeni_eklenenler)}, Korunan: {len(korunan_eskiler)}, "
-            f"Vitrin/Tahmin: {len(ozel_vitrin)}, Toplam: {len(nihai)})"
+            f"[✓] Kaydedildi -> {dosya_adi} "
+            f"(Eklenen yeni: {len(onayli_yeniler)}, Korunan eski: {len(korunan_eskiler)}, Toplam: {len(nihai)})"
         )
     except IOError as e:
         print(f"[!] Dosya kaydetme hatası: {e}")
 
 
-def demo_test_calistir():
-    ornek_metin = "Trendyol sepette 500 TL'ye 150 TL indirim! Kod: SEPET150 (Yalnızca bugün çalıştı)"
-    kodlar = kod_ayikla(ornek_metin)
-    skor, _, _ = canlilik_skoru_hesapla(ornek_metin, simdi_utc_str())
-    print(f"[TEST] Kod algılama: {kodlar} | Canlılık skoru: {skor}/100")
+def dosyadan_suresi_dolanlari_sil(dosya_adi: str):
+    """Belirtilen JSON dosyasından bitiş tarihi geçmiş veya 30 günü doldurmuş kayıtları siler."""
+    if not os.path.exists(dosya_adi):
+        return
+    bugun = simdi_tr().replace(hour=0, minute=0, second=0, microsecond=0)
+    eski = mevcut_arsivi_yukle(dosya_adi)
+    kalan: List[Dict] = []
+    silinen = 0
+    for v in eski:
+        doldu, bulunan_son = kayit_suresi_doldu_mu(v, bugun)
+        if doldu:
+            silinen += 1
+            continue
+        if bulunan_son and not v.get("son_tarih"):
+            v = dict(v)
+            v["son_tarih"] = bulunan_son
+        kalan.append(v)
+
+    if kalan != eski:
+        try:
+            with open(dosya_adi, "w", encoding="utf-8") as f:
+                json.dump(kalan, f, ensure_ascii=False, indent=2)
+            print(f"[✓] Süre temizliği -> {dosya_adi} (Silinen: {silinen}, Kalan: {len(kalan)})")
+        except IOError as e:
+            print(f"[!] Temizleme kaydetme hatası ({dosya_adi}): {e}")
+    else:
+        print(f"[i] {dosya_adi}: Süresi dolmuş kayıt yok ({len(kalan)} aktif).")
 
 
 # ==============================================================================
@@ -1485,59 +1611,27 @@ def demo_test_calistir():
 
 if __name__ == "__main__":
     print("==================================================")
-    print("  TÜRKİYE E-TİCARET İNDİRİM KODU BOTU v2.2 (AI)")
+    print("  İNDİRİM AVCISI BOT v3.5 (12 SİTE + AI TARAYICI)")
+    print(f"  Saat (TSİ): {simdi_tr().strftime('%d.%m.%Y %H:%M')}")
     print("==================================================\n")
 
-    # Katman 3A ayrı zamanlama modu: 'python indirim_botu.py --ai-kesif'
+    if "--temizle" in sys.argv:
+        dosyadan_suresi_dolanlari_sil(DOSYA_ADI)
+        dosyadan_suresi_dolanlari_sil("topluluk_kuponlar.json")
+        sys.exit(0)
+
     if "--ai-kesif" in sys.argv:
-        print("[*] Mod: Web Arama Destekli AI Keşif Ajanı (Katman 3A)")
-        kesif_sonuclari = ai_arama_ajani_calistir()
-        for firsat in kesif_sonuclari[:5]:
-            print(f"  - [{firsat.get('canlilik_skoru', 70)}p] {firsat['baslik']} -> {firsat['link']}")
-        sonuclari_kaydet(kesif_sonuclari)
+        print("[i] Otomatik web geneli AI keşif modu kapatıldı; bot sadece WEB_SITELERI listesini tarar.")
         sys.exit(0)
 
     tum_sonuclar: List[Dict] = []
+    tarayici = PlaywrightTarayici()
+    try:
+        for ad, url, kategori, sayfa_tipi in WEB_SITELERI:
+            tum_sonuclar.extend(web_sitesi_tara(ad, url, kategori, sayfa_tipi=sayfa_tipi, tarayici=tarayici))
+            time.sleep(1.0)
+    finally:
+        tarayici.kapat()
 
-    # 1. RSS & Derin Google Haberler kaynakları
-    for ad, url, vars_tur, vars_etiket in RSS_KAYNAKLARI:
-        tum_sonuclar.extend(rss_tara(ad, url, varsayilan_tur=vars_tur, varsayilan_etiket=vars_etiket))
-
-    # 2. Google Alerts RSS/Atom
-    for ad, url in GOOGLE_ALERTS_RSS:
-        tum_sonuclar.extend(rss_tara(ad, url))
-
-    # 3. YouTube & Podcast sponsor kodları
-    tum_sonuclar.extend(youtube_kanallarini_tara())
-    tum_sonuclar.extend(podcast_tara())
-
-    # 4. Telegram herkese açık kanallar (@bayanaktuel, @firsatlarco)
-    for kanal in TELEGRAM_KANALLARI:
-        tum_sonuclar.extend(telegram_kanalini_tara(kanal))
-
-    # 5. Kampanya, kupon ve banka cashback web siteleri
-    for ad, url in WEB_SITELERI:
-        tum_sonuclar.extend(web_sitesi_tara(ad, url))
-
-    # 6. Reddit, Epic Games, Sitemap erken uyarı
-    tum_sonuclar.extend(reddit_tara())
-    tum_sonuclar.extend(epic_games_ucretsiz_tara())
-    tum_sonuclar.extend(sitemap_tara())
-
-    # 7. Opsiyonel gizli anahtarlı modüller (tanımlıysa çalışır)
-    tum_sonuclar.extend(ebulten_imap_tara())
-    tum_sonuclar.extend(meta_reklam_tara())
-
-    # 8. AI Editör (Katman 2) + Arşiv birleştirme
-    mevcut_arsiv = mevcut_arsivi_yukle()
-    temiz_yeni_sonuclar = ai_editor_ile_iyilestir(tum_sonuclar, mevcut_arsiv) if tum_sonuclar else []
-    for firsat in temiz_yeni_sonuclar[:5]:
-        print(f"  - [{firsat.get('canlilik_skoru', 70)}p] {firsat['baslik']}")
-        if firsat.get("olasi_kodlar"):
-            print(f"    Bulunan Kodlar: {', '.join(firsat['olasi_kodlar'])}")
-
-    # Davet kodları ve sezonsal tahminler AI kotası harcamadan eklenir
-    vitrin = davet_vitrini_olustur() + sezonsal_tahmin_uret()
-    sonuclari_kaydet(temiz_yeni_sonuclar + vitrin)
-
-    demo_test_calistir()
+    sonuclari_kaydet(tum_sonuclar)
+    dosyadan_suresi_dolanlari_sil("topluluk_kuponlar.json")
