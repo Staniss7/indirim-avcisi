@@ -52,6 +52,19 @@ KAYNAKLAR = [
     {
         "isim": "Amazon TR Fırsat (Google Haberler)",
         "url": "https://news.google.com/rss/search?q=amazon+türkiye+indirim+OR+kupon&hl=tr&gl=TR&ceid=TR:tr"
+    },
+    # Derin Google Haberler Sorguları (Son 7 gün + TL/% filtreli)
+    {
+        "isim": "Derin Arama: Market & Yemek (Son 7 Gün)",
+        "url": "https://news.google.com/rss/search?q=(yemeksepeti+OR+getir+OR+migros)+(%22indirim+kodu%22+OR+%22kupon%22+OR+%22kampanya%22)+TL+when:7d&hl=tr&gl=TR&ceid=TR:tr"
+    },
+    {
+        "isim": "Derin Arama: E-Ticaret (Son 7 Gün)",
+        "url": "https://news.google.com/rss/search?q=(trendyol+OR+hepsiburada+OR+n11+OR+amazon)+(%22indirim+kodu%22+OR+%22sepette%22+OR+%22kupon%22)+when:7d&hl=tr&gl=TR&ceid=TR:tr"
+    },
+    {
+        "isim": "Derin Arama: Banka Cashback (Son 7 Gün)",
+        "url": "https://news.google.com/rss/search?q=(papara+OR+nays+OR+tosla+OR+enpara)+(cashback+OR+%22nakit+iade%22+OR+kampanya)+when:7d&hl=tr&gl=TR&ceid=TR:tr"
     }
 ]
 
@@ -82,7 +95,12 @@ WEB_SITELERI = [
     {"isim": "Kuponla (Market)", "url": "https://kuponla.com/kategori/market/"},
     {"isim": "İndirim.in (Market & Gıda)", "url": "https://indirimkodu.indirim.in/kategori/market-gida"},
     {"isim": "İndirimKuponum (Market)", "url": "https://indirimkuponum.net/kupon-kategorisi/market/"},
-    {"isim": "KuponBurada (Market & Gıda)", "url": "https://www.kuponburada.com/kategori/market-gida/"}
+    {"isim": "KuponBurada (Market & Gıda)", "url": "https://www.kuponburada.com/kategori/market-gida/"},
+    # Banka ve Ödeme Kuruluşu (Cashback) Kampanya Sayfaları
+    {"isim": "Papara Cashback", "url": "https://www.papara.com/cashback"},
+    {"isim": "Nays Kampanyalar", "url": "https://www.naysapp.com.tr/firsatlar"},
+    {"isim": "Tosla Kampanyalar", "url": "https://tosla.com/kampanyalar"},
+    {"isim": "Enpara Kampanyalar", "url": "https://www.qnbfinansbank.enpara.com/kampanyalar"}
 ]
 
 # ==============================================================================
@@ -174,118 +192,82 @@ def rss_kaynagini_tara(kaynak_adi: str, rss_url: str) -> List[Dict]:
     return bulunan_firsatlar
 
 
-def telegram_kanalini_tara(kanal_adi: str) -> List[Dict]:
+def reddit_tara(alt_dizin: str = "Turkey") -> List[Dict]:
     """
-    Herkese açık Telegram kanalının web önizleme sayfasını (t.me/s/kanal) tarar.
-    Hiçbir API anahtarı veya ek kütüphane gerektirmez.
+    Reddit üzerinden API anahtarı gerektirmeden (.json) son indirim/kampanya
+    başlıklarını tarar.
     """
     bulunan_firsatlar = []
-    url = f"https://t.me/s/{kanal_adi}"
+    url = f"https://www.reddit.com/r/{alt_dizin}/search.json?q=indirim+OR+kupon+OR+kampanya&restrict_sr=1&sort=new&t=month&limit=15"
     headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-        "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7"
+        "User-Agent": "IndirimAvcisiBot/1.0 (https://github.com/Staniss7/indirim-avcisi)"
     }
-
     try:
-        print(f"[*] Telegram kanalı taranıyor: @{kanal_adi}")
+        print(f"[*] Reddit taranıyor: r/{alt_dizin}")
         istek = urllib.request.Request(url, headers=headers)
         with urllib.request.urlopen(istek, timeout=15) as yanit:
-            html_icerik = yanit.read().decode("utf-8", errors="ignore")
+            veri = json.loads(yanit.read().decode("utf-8", errors="ignore"))
 
-        # Telegram web önizlemesindeki mesaj metinlerini ayıkla
-        mesajlar = re.findall(r'class="tgme_widget_message_text[^"]*"[^>]*>(.*?)</div>', html_icerik, re.DOTALL)
-        
-        if not mesajlar:
-            print(f"[i] @{kanal_adi} kanalında herkese açık mesaj bulunamadı veya kanal adı geçersiz.")
-            return []
+        gonderiler = veri.get("data", {}).get("children", [])
+        for g in gonderiler:
+            d = g.get("data", {})
+            baslik = d.get("title", "").strip()
+            metin = d.get("selftext", "")
+            permalink = "https://www.reddit.com" + d.get("permalink", "")
+            created_utc = d.get("created_utc")
+            tarih_str = datetime.fromtimestamp(created_utc).strftime("%Y-%m-%d %H:%M:%S") if created_utc else datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-        print(f"[+] @{kanal_adi} kanalından son {len(mesajlar)} mesaj çekildi. Analiz ediliyor...")
-
-        for ham_mesaj in mesajlar:
-            # HTML etiketlerini temizleyip düz metin haline getir
-            temiz_mesaj = re.sub(r"<[^>]+>", " ", ham_mesaj)
-            temiz_mesaj = re.sub(r"\s+", " ", temiz_mesaj).strip()
-
-            kodlar = metinden_kod_cikar(temiz_mesaj)
-            if kodlar:  # Sadece içinde indirim kodu yakalanan mesajları al
-                firsat = {
-                    "kaynak": f"Telegram (@{kanal_adi})",
-                    "baslik": temiz_mesaj[:120] + ("..." if len(temiz_mesaj) > 120 else ""),
+            kodlar = metinden_kod_cikar(f"{baslik} {metin}")
+            if baslik:
+                bulunan_firsatlar.append({
+                    "kaynak": f"Reddit (r/{alt_dizin})",
+                    "baslik": baslik,
                     "olasi_kodlar": kodlar,
-                    "link": url,
-                    "tarih": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                    "link": permalink,
+                    "tarih": tarih_str,
                     "taranma_zamani": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-                }
-                bulunan_firsatlar.append(firsat)
-
+                })
+        print(f"[+] Reddit r/{alt_dizin} üzerinden {len(bulunan_firsatlar)} içerik bulundu.")
     except Exception as e:
-        print(f"[!] Telegram tarama hatası (@{kanal_adi}): {e}")
-
+        print(f"[!] Reddit tarama hatası (r/{alt_dizin}): {e}")
     return bulunan_firsatlar
 
 
-def web_sitesi_tara(site_adi: str, site_url: str) -> List[Dict]:
+def epic_games_ucretsiz_tara() -> List[Dict]:
     """
-    Belirtilen kampanya veya kupon web sitesinin HTML sayfasını tarar,
-    başlık/link ikililerini ve olası indirim kodlarını ayıklar.
+    Epic Games Store'un herkese açık JSON API'sinden şu an ücretsiz olan
+    oyunları çeker.
     """
     bulunan_firsatlar = []
+    url = "https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions?locale=tr-TR&country=TR&allowCountries=TR"
     headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7"
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
     }
-    anahtar_kelimeler = ["indirim", "kupon", "kod", "kampanya", "fırsat", "tl", "%", "bedava", "hediye", "taksit"]
-
     try:
-        print(f"[*] Web sitesi taranıyor: '{site_adi}' ({site_url})")
-        istek = urllib.request.Request(site_url, headers=headers)
+        print("[*] Epic Games ücretsiz oyunlar taranıyor...")
+        istek = urllib.request.Request(url, headers=headers)
         with urllib.request.urlopen(istek, timeout=15) as yanit:
-            html_icerik = yanit.read().decode("utf-8", errors="ignore")
+            veri = json.loads(yanit.read().decode("utf-8", errors="ignore"))
 
-        # <a href="...">...</a> bloklarını yakala
-        link_eslesmeleri = re.findall(r'<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', html_icerik, re.DOTALL | re.IGNORECASE)
-        gorulen_basliklar = set()
-
-        for href, icerik in link_eslesmeleri:
-            # HTML etiketlerini ve fazla boşlukları temizle
-            temiz_baslik = re.sub(r"<[^>]+>", " ", icerik)
-            temiz_baslik = re.sub(r"\s+", " ", temiz_baslik).strip()
-
-            # Çok kısa veya çok uzun alakasız linkleri atla
-            if len(temiz_baslik) < 18 or len(temiz_baslik) > 140:
-                continue
-            if temiz_baslik in gorulen_basliklar:
-                continue
-
-            if any(k in temiz_baslik.lower() for k in anahtar_kelimeler):
-                gorulen_basliklar.add(temiz_baslik)
-                tam_link = href
-                if href.startswith("/"):
-                    temel = re.match(r"^(https?://[^/]+)", site_url)
-                    if temel:
-                        tam_link = temel.group(1) + href
-
-                kodlar = metinden_kod_cikar(temiz_baslik)
-                bulunan_firsatlar.append({
-                    "kaynak": site_adi,
-                    "baslik": temiz_baslik,
-                    "olasi_kodlar": kodlar,
-                    "link": tam_link if tam_link.startswith("http") else site_url,
-                    "tarih": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                    "taranma_zamani": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-                })
-
-                # Her siteden en güncel/alakalı 12 fırsatı al (şişmeyi önlemek için)
-                if len(bulunan_firsatlar) >= 12:
-                    break
-
-        print(f"[+] '{site_adi}' üzerinden {len(bulunan_firsatlar)} fırsat bulundu.")
-    except urllib.error.HTTPError as e:
-        print(f"[!] HTTP Engeli/Hatası ({site_adi}): {e.code} - {e.reason}")
+        elemanlar = veri.get("data", {}).get("Catalog", {}).get("searchStore", {}).get("elements", [])
+        for oyun in elemanlar:
+            fiyat = oyun.get("price", {}).get("totalPrice", {}).get("discountPrice")
+            if fiyat == 0:
+                baslik = oyun.get("title", "").strip()
+                slug = oyun.get("productSlug") or oyun.get("catalogNs", {}).get("mappings", [{}])[0].get("pageSlug", "")
+                link = f"https://store.epicgames.com/tr/p/{slug}" if slug else "https://store.epicgames.com/tr/free-games"
+                if baslik:
+                    bulunan_firsatlar.append({
+                        "kaynak": "Epic Games (Ücretsiz)",
+                        "baslik": f"ÜCRETSİZ OYUN: {baslik} şu an Epic Games'te bedava!",
+                        "olasi_kodlar": [],
+                        "link": link,
+                        "tarih": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                        "taranma_zamani": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                    })
+        print(f"[+] Epic Games üzerinde {len(bulunan_firsatlar)} ücretsiz oyun bulundu.")
     except Exception as e:
-        print(f"[!] Web sitesi tarama hatası ({site_adi}): {e}")
-
+        print(f"[!] Epic Games tarama hatası: {e}")
     return bulunan_firsatlar
 
 
@@ -384,6 +366,10 @@ if __name__ == "__main__":
     for site in WEB_SITELERI:
         web_sonuc = web_sitesi_tara(site["isim"], site["url"])
         tum_sonuclar.extend(web_sonuc)
+
+    # 1.7. Reddit ve Epic Games ücretsiz oyunları tara
+    tum_sonuclar.extend(reddit_tara("Turkey"))
+    tum_sonuclar.extend(epic_games_ucretsiz_tara())
 
     # 2. Eğer gerçek kaynaklardan sonuç geldiyse ekrana yazdır ve kaydet
     if tum_sonuclar:
