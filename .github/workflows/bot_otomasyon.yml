@@ -1,53 +1,48 @@
-name: İndirim Avcısı Bot (15 Dk)
+name: İndirim Avcısı Bot (12:00 Tarama / 00:00 Temizlik)
 
 on:
-  schedule:
-    # Her 15 dakikada bir otomatik çalışır
-    - cron: '*/15 * * * *'
-  # Actions sekmesinden istediğin an elle de çalıştırabilirsin
-  workflow_dispatch:
+schedule:
+# 09:00 UTC = 12:00 TSİ (Seçili 12 siteyi tam tara)
+- cron: '0 9 * * *'
+# 21:00 UTC = 00:00 TSİ (Sadece tarihi geçmiş kayıtları temizle)
+- cron: '0 21 * * *'
 
-permissions:
-  contents: write
+Actions sekmesinden istediğin an elle de test edebilirsin
 
-# AI Keşif Ajanı ile aynı anda push çakışmasını önler
-concurrency:
-  group: indirim-data-commit
-  cancel-in-progress: false
+workflow_dispatch:
 
-jobs:
-  tara:
-    runs-on: ubuntu-latest
+... existing code ...
 
-    steps:
-      - name: Depoyu indir
-        uses: actions/checkout@v4
+  - name: Playwright (JS sayfaları için opsiyonel tarayıcı) kur
+    if: github.event.schedule != '0 21 * * *'
+    continue-on-error: true
+    run: |
+      pip install --quiet playwright
+      playwright install chromium
 
-      - name: Python kur
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
+  - name: Tarihi geçmiş kayıtları temizle (00:00 TSİ)
+    if: github.event.schedule == '0 21 * * *'
+    run: python indirim_botu.py --temizle
 
-      - name: İndirim Botunu Çalıştır (Katman 1 + AI Editör)
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          # İleride açmak istersen başındaki '#' işaretini kaldırıp Secrets'a ekle:
-          # IMAP_HOST: ${{ secrets.IMAP_HOST }}
-          # IMAP_USER: ${{ secrets.IMAP_USER }}
-          # IMAP_PASS: ${{ secrets.IMAP_PASS }}
-          # META_AD_LIBRARY_TOKEN: ${{ secrets.META_AD_LIBRARY_TOKEN }}
-        run: python indirim_botu.py
+  - name: Seçili 12 siteyi tara (AI API tanımlıysa AI doğrudan okur)
+    if: github.event.schedule != '0 21 * * *'
+    env:
+      USE_PLAYWRIGHT: 'auto'
 
-      - name: Sonuçları GitHub'a kaydet
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add bulunan_kuponlar.json
-          [ -f ai_elenenler.json ] && git add ai_elenenler.json || true
-          if ! git diff --cached --quiet; then
-            git commit -m "Otomatik tarama: fırsatlar güncellendi"
-            git pull --rebase --autostash origin main || true
-            git push
-          else
-            echo "Yeni değişiklik yok."
-          fi
+
+... existing code ...
+
+  - name: Yeni sonuçları GitHub'a kaydet
+    run: |
+      git config user.name "github-actions[bot]"
+      git config user.email "github-actions[bot]@users.noreply.github.com"
+      [ -f bulunan_kuponlar.json ] && git add bulunan_kuponlar.json || true
+      [ -f topluluk_kuponlar.json ] && git add topluluk_kuponlar.json || true
+      [ -f ai_elenenler.json ] && git add ai_elenenler.json || true
+      if ! git diff --cached --quiet; then
+        git commit -m "Otomatik güncelleme: fırsatlar/temizlik işlendi"
+        git pull --rebase --autostash origin main || true
+        git push
+      else
+        echo "Bugün değişiklik yok."
+      fi
