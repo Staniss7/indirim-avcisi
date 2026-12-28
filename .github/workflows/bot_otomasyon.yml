@@ -8,7 +8,22 @@ on:
     - cron: '0 21 * * *'
   # Actions sekmesinden istediğin an elle de test edebilirsin
   workflow_dispatch:
-# ... existing code ...
+
+permissions:
+  contents: write
+
+jobs:
+  tara_ve_guncelle:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
       - name: Playwright (JS sayfaları için opsiyonel tarayıcı) kur
         if: github.event.schedule != '0 21 * * *'
         continue-on-error: true
@@ -24,7 +39,13 @@ on:
         if: github.event.schedule != '0 21 * * *'
         env:
           USE_PLAYWRIGHT: 'auto'
-# ... existing code ...
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_BASE_URL: ${{ secrets.AI_BASE_URL }}
+          AI_MODEL: ${{ secrets.AI_MODEL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
+        run: python indirim_botu.py
+
       - name: Yeni sonuçları GitHub'a kaydet
         run: |
           git config user.name "github-actions[bot]"
