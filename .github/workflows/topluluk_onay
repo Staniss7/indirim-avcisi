@@ -1,0 +1,149 @@
+# ... existing code ...
+          import re
+          import urllib.error
+          import urllib.request
+          from datetime import datetime, timedelta, timezone
+
+          DOSYA = "topluluk_kuponlar.json"
+          TURKIYE_TZ = timezone(timedelta(hours=3))
+          ONAY_ETIKETLERI = {"onaylandi", "onaylandı"}
+          BOS_DEGERLER = {"", "_boş_", "_bos_", "_no response_", "no response", "yok", "-", "n/a"}
+          IZINLI_KATEGORILER = {"teknoloji", "pazaryeri", "giyim", "spor"}
+          TR_AYLAR = {
+              "ocak": 1, "oca": 1, "şubat": 2, "subat": 2, "şub": 2, "sub": 2,
+              "mart": 3, "mar": 3, "nisan": 4, "nis": 4, "mayıs": 5, "mayis": 5,
+              "may": 5, "haziran": 6, "haz": 6, "temmuz": 7, "tem": 7,
+              "ağustos": 8, "agustos": 8, "ağu": 8, "agu": 8, "eylül": 9, "eylul": 9,
+              "eyl": 9, "ekim": 10, "eki": 10, "kasım": 11, "kasim": 11, "kas": 11,
+              "aralık": 12, "aralik": 12, "ara": 12,
+          }
+
+
+          def bugun_tr_key() -> str:
+              return datetime.now(TURKIYE_TZ).strftime("%Y-%m-%d")
+
+
+          def temiz(val: str, max_len: int = 200) -> str:
+# ... existing code ...
+          def son_tarih_bul(metin: str) -> str:
+              if not metin:
+                  return ""
+              alt = metin.replace("İ", "i").replace("I", "ı").lower()
+              bugun = datetime.now(TURKIYE_TZ)
+              m = re.search(r"\b(20\d{2})-(\d{1,2})-(\d{1,2})\b", alt)
+              if m:
+                  try:
+                      return datetime(int(m.group(1)), int(m.group(2)), int(m.group(3))).strftime("%Y-%m-%d")
+                  except ValueError:
+                      pass
+              m = re.search(r"\b(\d{1,2})[./](\d{1,2})[./](20\d{2})\b", alt)
+              if m:
+                  try:
+                      return datetime(int(m.group(3)), int(m.group(2)), int(m.group(1))).strftime("%Y-%m-%d")
+                  except ValueError:
+                      pass
+              ay_deseni = "|".join(sorted(TR_AYLAR.keys(), key=len, reverse=True))
+              m = re.search(rf"\b(\d{{1,2}})\s+({ay_deseni})\s*(20\d{{2}})?\b", alt)
+              if m:
+                  ay = TR_AYLAR.get(m.group(2), 0)
+                  if m.group(3):
+                      yil = int(m.group(3))
+                  elif ay < bugun.month - 6:
+                      yil = bugun.year + 1
+                  elif ay > bugun.month + 6:
+                      yil = bugun.year - 1
+                  else:
+                      yil = bugun.year
+                  try:
+                      return datetime(yil, ay, int(m.group(1))).strftime("%Y-%m-%d")
+                  except ValueError:
+                      pass
+              return ""
+
+
+          def kayit_suresi_doldu_mu(kayit: dict, bugun_key: str) -> bool:
+              son = str(kayit.get("son_tarih") or "").strip()
+              if re.match(r"^20\d{2}-\d{2}-\d{2}$", son):
+                  return son < bugun_key
+              cikarilan = son_tarih_bul(f"{kayit.get('sart', '')} {kayit.get('baslik', '')}")
+              if cikarilan:
+                  return cikarilan < bugun_key
+              # Bitiş tarihi yoksa 30 gün güvenlik sınırı
+              olusturma = str(kayit.get("tarih") or "").strip()
+              if olusturma:
+                  try:
+                      dt = datetime.fromisoformat(olusturma.replace("Z", "+00:00"))
+                      if dt.tzinfo is None:
+                          dt = dt.replace(tzinfo=timezone.utc)
+                      return (datetime.now(timezone.utc) - dt) > timedelta(days=30)
+                  except ValueError:
+                      pass
+              return False
+# ... existing code ...
+              sart = temiz(alan_al(bolumler, "şart", "sart", "koşul", "kosul"), 140)
+              bitis_ham = temiz(alan_al(bolumler, "bitiş", "bitis", "son tarih", "son kullan"), 40)
+              son_tarih = son_tarih_bul(bitis_ham) or son_tarih_bul(sart)
+
+              link_ham = temiz(alan_al(bolumler, "link", "url", "bağlant", "baglant"), 500)
+# ... existing code ...
+          event_name = os.environ.get("GITHUB_EVENT_NAME", "")
+          event_path = os.environ.get("GITHUB_EVENT_PATH", "")
+          repo = os.environ.get("GITHUB_REPOSITORY", "")
+          bugun_key = bugun_tr_key()
+
+          with open(event_path, "r", encoding="utf-8") as f:
+              event = json.load(f)
+
+          if event_name == "workflow_dispatch":
+              tum_issuelar = github_istek(f"https://api.github.com/repos/{repo}/issues?state=all&per_page=100") or []
+              yeni_liste = []
+              for iss in tum_issuelar:
+                  if "pull_request" in iss:
+                      continue
+                  etiketler = {str(lb.get("name", "")).lower() for lb in (iss.get("labels") or [])}
+                  if etiketler & ONAY_ETIKETLERI:
+                      kayit = issue_kayda_donustur(iss)
+                      if not kayit_suresi_doldu_mu(kayit, bugun_key):
+                          yeni_liste.append(kayit)
+              arsiv_kaydet(yeni_liste)
+              print(f"[✓] Tüm aktif onaylı kayıtlar eşitlendi: {len(yeni_liste)} fırsat.")
+          else:
+              action = event.get("action", "")
+              issue = event.get("issue") or {}
+              num = issue.get("number")
+              if not num:
+                  raise SystemExit("Issue numarası bulunamadı.")
+
+              item_id = f"issue-{num}"
+              arsiv = [
+                  x for x in arsiv_yukle()
+                  if x.get("id") != item_id and not kayit_suresi_doldu_mu(x, bugun_key)
+              ]
+
+              if action == "labeled":
+                  yeni = issue_kayda_donustur(issue)
+                  api_base = f"https://api.github.com/repos/{repo}/issues/{num}"
+                  if kayit_suresi_doldu_mu(yeni, bugun_key):
+                      arsiv_kaydet(arsiv)
+                      print(f"[!] Bitiş tarihi geçmiş olduğu için eklenmedi: {item_id} ({yeni.get('son_tarih')})")
+                      github_istek(
+                          f"{api_base}/comments",
+                          "POST",
+                          {"body": "Bu fırsatın bitiş tarihi geçtiği için yayına alınmadı. Geçerli bir bitiş tarihiyle tekrar önerebilirsiniz."},
+                      )
+                  else:
+                      arsiv.insert(0, yeni)
+                      arsiv_kaydet(arsiv)
+                      print(f"[+] Onaylandı ve eklendi: {item_id} -> {yeni['baslik']} (Son: {yeni.get('son_tarih') or '30 gün'})")
+                      bitis_notu = f" (Son gün: `{yeni['son_tarih']}` — ertesi gün 00:00 TSİ'de otomatik silinir)" if yeni.get("son_tarih") else ""
+                      github_istek(
+                          f"{api_base}/comments",
+                          "POST",
+                          {"body": f"Teşekkürler! Bu fırsat onaylanıp sitede yayınlandı{bitis_notu}. Yayından kaldırmak istersen `onaylandi` etiketini çıkarabilirsin."},
+                      )
+                      github_istek(api_base, "PATCH", {"state": "closed"})
+              elif action == "unlabeled":
+                  arsiv_kaydet(arsiv)
+                  print(f"[-] Etiket kaldırıldı, siteden çıkarıldı: {item_id}")
+          PY
+# ... existing code ...
