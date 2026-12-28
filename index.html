@@ -27,7 +27,6 @@
             font-family: 'Inter', sans-serif;
             -webkit-tap-highlight-color: transparent;
         }
-        /* Gizli kaydırma çubuğu (kategori butonları için) */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -99,24 +98,25 @@
                 <button data-cat="Yemek" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Yemek & Market</button>
                 <button data-cat="Teknoloji" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Teknoloji</button>
                 <button data-cat="Telegram" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Telegram</button>
+                <button data-cat="Flas" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">🔥 Fiyat Hatası</button>
+                <button data-cat="Bosa" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">🎁 Boşa Çıkan</button>
+                <button data-cat="Davet" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">♾️ Davet Kodu</button>
+                <button data-cat="Influencer" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">YouTube & Podcast</button>
+                <button data-cat="Yilbasi" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">🎄 Yılbaşı 2027</button>
+                <button data-cat="Tahmini" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Tahmini</button>
             </div>
         </div>
     </header>
 
     <!-- Ana İçerik -->
     <main class="max-w-3xl mx-auto px-4 py-4 pb-24">
-        <!-- İstatistik Çubuğu -->
         <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-3 px-1">
             <span id="result-count">Fırsatlar hazırlanıyor...</span>
             <span>Son 30 günün fırsatları</span>
         </div>
 
-        <!-- Kupon Kartları Listesi -->
-        <div id="coupon-list" class="grid grid-cols-1 gap-3.5">
-            <!-- JavaScript ile doldurulacak -->
-        </div>
+        <div id="coupon-list" class="grid grid-cols-1 gap-3.5"></div>
 
-        <!-- Boş Durum Mesajı -->
         <div id="empty-state" class="hidden text-center py-14 px-4">
             <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 text-2xl">
                 <i class="fa-solid fa-box-open"></i>
@@ -133,7 +133,7 @@
     </button>
 
     <!-- Yeni Kod Ekleme Modalı -->
-    <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div id="add-modal" onclick="if(event.target === this) closeAddModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
         <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-800">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="text-base font-bold">Yeni Fırsat / Kupon Ekle</h2>
@@ -158,6 +158,16 @@
                     <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">Kampanya Linki</label>
                     <input id="new-link" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-orange-500">
                 </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">Fırsat Türü</label>
+                    <select id="new-type" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-orange-500">
+                        <option value="genel">Standart İndirim / Kupon</option>
+                        <option value="bosa_cikacak">🎁 Boşa Çıkan (Tek Kullanımlık Kod)</option>
+                        <option value="davet">♾️ Davet / Referans Kodu</option>
+                        <option value="flas">🔥 Fiyat Hatası / Flaş Fırsat</option>
+                        <option value="yilbasi">🎄 Yılbaşı 2027 Kampanyası</option>
+                    </select>
+                </div>
                 <button type="submit" class="w-full py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-semibold text-sm transition active:scale-95">
                     Listeye Ekle
                 </button>
@@ -172,11 +182,11 @@
 
     <script>
         // =====================================================================
-        // CANLI VERİ AYARI (Kullanıcının gerçek GitHub raw linki)
+        // CANLI VERİ AYARI
         // =====================================================================
         const CANLI_JSON_URL = "https://raw.githubusercontent.com/Staniss7/indirim-avcisi/refs/heads/main/bulunan_kuponlar.json";
 
-        // Yedek örnek veriler (sadece internet/GitHub erişilemezse gösterilir)
+        // Yedek örnek veriler (sadece GitHub/internet erişilemezse gösterilir)
         const DEMO_DATA = [
             {
                 id: "demo-1",
@@ -200,19 +210,83 @@
         let allCoupons = [];
         let activeCategory = "Tümü";
         let showOnlyFavorites = false;
+        let isLiveLoaded = false;
+        let toastTimer = null;
         let favorites = JSON.parse(localStorage.getItem("favCoupons") || "[]");
         let votes = JSON.parse(localStorage.getItem("couponVotes") || "{}");
+        let claimedCodes = JSON.parse(localStorage.getItem("claimedCodes") || "[]");
+        let userCoupons = JSON.parse(localStorage.getItem("userCoupons") || "[]");
 
         // =====================================================================
         // YARDIMCI FONKSİYONLAR
         // =====================================================================
 
-        function showToast(msg) {
+        function escapeHtml(text = "") {
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function escapeJsArg(text = "") {
+            return String(text).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        }
+
+        function parseDateSafe(dateStr) {
+            if (!dateStr) return null;
+            let s = String(dateStr).trim();
+            if (!s) return null;
+            // "YYYY-MM-DD HH:MM:SS" biçimini Safari/iOS uyumlu UTC ISO biçimine çevir
+            if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(s)) {
+                s = s.replace(" ", "T") + "Z";
+            }
+            const parsed = new Date(s);
+            return isNaN(parsed.getTime()) ? null : parsed;
+        }
+
+        function isWithinLast30Days(dateStr) {
+            const parsed = parseDateSafe(dateStr);
+            if (!parsed) return true;
+            const thirtyDaysAgo = Date.now() - (30 * 24 * 60 * 60 * 1000);
+            return parsed.getTime() >= thirtyDaysAgo;
+        }
+
+        function formatRelativeDate(dateStr) {
+            const parsed = parseDateSafe(dateStr);
+            if (!parsed) return "Yeni";
+            const diffSec = Math.floor((Date.now() - parsed.getTime()) / 1000);
+            if (diffSec < 60) return "Az önce";
+            const diffMin = Math.floor(diffSec / 60);
+            if (diffMin < 60) return `${diffMin} dk önce`;
+            const diffHour = Math.floor(diffMin / 60);
+            if (diffHour < 24) return `${diffHour} sa önce`;
+            const diffDay = Math.floor(diffHour / 24);
+            if (diffDay === 1) return "Dün";
+            if (diffDay < 30) return `${diffDay} gün önce`;
+            return parsed.toLocaleDateString("tr-TR");
+        }
+
+        function getCouponId(item, idx) {
+            if (item && item.id) return String(item.id).replace(/[^a-zA-Z0-9_-]/g, "");
+            const raw = `${item.kaynak || ""}|${item.baslik || ""}|${item.link || ""}|${idx}`;
+            let hash = 2166136261;
+            for (let i = 0; i < raw.length; i++) {
+                hash ^= raw.charCodeAt(i);
+                hash += (hash << 1) + (hash << 4) + (hash << 7) + (hash << 8) + (hash << 24);
+            }
+            return "c_" + (hash >>> 0).toString(36);
+        }
+
+        function showToast(message) {
             const toast = document.getElementById("toast");
-            toast.textContent = msg;
+            if (!toast) return;
+            toast.textContent = message;
             toast.classList.remove("opacity-0", "pointer-events-none");
             toast.classList.add("opacity-100");
-            setTimeout(() => {
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
                 toast.classList.remove("opacity-100");
                 toast.classList.add("opacity-0", "pointer-events-none");
             }, 2200);
@@ -222,91 +296,108 @@
             const badge = document.getElementById("status-badge");
             const dot = document.getElementById("status-dot");
             badge.textContent = text;
-            if (isLive) {
-                dot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
-            } else {
-                dot.className = "w-2 h-2 rounded-full bg-amber-500";
-            }
-        }
-
-        function isWithinLast30Days(dateStr) {
-            if (!dateStr) return true;
-            const parsed = new Date(dateStr);
-            if (isNaN(parsed.getTime())) return true;
-            const thirtyDaysAgo = Date.now() - (30 * 24 * 60 * 60 * 1000);
-            return parsed.getTime() >= thirtyDaysAgo;
-        }
-
-        function getStyleForSource(source = "") {
-            const s = source.toLowerCase();
-            if (s.includes("trendyol")) return { bg: "bg-orange-100 dark:bg-orange-950/60", text: "text-orange-600 dark:text-orange-400", icon: "fa-bag-shopping" };
-            if (s.includes("hepsiburada")) return { bg: "bg-amber-100 dark:bg-amber-950/60", text: "text-amber-600 dark:text-amber-400", icon: "fa-box" };
-            if (s.includes("yemek") || s.includes("getir") || s.includes("market")) return { bg: "bg-emerald-100 dark:bg-emerald-950/60", text: "text-emerald-600 dark:text-emerald-400", icon: "fa-utensils" };
-            if (s.includes("teknosa") || s.includes("amazon") || s.includes("shiftdelete") || s.includes("webtekno")) return { bg: "bg-blue-100 dark:bg-blue-950/60", text: "text-blue-600 dark:text-blue-400", icon: "fa-laptop" };
-            if (s.includes("tatil")) return { bg: "bg-sky-100 dark:bg-sky-950/60", text: "text-sky-600 dark:text-sky-400", icon: "fa-umbrella-beach" };
-            if (s.includes("telegram")) return { bg: "bg-cyan-100 dark:bg-cyan-950/60", text: "text-cyan-600 dark:text-cyan-400", icon: "fa-paper-plane" };
-            return { bg: "bg-rose-100 dark:bg-rose-950/60", text: "text-rose-600 dark:text-rose-400", icon: "fa-tag" };
-        }
-
-        function formatRelativeDate(dateStr) {
-            if (!dateStr) return "Güncel";
-            const d = new Date(dateStr);
-            if (isNaN(d.getTime())) return dateStr.slice(0, 16);
-            const diffMin = Math.floor((Date.now() - d.getTime()) / 60000);
-            if (diffMin < 1) return "Az önce";
-            if (diffMin < 60) return `${diffMin} dk önce`;
-            const diffHour = Math.floor(diffMin / 60);
-            if (diffHour < 24) return `${diffHour} sa önce`;
-            const diffDay = Math.floor(diffHour / 24);
-            return `${diffDay} gün önce`;
-        }
-
-        function getCouponId(item, index) {
-            return item.id || `${item.kaynak}-${item.baslik}`.replace(/\s+/g, "-").slice(0, 48) + `-${index}`;
+            dot.className = isLive
+                ? "w-2 h-2 rounded-full bg-emerald-500 animate-pulse"
+                : "w-2 h-2 rounded-full bg-amber-500";
         }
 
         // =====================================================================
         // CANLI VERİ ÇEKME
         // =====================================================================
 
-        async function loadLiveCoupons(isManual = false) {
-            const icon = document.getElementById("refresh-icon");
-            if (icon) {
-                icon.classList.remove("spin-once");
-                void icon.offsetWidth;
-                icon.classList.add("spin-once");
+        async function loadLiveCoupons(isManualRefresh = false) {
+            const refreshIcon = document.getElementById("refresh-icon");
+            if (isManualRefresh && refreshIcon) {
+                refreshIcon.classList.remove("spin-once");
+                void refreshIcon.offsetWidth;
+                refreshIcon.classList.add("spin-once");
             }
 
             if (!CANLI_JSON_URL) {
-                allCoupons = DEMO_DATA;
+                isLiveLoaded = false;
+                allCoupons = [...userCoupons, ...DEMO_DATA];
                 setStatus("Demo Veri", false);
                 renderCoupons();
                 return;
             }
 
             try {
-                const res = await fetch(`${CANLI_JSON_URL}?t=${Date.now()}`);
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const data = await res.json();
+                const separator = CANLI_JSON_URL.includes("?") ? "&" : "?";
+                const response = await fetch(`${CANLI_JSON_URL}${separator}t=${Date.now()}`, {
+                    cache: "no-store"
+                });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-                if (Array.isArray(data) && data.length > 0) {
-                    // Son 30 gün filtresi
-                    const recent = data.filter(item => isWithinLast30Days(item.tarih || item.taranma_zamani));
-                    allCoupons = recent.length > 0 ? recent : data;
-                    setStatus("Canlı Akış", true);
-                    if (isManual) showToast(`${allCoupons.length} güncel fırsat yenilendi!`);
-                } else {
-                    allCoupons = DEMO_DATA;
-                    setStatus("Canlı Akış (Boş)", true);
-                }
+                const data = await response.json();
+                if (!Array.isArray(data)) throw new Error("Geçersiz JSON formatı");
+
+                const freshLive = data.filter(item => {
+                    const tur = item.tur || "genel";
+                    if (tur === "davet" || tur === "tahmini") return true;
+                    return isWithinLast30Days(item.tarih || item.taranma_zamani);
+                });
+
+                isLiveLoaded = true;
+                allCoupons = [...userCoupons, ...freshLive];
+                setStatus("Canlı Akış", true);
+                if (isManualRefresh) showToast("Canlı fırsatlar güncellendi!");
             } catch (err) {
-                console.error("Canlı veri çekilemedi:", err);
-                allCoupons = DEMO_DATA;
-                setStatus("Bağlantı Hatası (Demo)", false);
-                if (isManual) showToast("Canlı veriye ulaşılamadı.");
+                console.warn("Canlı veri alınamadı:", err);
+                if (!isLiveLoaded) {
+                    allCoupons = [...userCoupons, ...DEMO_DATA];
+                    setStatus("Demo Veri", false);
+                }
+                if (isManualRefresh) showToast("Güncelleme başarısız, tekrar deneyin.");
+            } finally {
+                renderCoupons();
             }
+        }
 
-            renderCoupons();
+        // =====================================================================
+        // STİL, ROZET VE SKOR HESAPLAMA
+        // =====================================================================
+
+        function getStyleForSource(source = "") {
+            const s = source.toLowerCase();
+            if (s.includes("ai keşif")) return { bg: "bg-indigo-100 dark:bg-indigo-950/60", text: "text-indigo-600 dark:text-indigo-400", icon: "fa-solid fa-wand-magic-sparkles" };
+            if (s.includes("youtube")) return { bg: "bg-red-100 dark:bg-red-950/60", text: "text-red-600 dark:text-red-400", icon: "fa-brands fa-youtube" };
+            if (s.includes("podcast")) return { bg: "bg-purple-100 dark:bg-purple-950/60", text: "text-purple-600 dark:text-purple-400", icon: "fa-solid fa-podcast" };
+            if (s.includes("epic")) return { bg: "bg-indigo-100 dark:bg-indigo-950/60", text: "text-indigo-600 dark:text-indigo-400", icon: "fa-solid fa-gamepad" };
+            if (s.includes("reddit")) return { bg: "bg-orange-100 dark:bg-orange-950/60", text: "text-orange-600 dark:text-orange-400", icon: "fa-brands fa-reddit-alien" };
+            if (s.includes("papara") || s.includes("nays") || s.includes("tosla") || s.includes("enpara")) return { bg: "bg-teal-100 dark:bg-teal-950/60", text: "text-teal-600 dark:text-teal-400", icon: "fa-solid fa-wallet" };
+            if (s.includes("sitemap")) return { bg: "bg-violet-100 dark:bg-violet-950/60", text: "text-violet-600 dark:text-violet-400", icon: "fa-solid fa-satellite-dish" };
+            if (s.includes("e-bülten")) return { bg: "bg-fuchsia-100 dark:bg-fuchsia-950/60", text: "text-fuchsia-600 dark:text-fuchsia-400", icon: "fa-solid fa-envelope-open-text" };
+            if (s.includes("meta reklam")) return { bg: "bg-blue-100 dark:bg-blue-950/60", text: "text-blue-600 dark:text-blue-400", icon: "fa-solid fa-bullhorn" };
+            if (s.includes("tahmin") || s.includes("desen")) return { bg: "bg-slate-200 dark:bg-slate-800", text: "text-slate-700 dark:text-slate-300", icon: "fa-solid fa-wand-magic-sparkles" };
+            if (s.includes("davet")) return { bg: "bg-emerald-100 dark:bg-emerald-950/60", text: "text-emerald-600 dark:text-emerald-400", icon: "fa-solid fa-infinity" };
+            if (s.includes("trendyol")) return { bg: "bg-orange-100 dark:bg-orange-950/60", text: "text-orange-600 dark:text-orange-400", icon: "fa-solid fa-bag-shopping" };
+            if (s.includes("hepsiburada")) return { bg: "bg-amber-100 dark:bg-amber-950/60", text: "text-amber-600 dark:text-amber-400", icon: "fa-solid fa-box" };
+            if (s.includes("yemek") || s.includes("getir") || s.includes("market") || s.includes("migros")) return { bg: "bg-emerald-100 dark:bg-emerald-950/60", text: "text-emerald-600 dark:text-emerald-400", icon: "fa-solid fa-utensils" };
+            if (s.includes("teknosa") || s.includes("amazon") || s.includes("shiftdelete") || s.includes("webtekno")) return { bg: "bg-blue-100 dark:bg-blue-950/60", text: "text-blue-600 dark:text-blue-400", icon: "fa-solid fa-laptop" };
+            if (s.includes("tatil")) return { bg: "bg-sky-100 dark:bg-sky-950/60", text: "text-sky-600 dark:text-sky-400", icon: "fa-solid fa-umbrella-beach" };
+            if (s.includes("telegram")) return { bg: "bg-cyan-100 dark:bg-cyan-950/60", text: "text-cyan-600 dark:text-cyan-400", icon: "fa-solid fa-paper-plane" };
+            return { bg: "bg-rose-100 dark:bg-rose-950/60", text: "text-rose-600 dark:text-rose-400", icon: "fa-solid fa-tag" };
+        }
+
+        function getTypeBadge(item) {
+            const tur = item.tur || "genel";
+            const etiket = item.etiket || "";
+            if (etiket === "AI Keşif") return { text: etiket, cls: "bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300" };
+            if (tur === "flas") return { text: etiket || "Fiyat Hatası", cls: "bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300" };
+            if (tur === "bosa_cikacak") return { text: etiket || "Boşa Çıkan Kod", cls: "bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300" };
+            if (tur === "davet") return { text: etiket || "Her Zaman Çalışan", cls: "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300" };
+            if (tur === "influencer") return { text: etiket || "Sponsor Kodu", cls: "bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300" };
+            if (tur === "yilbasi") return { text: etiket || "Yılbaşı 2027", cls: "bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300" };
+            if (tur === "tahmini") return { text: etiket || "Tahmini Kod", cls: "bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300" };
+            if (etiket) return { text: etiket, cls: "bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300" };
+            return null;
+        }
+
+        function calculateLiveScore(item, userVotes) {
+            if (item.tur === "davet") return 95;
+            const base = typeof item.canlilik_skoru === "number" ? item.canlilik_skoru : 70;
+            const delta = (userVotes.up * 10) - (userVotes.down * 20);
+            return Math.max(0, Math.min(100, base + delta));
         }
 
         // =====================================================================
@@ -314,6 +405,16 @@
         // =====================================================================
 
         function copyCode(code) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code)
+                    .then(() => showToast(`Kopyalandı: ${code}`))
+                    .catch(() => fallbackCopy(code));
+                return;
+            }
+            fallbackCopy(code);
+        }
+
+        function fallbackCopy(code) {
             const el = document.createElement("textarea");
             el.value = code;
             el.style.position = "fixed";
@@ -341,6 +442,18 @@
             renderCoupons();
         }
 
+        function toggleClaimedCode(id) {
+            if (claimedCodes.includes(id)) {
+                claimedCodes = claimedCodes.filter(x => x !== id);
+                showToast("Kod tekrar aktif olarak işaretlendi.");
+            } else {
+                claimedCodes.push(id);
+                showToast("Kodu aldım / kullanıldı olarak işaretlendi!");
+            }
+            localStorage.setItem("claimedCodes", JSON.stringify(claimedCodes));
+            renderCoupons();
+        }
+
         function voteCoupon(id, type) {
             if (!votes[id]) votes[id] = { up: 0, down: 0 };
             if (type === "up") votes[id].up += 1;
@@ -364,10 +477,10 @@
         }
 
         function toggleDarkMode() {
-            const html = document.documentElement;
+            const htmlEl = document.documentElement;
             const icon = document.getElementById("theme-icon");
-            html.classList.toggle("dark");
-            const isDark = html.classList.contains("dark");
+            htmlEl.classList.toggle("dark");
+            const isDark = htmlEl.classList.contains("dark");
             localStorage.setItem("theme", isDark ? "dark" : "light");
             icon.className = isDark ? "fa-solid fa-sun text-amber-400" : "fa-solid fa-moon";
         }
@@ -382,25 +495,31 @@
             const countEl = document.getElementById("result-count");
             const searchQuery = document.getElementById("search-input").value.toLowerCase().trim();
 
-            const filtered = allCoupons.filter((item, idx) => {
-                const id = getCouponId(item, idx);
+            const filtered = allCoupons.map((item, idx) => ({ item, id: getCouponId(item, idx) })).filter(({ item, id }) => {
                 const source = (item.kaynak || "").toLowerCase();
                 const title = (item.baslik || "").toLowerCase();
+                const tur = item.tur || "genel";
                 const codes = Array.isArray(item.olasi_kodlar) ? item.olasi_kodlar : [];
 
                 if (showOnlyFavorites && !favorites.includes(id)) return false;
 
                 if (searchQuery) {
-                    const match = source.includes(searchQuery) || title.includes(searchQuery) || codes.some(c => c.toLowerCase().includes(searchQuery));
+                    const match = source.includes(searchQuery) || title.includes(searchQuery) || codes.some(c => String(c).toLowerCase().includes(searchQuery));
                     if (!match) return false;
                 }
 
                 if (activeCategory === "Kodlu" && codes.length === 0) return false;
                 if (activeCategory === "Trendyol" && !source.includes("trendyol") && !title.includes("trendyol")) return false;
                 if (activeCategory === "Hepsiburada" && !source.includes("hepsiburada") && !title.includes("hepsiburada")) return false;
-                if (activeCategory === "Yemek" && !source.includes("yemek") && !source.includes("getir") && !source.includes("market") && !title.includes("yemek") && !title.includes("market")) return false;
-                if (activeCategory === "Teknoloji" && !source.includes("teknosa") && !source.includes("amazon") && !source.includes("shiftdelete") && !source.includes("webtekno")) return false;
+                if (activeCategory === "Yemek" && !source.includes("yemek") && !source.includes("getir") && !source.includes("market") && !source.includes("migros") && !title.includes("yemek") && !title.includes("market")) return false;
+                if (activeCategory === "Teknoloji" && !source.includes("teknosa") && !source.includes("amazon") && !source.includes("shiftdelete") && !source.includes("webtekno") && !source.includes("epic")) return false;
                 if (activeCategory === "Telegram" && !source.includes("telegram")) return false;
+                if (activeCategory === "Flas" && tur !== "flas" && !title.includes("fiyat hatası") && !title.includes("dip fiyat")) return false;
+                if (activeCategory === "Bosa" && tur !== "bosa_cikacak") return false;
+                if (activeCategory === "Davet" && tur !== "davet") return false;
+                if (activeCategory === "Influencer" && tur !== "influencer" && !source.includes("youtube") && !source.includes("podcast")) return false;
+                if (activeCategory === "Yilbasi" && tur !== "yilbasi" && !title.includes("2027") && !title.includes("yılbaşı")) return false;
+                if (activeCategory === "Tahmini" && tur !== "tahmini") return false;
 
                 return true;
             });
@@ -414,72 +533,102 @@
             }
             emptyEl.classList.add("hidden");
 
-            listEl.innerHTML = filtered.map((item, idx) => {
-                const id = getCouponId(item, idx);
+            listEl.innerHTML = filtered.map(({ item, id }) => {
+                const safeId = escapeJsArg(id);
                 const style = getStyleForSource(item.kaynak);
+                const iconClass = style.icon.includes(" ") ? style.icon : `fa-solid ${style.icon}`;
                 const codes = Array.isArray(item.olasi_kodlar) ? item.olasi_kodlar : [];
                 const isFav = favorites.includes(id);
+                const isClaimed = claimedCodes.includes(id);
                 const itemVotes = votes[id] || { up: 0, down: 0 };
-                const safeLink = item.link && item.link.startsWith("http") ? item.link : "#";
+                const liveScore = calculateLiveScore(item, itemVotes);
+                const scoreColor = liveScore >= 70
+                    ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300"
+                    : liveScore >= 40
+                        ? "bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300"
+                        : "bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300";
+                const typeBadge = getTypeBadge(item);
+                const hasLink = typeof item.link === "string" && /^https?:\/\//i.test(item.link.trim());
+                const safeLink = hasLink ? escapeHtml(item.link.trim()) : "";
 
                 return `
-                    <article class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition">
-                        <!-- Üst Satır: Kaynak & Favori -->
+                    <article class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition ${isClaimed ? 'opacity-60' : ''}">
                         <div class="flex items-start justify-between gap-2 mb-2.5">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 <div class="w-9 h-9 rounded-xl ${style.bg} ${style.text} flex items-center justify-center shrink-0">
-                                    <i class="fa-solid ${style.icon}"></i>
+                                    <i class="${iconClass}"></i>
                                 </div>
                                 <div class="min-w-0">
-                                    <div class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${item.kaynak || "Fırsat"}</div>
-                                    <div class="text-[11px] text-slate-400">${formatRelativeDate(item.tarih || item.taranma_zamani)}</div>
+                                    <div class="flex items-center flex-wrap gap-1.5">
+                                        <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(item.kaynak || "Fırsat")}</span>
+                                        ${typeBadge ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${typeBadge.cls}">${escapeHtml(typeBadge.text)}</span>` : ""}
+                                    </div>
+                                    <div class="flex items-center flex-wrap gap-2 mt-0.5">
+                                        <span class="text-[11px] text-slate-400">${escapeHtml(formatRelativeDate(item.tarih || item.taranma_zamani))}</span>
+                                        <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold ${scoreColor}" title="Canlılık Skoru">Skor: ${liveScore}</span>
+                                        ${item.ai_dogrulandi ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-300" title="Yapay zeka tarafından doğrulandı ve temizlendi"><i class="fa-solid fa-wand-magic-sparkles mr-0.5"></i>AI</span>` : ""}
+                                    </div>
                                 </div>
                             </div>
-                            <button onclick="toggleFavorite('${id}')" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition ${isFav ? 'text-rose-500' : 'text-slate-400'}">
+                            <button onclick="toggleFavorite('${safeId}')" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition ${isFav ? 'text-rose-500' : 'text-slate-400'}">
                                 <i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
                             </button>
                         </div>
 
-                        <!-- Başlık -->
-                        <h2 class="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-snug line-clamp-2 mb-3">
-                            ${item.baslik || "Kampanya detayı için bağlantıya gidin."}
+                        <h2 class="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-snug line-clamp-2 ${item.sart ? 'mb-1.5' : 'mb-3'} ${isClaimed ? 'line-through' : ''}">
+                            ${escapeHtml(item.baslik || "Kampanya detayı için bağlantıya gidin.")}
                         </h2>
 
-                        <!-- Kod Kutusu (varsa) -->
+                        ${item.sart ? `
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3 flex items-center gap-1.5">
+                                <i class="fa-solid fa-circle-info text-indigo-500 shrink-0"></i>
+                                <span>${escapeHtml(item.sart)}</span>
+                            </p>
+                        ` : ""}
+
                         ${codes.length > 0 ? `
                             <div class="flex flex-wrap gap-2 mb-3">
                                 ${codes.map(code => `
-                                    <button onclick="copyCode('${code}')" class="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-dashed border-orange-400 bg-orange-50 dark:bg-orange-950/30 text-orange-600 dark:text-orange-400 text-xs font-mono font-bold hover:bg-orange-100 dark:hover:bg-orange-900/40 transition active:scale-95">
-                                        <span>${code}</span>
+                                    <button onclick="copyCode('${escapeJsArg(code)}')" class="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-dashed border-orange-400 bg-orange-50 dark:bg-orange-950/30 text-orange-600 dark:text-orange-400 text-xs font-mono font-bold hover:bg-orange-100 dark:hover:bg-orange-900/40 transition active:scale-95 ${isClaimed ? 'line-through opacity-70' : ''}">
+                                        <span>${escapeHtml(code)}</span>
                                         <i class="fa-regular fa-copy text-[11px]"></i>
                                     </button>
                                 `).join("")}
                             </div>
                         ` : ""}
 
-                        <!-- Alt Aksiyon Satırı: Oylama & Tek Temiz Link Butonu -->
-                        <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-800">
+                        <div class="flex items-center justify-between flex-wrap gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-800">
                             <div class="flex items-center gap-1.5">
-                                <button onclick="voteCoupon('${id}', 'up')" class="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 transition">
+                                <button onclick="voteCoupon('${safeId}', 'up')" class="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 transition">
                                     <i class="fa-regular fa-thumbs-up"></i> <span>${itemVotes.up}</span>
                                 </button>
-                                <button onclick="voteCoupon('${id}', 'down')" class="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 transition">
+                                <button onclick="voteCoupon('${safeId}', 'down')" class="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 transition">
                                     <i class="fa-regular fa-thumbs-down"></i> <span>${itemVotes.down}</span>
                                 </button>
+                                ${item.tur === "bosa_cikacak" ? `
+                                    <button onclick="toggleClaimedCode('${safeId}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${isClaimed ? 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-200' : 'bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300'} transition">
+                                        ${isClaimed ? 'Kullanıldı ✓' : 'Kodu Aldım'}
+                                    </button>
+                                ` : ""}
                             </div>
 
-                            <a href="${safeLink}" target="_blank" rel="noopener noreferrer" 
-                               class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 transition active:scale-95">
-                                <span>Fırsata Git</span>
-                                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-                            </a>
+                            ${hasLink ? `
+                                <a href="${safeLink}" target="_blank" rel="noopener noreferrer" 
+                                   class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 transition active:scale-95">
+                                    <span>Fırsata Git</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                                </a>
+                            ` : ""}
                         </div>
                     </article>
                 `;
             }).join("");
         }
 
-        // Modal Kontrolleri
+        // =====================================================================
+        // MODAL VE OLAY DİNLEYİCİLERİ
+        // =====================================================================
+
         function openAddModal() {
             const modal = document.getElementById("add-modal");
             modal.classList.remove("hidden");
@@ -497,16 +646,32 @@
             const source = document.getElementById("new-source").value.trim();
             const title = document.getElementById("new-title").value.trim();
             const code = document.getElementById("new-code").value.trim().toUpperCase();
-            const link = document.getElementById("new-link").value.trim() || "#";
+            const link = document.getElementById("new-link").value.trim();
+            const tur = document.getElementById("new-type").value || "genel";
 
-            allCoupons.unshift({
+            const etiketMap = {
+                bosa_cikacak: "Boşa Çıkan Kod",
+                davet: "Her Zaman Çalışan",
+                flas: "Fiyat Hatası / Flaş",
+                yilbasi: "Yılbaşı 2027",
+                genel: ""
+            };
+
+            const yeniKayit = {
                 id: "user-" + Date.now(),
                 kaynak: source,
                 baslik: title,
                 olasi_kodlar: code ? [code] : [],
                 link: link,
-                tarih: new Date().toISOString()
-            });
+                tarih: new Date().toISOString(),
+                tur: tur,
+                etiket: etiketMap[tur] || "",
+                canlilik_skoru: tur === "davet" ? 95 : 85
+            };
+
+            userCoupons.unshift(yeniKayit);
+            localStorage.setItem("userCoupons", JSON.stringify(userCoupons));
+            allCoupons.unshift(yeniKayit);
 
             e.target.reset();
             closeAddModal();
@@ -514,7 +679,6 @@
             renderCoupons();
         });
 
-        // Kategori ve Arama Dinleyicileri
         document.querySelectorAll(".cat-btn").forEach(btn => {
             btn.addEventListener("click", () => {
                 document.querySelectorAll(".cat-btn").forEach(b => {
@@ -528,7 +692,6 @@
 
         document.getElementById("search-input").addEventListener("input", renderCoupons);
 
-        // Başlangıçta Tema ve Canlı Verileri Yükle
         window.addEventListener("DOMContentLoaded", () => {
             if (localStorage.getItem("theme") === "dark") {
                 document.documentElement.classList.add("dark");
