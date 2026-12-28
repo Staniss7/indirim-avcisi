@@ -185,7 +185,7 @@
         // GitHub raw linkini aşağıdaki tırnakların içine yapıştır:
         // Örn: "https://raw.githubusercontent.com/KULLANICI_ADIN/indirim-avcisi/main/bulunan_kuponlar.json"
         // =========================================================================
-        const CANLI_JSON_URL = "https://raw.githubusercontent.com/Staniss7/indirim-avcisi/refs/heads/main/bulunan_kuponlar.json";
+        const CANLI_JSON_URL = "";
 
         // Varsayılan Demo Veriler (Canlı URL boşsa veya ulaşılamazsa gösterilir)
         let coupons = [
@@ -352,19 +352,18 @@
                 showToast("Raporunuz kaydedildi. 👎");
             }
             votedItems[id] = true;
-            renderCoupons();
-        }
+        // Tarih kontrolü: Sadece son 1 ay (30 gün) içindeki kampanyaları göster
+        function isWithinLastMonth(item) {
+            const rawDate = item.tarih || item.taranma_zamani || "";
+            if (!rawDate) return true;
+            const lower = String(rawDate).toLowerCase();
+            if (lower.includes("bugün") || lower.includes("şimdi") || lower.includes("yeni")) return true;
 
-        // Mağaza / Kategori Renk & İkon Yardımcısı
-        function getStyleForSource(kaynak) {
-            const k = (kaynak || "").toLowerCase();
-            if (k.includes("yemek")) return { icon: "fa-utensils", bg: "bg-rose-100 text-rose-600 dark:bg-rose-900/40 dark:text-rose-400" };
-            if (k.includes("trendyol")) return { icon: "fa-bag-shopping", bg: "bg-orange-100 text-orange-600 dark:bg-orange-900/40 dark:text-orange-400" };
-            if (k.includes("hepsiburada")) return { icon: "fa-box-open", bg: "bg-amber-100 text-amber-600 dark:bg-amber-900/40 dark:text-amber-400" };
-            if (k.includes("getir")) return { icon: "fa-motorcycle", bg: "bg-purple-100 text-purple-600 dark:bg-purple-900/40 dark:text-purple-400" };
-            if (k.includes("amazon")) return { icon: "fa-cart-shopping", bg: "bg-sky-100 text-sky-600 dark:bg-sky-900/40 dark:text-sky-400" };
-            if (k.includes("telegram")) return { icon: "fa-paper-plane", bg: "bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-400" };
-            return { icon: "fa-tag", bg: "bg-emerald-100 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-400" };
+            const parsed = Date.parse(rawDate);
+            if (isNaN(parsed)) return true;
+
+            const oneMonthAgo = Date.now() - (30 * 24 * 60 * 60 * 1000);
+            return parsed >= oneMonthAgo;
         }
 
         // Listeyi Ekrana Çiz
@@ -373,6 +372,7 @@
             const query = (document.getElementById("searchInput").value || "").toLowerCase().trim();
 
             const filtered = coupons.filter(item => {
+                if (!isWithinLastMonth(item)) return false;
                 if (currentTab === "fav" && !favorites.includes(item.id)) return false;
                 if (currentCategory !== "Tümü" && item.kategori !== currentCategory) return false;
                 if (query) {
