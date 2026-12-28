@@ -1,10 +1,14 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>İndirim Avcısı - Canlı Kupon & Fırsatlar</title>
-    <!-- Tailwind CSS -->
+    <title>FırsatRadar • İndirim &amp; Kampanya Takip</title>
+    <!-- Modern Tipografi: Plus Jakarta Sans + JetBrains Mono (Kodlar için) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -12,233 +16,507 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 24px -6px rgba(15, 23, 42, 0.08)',
+                        'glow': '0 8px 30px -6px rgba(99, 102, 241, 0.35)',
                     }
                 }
             }
-        }
+        };
     </script>
-    <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            -webkit-tap-highlight-color: transparent;
+        /* Yatay kaydırma çubuğunu kategori şeridinde gizle */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Hafif modern arka plan ışık dokusu */
+        .ambient-bg {
+            background-image:
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.10) 0px, transparent 48%),
+                radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.08) 0px, transparent 45%),
+                radial-gradient(at 50% 100%, rgba(139, 92, 246, 0.06) 0px, transparent 50%);
         }
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
+        .dark .ambient-bg {
+            background-image:
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.18) 0px, transparent 45%),
+                radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.10) 0px, transparent 42%),
+                radial-gradient(at 50% 100%, rgba(139, 92, 246, 0.10) 0px, transparent 50%);
         }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
+
+        /* Yükleme iskeleti shimmer animasyonu */
+        @keyframes shimmer {
+            0% { background-position: -400px 0; }
+            100% { background-position: 400px 0; }
         }
-        .line-clamp-2 {
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-        .spin-once {
-            animation: spin 0.7s linear;
-        }
-        @keyframes spin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
+        .skeleton {
+            background: linear-gradient(90deg, rgba(148,163,184,0.12) 25%, rgba(148,163,184,0.24) 50%, rgba(148,163,184,0.12) 75%);
+            background-size: 800px 100%;
+            animation: shimmer 1.4s infinite linear;
         }
     </style>
 </head>
-<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200">
+<body class="bg-[#F5F7FB] dark:bg-[#09090D] text-slate-900 dark:text-zinc-100 font-sans antialiased overflow-x-hidden min-h-screen ambient-bg transition-colors duration-300">
 
-    <!-- Üst Sabit Header -->
-    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
-        <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-            <!-- Logo ve Durum Rozeti -->
-            <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-rose-600 flex items-center justify-center text-white shadow-md shrink-0">
-                    <i class="fa-solid fa-fire-flame-curved text-lg"></i>
+    <!-- Üst Sabit Glass Header -->
+    <header class="sticky top-0 z-40 bg-white/80 dark:bg-[#0D0D14]/80 backdrop-blur-xl border-b border-slate-200/70 dark:border-zinc-800/80">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+            <!-- Marka Alanı -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-purple-600 text-white flex items-center justify-center shadow-glow shrink-0">
+                    <span id="brand-icon" class="w-5 h-5 flex items-center justify-center"></span>
                 </div>
                 <div class="min-w-0">
-                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight truncate">İndirim Avcısı</h1>
-                    <div class="flex items-center gap-1.5 mt-0.5">
-                        <span id="status-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                        <span id="status-badge" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Yükleniyor...</span>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white truncate">FırsatRadar</h1>
+                        <!-- Canlı / Demo Durum Rozeti -->
+                        <span id="status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 border border-slate-200/70 dark:border-zinc-700/70 shrink-0">
+                            <span id="status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                            <span id="status-text">Yükleniyor</span>
+                        </span>
                     </div>
+                    <p class="text-[11px] text-slate-500 dark:text-zinc-400 truncate">12 seçili site • Her gün 12:00 tarama • 00:00 süre temizliği</p>
                 </div>
             </div>
 
             <!-- Sağ Aksiyon Butonları -->
-            <div class="flex items-center gap-2 shrink-0">
-                <button id="refresh-btn" onclick="loadLiveCoupons(true)" title="Canlı Verileri Yenile" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-orange-100 dark:hover:bg-orange-900/40 text-slate-700 dark:text-slate-200 transition active:scale-95">
-                    <i id="refresh-icon" class="fa-solid fa-rotate-right"></i>
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button id="refresh-btn" type="button" title="Fırsatları yenile" aria-label="Fırsatları yenile" class="w-10 h-10 rounded-xl bg-slate-100/90 dark:bg-zinc-800/90 hover:bg-slate-200/90 dark:hover:bg-zinc-700/90 border border-slate-200/60 dark:border-zinc-700/60 flex items-center justify-center text-slate-600 dark:text-zinc-300 transition active:scale-95">
+                    <span id="refresh-icon" class="w-4 h-4 flex items-center justify-center"></span>
                 </button>
-                <button onclick="toggleFavoritesFilter()" id="fav-filter-btn" title="Favorilerim" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-900/40 text-slate-700 dark:text-slate-200 transition active:scale-95">
-                    <i class="fa-regular fa-heart"></i>
+                <button id="theme-btn" type="button" title="Temayı değiştir" aria-label="Temayı değiştir" class="w-10 h-10 rounded-xl bg-slate-100/90 dark:bg-zinc-800/90 hover:bg-slate-200/90 dark:hover:bg-zinc-700/90 border border-slate-200/60 dark:border-zinc-700/60 flex items-center justify-center text-slate-600 dark:text-zinc-300 transition active:scale-95">
+                    <span id="theme-icon" class="w-4 h-4 flex items-center justify-center"></span>
                 </button>
-                <button onclick="toggleDarkMode()" title="Tema Değiştir" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition active:scale-95">
-                    <i id="theme-icon" class="fa-solid fa-moon"></i>
+                <button id="open-add-desktop" type="button" class="hidden sm:inline-flex items-center gap-2 px-4 h-10 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-sm font-semibold shadow-glow transition active:scale-95">
+                    <span id="add-icon-desktop" class="w-4 h-4 flex items-center justify-center"></span>
+                    <span>Fırsat Öner</span>
                 </button>
-            </div>
-        </div>
-
-        <!-- Arama ve Kategoriler -->
-        <div class="max-w-3xl mx-auto px-4 pb-3 space-y-2.5">
-            <div class="relative">
-                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                <input id="search-input" type="text" placeholder="Mağaza, kampanya veya kupon ara (Örn: Trendyol, Market)..." 
-                    class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-orange-500 focus:bg-white dark:focus:bg-slate-900 outline-none text-sm transition">
-            </div>
-
-            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="category-filters">
-                <button data-cat="Tümü" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-orange-500 text-white shadow-sm transition">Tümü</button>
-                <button data-cat="Kodlu" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Sadece Kodlular</button>
-                <button data-cat="Trendyol" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Trendyol</button>
-                <button data-cat="Hepsiburada" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Hepsiburada</button>
-                <button data-cat="Yemek" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Yemek & Market</button>
-                <button data-cat="Teknoloji" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Teknoloji</button>
-                <button data-cat="Telegram" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Telegram</button>
-                <button data-cat="Flas" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">🔥 Fiyat Hatası</button>
-                <button data-cat="Bosa" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">🎁 Boşa Çıkan</button>
-                <button data-cat="Davet" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">♾️ Davet Kodu</button>
-                <button data-cat="Influencer" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">YouTube & Podcast</button>
-                <button data-cat="Yilbasi" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">🎄 Yılbaşı 2027</button>
-                <button data-cat="Tahmini" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Tahmini</button>
             </div>
         </div>
     </header>
 
     <!-- Ana İçerik -->
-    <main class="max-w-3xl mx-auto px-4 py-4 pb-24">
-        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-3 px-1">
-            <span id="result-count">Fırsatlar hazırlanıyor...</span>
-            <span>Son 30 günün fırsatları</span>
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-28 sm:pb-16 space-y-5">
+
+        <!-- Özet İstatistik Kartları -->
+        <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="rounded-2xl bg-white/85 dark:bg-zinc-900/70 border border-slate-200/70 dark:border-zinc-800/80 p-3.5 shadow-soft backdrop-blur-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-zinc-400">Aktif Fırsat</span>
+                    <span id="stat-icon-total" class="w-7 h-7 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center"></span>
+                </div>
+                <p id="stat-total" class="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">-</p>
+            </div>
+            <div class="rounded-2xl bg-white/85 dark:bg-zinc-900/70 border border-slate-200/70 dark:border-zinc-800/80 p-3.5 shadow-soft backdrop-blur-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-zinc-400">Kupon Kodu</span>
+                    <span id="stat-icon-codes" class="w-7 h-7 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"></span>
+                </div>
+                <p id="stat-codes" class="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">-</p>
+            </div>
+            <div class="rounded-2xl bg-white/85 dark:bg-zinc-900/70 border border-slate-200/70 dark:border-zinc-800/80 p-3.5 shadow-soft backdrop-blur-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-zinc-400">Yakında Biten</span>
+                    <span id="stat-icon-soon" class="w-7 h-7 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center"></span>
+                </div>
+                <p id="stat-soon" class="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">-</p>
+            </div>
+            <div class="rounded-2xl bg-white/85 dark:bg-zinc-900/70 border border-slate-200/70 dark:border-zinc-800/80 p-3.5 shadow-soft backdrop-blur-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-zinc-400">Takip Edilen</span>
+                    <span id="stat-icon-sites" class="w-7 h-7 rounded-xl bg-violet-50 dark:bg-violet-500/15 text-violet-600 dark:text-violet-400 flex items-center justify-center"></span>
+                </div>
+                <p class="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">12 <span class="text-xs font-semibold text-slate-400 dark:text-zinc-500">site</span></p>
+            </div>
+        </section>
+
+        <!-- Canlı Bağlantı Uyarısı (Sadece hata / demo durumunda açılır) -->
+        <div id="demo-banner" class="hidden rounded-2xl bg-amber-50/90 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-800/60 px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 text-xs sm:text-sm text-amber-800 dark:text-amber-200 min-w-0">
+                <span id="banner-info-icon" class="w-4 h-4 shrink-0 flex items-center justify-center"></span>
+                <span class="truncate sm:whitespace-normal">Canlı veriye şu an ulaşılamadı; arayüzü test etmeniz için örnek fırsatlar gösteriliyor.</span>
+            </div>
+            <button id="banner-retry-btn" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold shrink-0 transition active:scale-95">Tekrar Dene</button>
         </div>
 
-        <div id="coupon-list" class="grid grid-cols-1 gap-3.5"></div>
+        <!-- Arama, Sıralama ve Filtre Araç Çubuğu -->
+        <section class="rounded-2xl bg-white/85 dark:bg-zinc-900/75 border border-slate-200/70 dark:border-zinc-800/80 p-3 sm:p-4 shadow-soft backdrop-blur-sm space-y-3">
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <!-- Arama Kutusu -->
+                <div class="relative flex-1">
+                    <span id="search-icon" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-zinc-500 pointer-events-none flex items-center justify-center"></span>
+                    <input id="search-input" type="text" placeholder="Mağaza, kampanya, ürün veya kupon kodu ara..." class="w-full h-11 pl-10 pr-9 rounded-xl bg-slate-100/90 dark:bg-zinc-800/80 border border-transparent focus:border-indigo-500/60 focus:bg-white dark:focus:bg-zinc-900 text-sm outline-none transition placeholder:text-slate-400 dark:placeholder:text-zinc-500">
+                    <button id="search-clear" type="button" aria-label="Aramayı temizle" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-200/70 dark:hover:bg-zinc-700/70 items-center justify-center transition">
+                        <span id="search-clear-icon" class="w-3.5 h-3.5 flex items-center justify-center"></span>
+                    </button>
+                </div>
 
-        <div id="empty-state" class="hidden text-center py-14 px-4">
-            <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 text-2xl">
-                <i class="fa-solid fa-box-open"></i>
-            </div>
-            <h3 class="font-bold text-slate-700 dark:text-slate-200">Uygun fırsat bulunamadı</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Farklı bir arama kelimesi veya kategori seçmeyi deneyin.</p>
-        </div>
-    </main>
-
-    <!-- Yeni Kod Ekleme (FAB) Butonu -->
-    <button onclick="openAddModal()" title="Yeni Kupon Ekle" 
-        class="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-500 to-rose-600 text-white shadow-lg shadow-orange-500/30 flex items-center justify-center text-xl hover:scale-105 active:scale-95 transition">
-        <i class="fa-solid fa-plus"></i>
-    </button>
-
-    <!-- Yeni Kod Ekleme Modalı -->
-    <div id="add-modal" onclick="if(event.target === this) closeAddModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-800">
-            <div class="flex items-center justify-between mb-4">
-                <h2 class="text-base font-bold">Yeni Fırsat / Kupon Ekle</h2>
-                <button onclick="closeAddModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-            <form id="add-coupon-form" class="space-y-3">
-                <div>
-                    <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">Mağaza / Kaynak</label>
-                    <input id="new-source" required type="text" placeholder="Örn: Trendyol, Yemeksepeti" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-orange-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">Kampanya Başlığı</label>
-                    <input id="new-title" required type="text" placeholder="Örn: 500 TL üzerine 100 TL indirim" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-orange-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">İndirim Kodu (Opsiyonel)</label>
-                    <input id="new-code" type="text" placeholder="Örn: SEPETTE100" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-mono uppercase outline-none focus:ring-2 focus:ring-orange-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">Kampanya Linki</label>
-                    <input id="new-link" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-orange-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">Fırsat Türü</label>
-                    <select id="new-type" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-orange-500">
-                        <option value="genel">Standart İndirim / Kupon</option>
-                        <option value="bosa_cikacak">🎁 Boşa Çıkan (Tek Kullanımlık Kod)</option>
-                        <option value="davet">♾️ Davet / Referans Kodu</option>
-                        <option value="flas">🔥 Fiyat Hatası / Flaş Fırsat</option>
-                        <option value="yilbasi">🎄 Yılbaşı 2027 Kampanyası</option>
+                <!-- Sadece Kodlu & Sıralama -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="code-only-btn" type="button" aria-pressed="false" class="h-11 px-3.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800/80 text-slate-700 dark:text-zinc-300 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition active:scale-95">
+                        <span id="code-only-icon" class="w-4 h-4 flex items-center justify-center"></span>
+                        <span>Kodlu</span>
+                    </button>
+                    <select id="sort-select" aria-label="Sıralama ölçütü" class="h-11 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800/80 text-slate-700 dark:text-zinc-200 text-xs sm:text-sm font-semibold outline-none focus:border-indigo-500/60 transition cursor-pointer">
+                        <option value="newest">En Yeni</option>
+                        <option value="expiring">Bitişi Yaklaşan</option>
+                        <option value="popular">En Çok Onaylanan</option>
                     </select>
                 </div>
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-semibold text-sm transition active:scale-95">
-                    Listeye Ekle
+            </div>
+
+            <!-- Yatay Kaydırılabilir Kategori Sekmeleri -->
+            <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-0.5 pb-0.5"></div>
+        </section>
+
+        <!-- Liste Bilgi Satırı -->
+        <div class="flex items-center justify-between flex-wrap gap-2 px-1 text-xs text-slate-500 dark:text-zinc-400">
+            <span id="result-count" class="font-medium">Fırsatlar hazırlanıyor...</span>
+            <span id="last-sync-text" class="text-[11px]">Otomatik güncel veri kontrolü</span>
+        </div>
+
+        <!-- Fırsat Kartları Izgarası -->
+        <section id="coupon-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></section>
+
+        <!-- Boş Sonuç Durumu -->
+        <div id="empty-state" class="hidden rounded-3xl bg-white/80 dark:bg-zinc-900/65 border border-slate-200/70 dark:border-zinc-800/80 p-10 text-center shadow-soft">
+            <div id="empty-icon" class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-500 flex items-center justify-center"></div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Eşleşen aktif fırsat bulunamadı</h3>
+            <p class="text-sm text-slate-500 dark:text-zinc-400 mt-1 max-w-sm mx-auto">Farklı bir arama kelimesi deneyin veya filtreleri temizleyerek tüm güncel kampanyaları görün.</p>
+            <button id="reset-filters-btn" type="button" class="mt-5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-glow transition active:scale-95">Filtreleri Temizle</button>
+        </div>
+
+        <!-- Alt Bilgi -->
+        <footer class="pt-6 text-center text-xs text-slate-400 dark:text-zinc-500 space-y-1">
+            <p>Takip edilen siteler: Teknosa • Vatan • Amazon Depo • Hepsiburada • N11 • Pazarama • Decathlon • Boyner • Columbia</p>
+            <p>Bitiş tarihi geçen kampanyalar sitede anında gizlenir ve her gece 00:00 TSİ'de arşivden temizlenir.</p>
+        </footer>
+    </main>
+
+    <!-- Mobil Sabit Fırsat Öner Butonu -->
+    <button id="open-add-mobile" type="button" aria-label="Yeni fırsat öner" class="sm:hidden fixed bottom-5 right-5 z-40 w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-glow flex items-center justify-center transition active:scale-90">
+        <span id="add-icon-mobile" class="w-6 h-6 flex items-center justify-center"></span>
+    </button>
+
+    <!-- Yeni Fırsat Öner Modalı -->
+    <div id="add-modal" class="hidden fixed inset-0 z-50 items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-0 sm:p-4">
+        <div class="w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#111117] border border-slate-200/80 dark:border-zinc-800 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+            <!-- Modal Başlığı -->
+            <div class="px-5 py-4 border-b border-slate-200/70 dark:border-zinc-800 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                        <span id="modal-header-icon" class="w-4 h-4 flex items-center justify-center"></span>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900 dark:text-white">Yeni Fırsat Öner</h2>
+                        <p class="text-[11px] text-slate-500 dark:text-zinc-400">Onaylandığında tüm kullanıcılarda yayınlanır</p>
+                    </div>
+                </div>
+                <button id="close-modal-btn" type="button" aria-label="Kapat" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-500 dark:text-zinc-400 flex items-center justify-center transition">
+                    <span id="modal-close-icon" class="w-4 h-4 flex items-center justify-center"></span>
                 </button>
-            </form>
+            </div>
+
+            <!-- Form İçeriği -->
+            <div class="p-5 overflow-y-auto">
+                <div id="add-form-container">
+                    <form id="add-coupon-form" class="space-y-3.5" novalidate>
+                        <div id="form-error" class="hidden rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:text-rose-300"></div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="new-source" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-zinc-300">Mağaza / Site <span class="text-rose-500">*</span></label>
+                                <input id="new-source" required type="text" maxlength="60" placeholder="Örn: Teknosa" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-zinc-800/90 border border-transparent focus:border-indigo-500/60 focus:bg-white dark:focus:bg-zinc-900 text-sm outline-none transition">
+                            </div>
+                            <div>
+                                <label for="new-category" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-zinc-300">Kategori</label>
+                                <select id="new-category" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-zinc-800/90 border border-transparent focus:border-indigo-500/60 focus:bg-white dark:focus:bg-zinc-900 text-sm outline-none transition cursor-pointer">
+                                    <option value="teknoloji">Teknoloji</option>
+                                    <option value="pazaryeri">Pazaryeri &amp; Kupon</option>
+                                    <option value="giyim">Giyim</option>
+                                    <option value="spor">Spor &amp; Outdoor</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="new-title" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-zinc-300">Kampanya Başlığı <span class="text-rose-500">*</span></label>
+                            <input id="new-title" required type="text" maxlength="160" placeholder="Örn: 2.000 TL ve üzeri kulaklıklarda 300 TL indirim" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-zinc-800/90 border border-transparent focus:border-indigo-500/60 focus:bg-white dark:focus:bg-zinc-900 text-sm outline-none transition">
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="new-code" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-zinc-300">İndirim Kodu (Opsiyonel)</label>
+                                <input id="new-code" type="text" maxlength="32" placeholder="Örn: ILK300" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-zinc-800/90 border border-transparent focus:border-indigo-500/60 focus:bg-white dark:focus:bg-zinc-900 text-sm font-mono uppercase outline-none transition">
+                            </div>
+                            <div>
+                                <label for="new-end-date" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-zinc-300">Bitiş Tarihi <span class="text-rose-500">*</span></label>
+                                <input id="new-end-date" required type="date" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-zinc-800/90 border border-transparent focus:border-indigo-500/60 focus:bg-white dark:focus:bg-zinc-900 text-sm outline-none transition">
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 dark:text-zinc-500 -mt-1.5">Seçtiğiniz günün bitiminde (ertesi gün 00:00 TSİ) fırsat otomatik gizlenir ve arşivden silinir.</p>
+
+                        <div>
+                            <label for="new-condition" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-zinc-300">Şart / Not (Opsiyonel)</label>
+                            <input id="new-condition" type="text" maxlength="140" placeholder="Örn: Min. 500 TL sepet, ilk siparişe özel" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-zinc-800/90 border border-transparent focus:border-indigo-500/60 focus:bg-white dark:focus:bg-zinc-900 text-sm outline-none transition">
+                        </div>
+
+                        <div>
+                            <label for="new-link" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-zinc-300">Kampanya Linki (Opsiyonel)</label>
+                            <input id="new-link" type="url" maxlength="500" placeholder="https://..." class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-zinc-800/90 border border-transparent focus:border-indigo-500/60 focus:bg-white dark:focus:bg-zinc-900 text-sm outline-none transition">
+                        </div>
+
+                        <button type="submit" class="w-full h-11 mt-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-sm font-semibold shadow-glow inline-flex items-center justify-center gap-2 transition active:scale-[0.99]">
+                            <span id="submit-btn-icon" class="w-4 h-4 flex items-center justify-center"></span>
+                            <span>GitHub Onayına Hazırla</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Gönderim Onay Ekranı -->
+                <div id="submit-success-box" class="hidden text-center py-3 space-y-4">
+                    <div id="success-icon-wrap" class="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"></div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white">Öneri kaydınız hazır!</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
+                            Fırsat şu an sadece sizin ekranınızda <strong>Onay Bekliyor</strong> etiketiyle görünüyor. Aşağıdaki butonla GitHub sayfasını açıp kaydı gönderin; yönetici <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-[11px] font-mono">onaylandi</code> etiketi eklediğinde herkeste yayınlanır.
+                        </p>
+                    </div>
+                    <div class="flex flex-col gap-2.5">
+                        <a id="github-issue-link" href="#" target="_blank" rel="noopener noreferrer" class="w-full h-11 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-900 text-sm font-semibold inline-flex items-center justify-center gap-2 transition">
+                            <span id="issue-link-icon" class="w-4 h-4 flex items-center justify-center"></span>
+                            <span>GitHub Issue Sayfasını Aç</span>
+                        </a>
+                        <button id="success-copy-link" type="button" class="w-full h-10 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800/80 text-slate-700 dark:text-zinc-200 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition hover:bg-slate-100 dark:hover:bg-zinc-700">
+                            <span id="copy-issue-icon" class="w-3.5 h-3.5 flex items-center justify-center"></span>
+                            <span>Öneri Linkini Kopyala</span>
+                        </button>
+                        <button id="success-done-btn" type="button" class="w-full h-10 rounded-xl text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-100 text-sm font-semibold transition">Kapat</button>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- Bildirim Toast Kutusu -->
-    <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xl opacity-0 pointer-events-none transition-all duration-300">
-        Bildirim
+    <!-- Bildirim (Toast) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 translate-y-3 transition-all duration-200">
+        <div class="px-4 py-2.5 rounded-2xl bg-slate-900/95 dark:bg-zinc-100/95 text-white dark:text-zinc-900 text-xs sm:text-sm font-semibold shadow-xl flex items-center gap-2 whitespace-nowrap">
+            <span id="toast-icon" class="w-4 h-4 flex items-center justify-center"></span>
+            <span id="toast-text">İşlem tamamlandı</span>
+        </div>
     </div>
 
     <script>
-        // =====================================================================
-        // CANLI VERİ AYARI
-        // =====================================================================
-        const CANLI_JSON_URL = "https://raw.githubusercontent.com/Staniss7/indirim-avcisi/refs/heads/main/bulunan_kuponlar.json";
+        "use strict";
 
-        // Yedek örnek veriler (sadece GitHub/internet erişilemezse gösterilir)
-        const DEMO_DATA = [
-            {
-                id: "demo-1",
-                kaynak: "Trendyol",
-                baslik: "Seçili Giyim ve Ayakkabı ürünlerinde sepette net 150 TL indirim!",
-                olasi_kodlar: ["MODA150"],
-                link: "https://www.trendyol.com",
-                tarih: new Date().toISOString()
-            },
-            {
-                id: "demo-2",
-                kaynak: "Yemeksepeti",
-                baslik: "İlk siparişe özel 200 TL üzerine 100 TL indirim kuponu",
-                olasi_kodlar: ["YEMEK100"],
-                link: "https://www.yemeksepeti.com",
-                tarih: new Date().toISOString()
+        // =========================================================================
+        // 1. SABİT BAĞLANTILAR & YAPILANDIRMA
+        // =========================================================================
+        const GITHUB_REPO = "Staniss7/indirim-avcisi";
+        const CANLI_JSON_URL = `https://raw.githubusercontent.com/${GITHUB_REPO}/refs/heads/main/bulunan_kuponlar.json`;
+        const TOPLULUK_JSON_URL = `https://raw.githubusercontent.com/${GITHUB_REPO}/refs/heads/main/topluluk_kuponlar.json`;
+
+        // =========================================================================
+        // 2. MODERN LUCIDE-TARZI GÖMÜLÜ SVG İKON SETİ (CDN gerektirmez, asla bozulmaz)
+        // =========================================================================
+        function svgIcon(paths, cls = "w-full h-full") {
+            return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+        }
+
+        const ICONS = {
+            radar: svgIcon('<path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M4 6h.01"/><path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/><path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/><path d="M12 18h.01"/><path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/>'),
+            sun: svgIcon('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'),
+            moon: svgIcon('<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'),
+            refresh: svgIcon('<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>'),
+            plus: svgIcon('<path d="M5 12h14"/><path d="M12 5v14"/>'),
+            search: svgIcon('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'),
+            x: svgIcon('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'),
+            grid: svgIcon('<rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/>'),
+            flame: svgIcon('<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>'),
+            cpu: svgIcon('<rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/>'),
+            bag: svgIcon('<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>'),
+            shirt: svgIcon('<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>'),
+            compass: svgIcon('<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>'),
+            bookmark: svgIcon('<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>'),
+            bookmarkFill: '<svg class="w-full h-full" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>',
+            ticket: svgIcon('<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/>'),
+            tag: svgIcon('<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>'),
+            copy: svgIcon('<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>'),
+            check: svgIcon('<path d="M20 6 9 17l-5-5"/>'),
+            checkCircle: svgIcon('<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>'),
+            badgeCheck: svgIcon('<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/>'),
+            arrowUpRight: svgIcon('<path d="M7 7h10v10"/><path d="M7 17 17 7"/>'),
+            thumbsUp: svgIcon('<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>'),
+            thumbsDown: svgIcon('<path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/>'),
+            clock: svgIcon('<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'),
+            calendar: svgIcon('<path d="M8 2v4M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>'),
+            sparkles: svgIcon('<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>'),
+            store: svgIcon('<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/>'),
+            package: svgIcon('<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>'),
+            zap: svgIcon('<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>'),
+            info: svgIcon('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>'),
+            globe: svgIcon('<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>'),
+            alert: svgIcon('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>'),
+        };
+
+        // =========================================================================
+        // 3. GÜVENLİ DEPOLAMA VE METİN YARDIMCILARI
+        // =========================================================================
+        function safeStorageGet(key, fallback) {
+            try {
+                const raw = window.localStorage.getItem(key);
+                return raw === null ? fallback : JSON.parse(raw);
+            } catch (_) {
+                return fallback;
             }
-        ];
+        }
 
-        // Uygulama Durumu (State)
-        let allCoupons = [];
-        let activeCategory = "Tümü";
-        let showOnlyFavorites = false;
-        let isLiveLoaded = false;
-        let toastTimer = null;
-        let favorites = JSON.parse(localStorage.getItem("favCoupons") || "[]");
-        let votes = JSON.parse(localStorage.getItem("couponVotes") || "{}");
-        let claimedCodes = JSON.parse(localStorage.getItem("claimedCodes") || "[]");
-        let userCoupons = JSON.parse(localStorage.getItem("userCoupons") || "[]");
+        function safeStorageSet(key, value) {
+            try {
+                window.localStorage.setItem(key, JSON.stringify(value));
+            } catch (_) {
+                // Sandbox/gizli sekme gibi kısıtlı ortamlarda çökme olmasın
+            }
+        }
 
-        // =====================================================================
-        // YARDIMCI FONKSİYONLAR
-        // =====================================================================
+        function safeStorageGetText(key, fallback = "") {
+            try {
+                const val = window.localStorage.getItem(key);
+                return val === null ? fallback : val;
+            } catch (_) {
+                return fallback;
+            }
+        }
 
-        function escapeHtml(text = "") {
-            return String(text)
+        function safeStorageSetText(key, value) {
+            try {
+                window.localStorage.setItem(key, String(value));
+            } catch (_) {}
+        }
+
+        function escapeHtml(str) {
+            return String(str == null ? "" : str)
                 .replace(/&/g, "&amp;")
                 .replace(/</g, "&lt;")
                 .replace(/>/g, "&gt;")
                 .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#039;");
+                .replace(/'/g, "&#39;");
         }
 
-        function escapeJsArg(text = "") {
-            return String(text).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        function safeHttpUrl(url) {
+            if (!url) return "";
+            const trimmed = String(url).trim();
+            return /^https?:\/\//i.test(trimmed) ? trimmed : "";
+        }
+
+        function normalizeTR(text) {
+            return String(text || "")
+                .replace(/İ/g, "i")
+                .replace(/I/g, "ı")
+                .toLowerCase()
+                .replace(/ç/g, "c")
+                .replace(/ğ/g, "g")
+                .replace(/ı/g, "i")
+                .replace(/ö/g, "o")
+                .replace(/ş/g, "s")
+                .replace(/ü/g, "u")
+                .replace(/[^a-z0-9]+/g, " ")
+                .trim();
+        }
+
+        function normalizeKey(source, title) {
+            return `${normalizeTR(source)}||${normalizeTR(title)}`;
+        }
+
+        function simpleHash(str) {
+            let h = 2166136261;
+            for (let i = 0; i < str.length; i++) {
+                h ^= str.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return (h >>> 0).toString(36);
+        }
+
+        function getCouponId(item) {
+            if (item && item.id) return String(item.id);
+            return "c_" + simpleHash(normalizeKey(item && item.kaynak, item && item.baslik));
+        }
+
+        // iFrame uyumlu güvenli pano kopyalama
+        function copyToClipboard(text) {
+            const str = String(text || "");
+            if (!str) return false;
+            try {
+                const ta = document.createElement("textarea");
+                ta.value = str;
+                ta.setAttribute("readonly", "");
+                ta.style.position = "fixed";
+                ta.style.top = "-9999px";
+                ta.style.left = "-9999px";
+                ta.style.opacity = "0";
+                document.body.appendChild(ta);
+                ta.select();
+                ta.setSelectionRange(0, str.length);
+                const ok = document.execCommand("copy");
+                document.body.removeChild(ta);
+                return ok;
+            } catch (_) {
+                return false;
+            }
+        }
+
+        // =========================================================================
+        // 4. TARİH VE SÜRE HESAPLAMA (Türkiye Saati - Europe/Istanbul)
+        // =========================================================================
+        const TR_MONTHS = {
+            ocak: 1, oca: 1,
+            "şubat": 2, subat: 2, "şub": 2, sub: 2,
+            mart: 3, mar: 3,
+            nisan: 4, nis: 4,
+            "mayıs": 5, mayis: 5, may: 5,
+            haziran: 6, haz: 6,
+            temmuz: 7, tem: 7,
+            "ağustos": 8, agustos: 8, "ağu": 8, agu: 8,
+            "eylül": 9, eylul: 9, eyl: 9,
+            ekim: 10, eki: 10,
+            "kasım": 11, kasim: 11, kas: 11,
+            "aralık": 12, aralik: 12, ara: 12
+        };
+
+        function formatDateKeyTR(dateObj) {
+            try {
+                const parts = new Intl.DateTimeFormat("en-US", {
+                    timeZone: "Europe/Istanbul",
+                    year: "numeric",
+                    month: "2-digit",
+                    day: "2-digit"
+                }).formatToParts(dateObj);
+                const map = {};
+                for (let i = 0; i < parts.length; i++) {
+                    map[parts[i].type] = parts[i].value;
+                }
+                return `${map.year}-${map.month}-${map.day}`;
+            } catch (_) {
+                const d = new Date(dateObj.getTime() + 3 * 3600 * 1000);
+                return d.toISOString().slice(0, 10);
+            }
+        }
+
+        function getTodayTR() {
+            return formatDateKeyTR(new Date());
+        }
+
+        function addDaysToKey(baseKey, days) {
+            const ms = Date.parse(`${baseKey}T00:00:00Z`) + days * 24 * 60 * 60 * 1000;
+            return new Date(ms).toISOString().slice(0, 10);
         }
 
         function parseDateSafe(dateStr) {
             if (!dateStr) return null;
             let s = String(dateStr).trim();
             if (!s) return null;
-            // "YYYY-MM-DD HH:MM:SS" biçimini Safari/iOS uyumlu UTC ISO biçimine çevir
             if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(s)) {
                 s = s.replace(" ", "T") + "Z";
             }
@@ -246,285 +524,600 @@
             return isNaN(parsed.getTime()) ? null : parsed;
         }
 
+        function toValidDateKey(year, month, day) {
+            const y = Number(year), m = Number(month), d = Number(day);
+            if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) return "";
+            if (y < 2020 || y > 2035 || m < 1 || m > 12 || d < 1 || d > 31) return "";
+            const dt = new Date(Date.UTC(y, m - 1, d));
+            if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return "";
+            return `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        }
+
+        function inferYearTR(month) {
+            const parts = getTodayTR().split("-").map(Number);
+            const curY = parts[0], curM = parts[1];
+            if (month < curM - 6) return curY + 1;
+            if (month > curM + 6) return curY - 1;
+            return curY;
+        }
+
+        function extractEndDateFromText(text) {
+            if (!text) return "";
+            const lower = String(text).replace(/İ/g, "i").replace(/I/g, "ı").toLowerCase();
+            if (/(süresi doldu|suresi doldu|sona erdi|kampanya bitti|geçerliliği doldu|artık geçerli değil|son günü geçti)/.test(lower) ||
+                /son\s+günü\s+.{3,25}\s+idi/.test(lower)) {
+                return "EXPIRED";
+            }
+
+            let best = "";
+            const keepLatest = (key) => {
+                if (key && (!best || key > best)) best = key;
+            };
+
+            let m;
+            const isoRe = /(?:son\s*gün|son\s*tarih|bitiş|bitis|geçerlilik\s*sonu)\s*[:\-]?\s*(20\d{2})-(\d{1,2})-(\d{1,2})/g;
+            while ((m = isoRe.exec(lower)) !== null) keepLatest(toValidDateKey(m[1], m[2], m[3]));
+
+            const rangeRe = /\d{1,2}[./]\d{1,2}[./]20\d{2}\s*[-–]\s*(\d{1,2})[./](\d{1,2})[./](20\d{2})/g;
+            while ((m = rangeRe.exec(lower)) !== null) keepLatest(toValidDateKey(m[3], m[2], m[1]));
+
+            const numRe = /(?:son\s*gün|son\s*tarih|bitiş|bitis|geçerlilik\s*sonu)\s*[:\-]?\s*(\d{1,2})[./](\d{1,2})[./](20\d{2})/g;
+            while ((m = numRe.exec(lower)) !== null) keepLatest(toValidDateKey(m[3], m[2], m[1]));
+
+            const untilNumRe = /(\d{1,2})[./](\d{1,2})[./](20\d{2})(?:\s+(?:saat\s+)?\d{1,2}[.:]\d{2})?\s*(?:tarihine\s*kadar|['’]?(?:y?[ae]|n?[ae])\s*kadar|bitiş|bitis)/g;
+            while ((m = untilNumRe.exec(lower)) !== null) keepLatest(toValidDateKey(m[3], m[2], m[1]));
+
+            const monthNames = Object.keys(TR_MONTHS).sort((a, b) => b.length - a.length).join("|");
+            const trKeyRe = new RegExp(`(?:son\\s*gün|son\\s*tarih|bitiş|bitis|geçerlilik\\s*sonu)\\s*[:\\-]?\\s*(\\d{1,2})\\s+(${monthNames})\\s*(20\\d{2})?`, "g");
+            while ((m = trKeyRe.exec(lower)) !== null) {
+                const mo = TR_MONTHS[m[2]];
+                keepLatest(toValidDateKey(m[3] ? Number(m[3]) : inferYearTR(mo), mo, m[1]));
+            }
+
+            const trUntilRe = new RegExp(`(\\d{1,2})\\s+(${monthNames})\\s*(20\\d{2})?(?:\\s+(?:saat\\s+)?\\d{1,2}[.:]\\d{2})?\\s*(?:tarihine\\s*kadar|['’]?(?:y?[ae]|n?[ae])\\s*kadar|['’]?d[ae]\\s*sona\\s*er)`, "g");
+            while ((m = trUntilRe.exec(lower)) !== null) {
+                const mo = TR_MONTHS[m[2]];
+                keepLatest(toValidDateKey(m[3] ? Number(m[3]) : inferYearTR(mo), mo, m[1]));
+            }
+            return best;
+        }
+
+        function getEffectiveEndDate(item) {
+            if (!item) return "";
+            const direct = String(item.son_tarih || "").trim();
+            if (direct) {
+                const isoM = direct.match(/^(20\d{2})-(\d{1,2})-(\d{1,2})/);
+                if (isoM) return toValidDateKey(isoM[1], isoM[2], isoM[3]);
+                const trM = direct.match(/^(\d{1,2})[./](\d{1,2})[./](20\d{2})/);
+                if (trM) return toValidDateKey(trM[3], trM[2], trM[1]);
+                const parsed = parseDateSafe(direct);
+                if (parsed) return formatDateKeyTR(parsed);
+            }
+            return extractEndDateFromText(`${item.baslik || ""} ${item.sart || ""}`);
+        }
+
         function isWithinLast30Days(dateStr) {
             const parsed = parseDateSafe(dateStr);
             if (!parsed) return true;
-            const thirtyDaysAgo = Date.now() - (30 * 24 * 60 * 60 * 1000);
-            return parsed.getTime() >= thirtyDaysAgo;
+            return parsed.getTime() >= Date.now() - (30 * 24 * 60 * 60 * 1000);
+        }
+
+        function isItemActive(item) {
+            if (!item) return false;
+            const endKey = getEffectiveEndDate(item);
+            if (endKey === "EXPIRED") return false;
+            if (endKey) return endKey >= getTodayTR();
+            return isWithinLast30Days(item.tarih || item.taranma_zamani);
+        }
+
+        function getDaysLeft(endKey) {
+            if (!endKey || endKey === "EXPIRED") return null;
+            const t0 = Date.parse(`${getTodayTR()}T00:00:00Z`);
+            const t1 = Date.parse(`${endKey}T00:00:00Z`);
+            if (isNaN(t0) || isNaN(t1)) return null;
+            return Math.round((t1 - t0) / (24 * 60 * 60 * 1000));
         }
 
         function formatRelativeDate(dateStr) {
             const parsed = parseDateSafe(dateStr);
-            if (!parsed) return "Yeni";
-            const diffSec = Math.floor((Date.now() - parsed.getTime()) / 1000);
-            if (diffSec < 60) return "Az önce";
-            const diffMin = Math.floor(diffSec / 60);
+            if (!parsed) return "Güncel";
+            const diffMin = Math.floor((Date.now() - parsed.getTime()) / 60000);
+            if (diffMin < 1) return "Az önce";
             if (diffMin < 60) return `${diffMin} dk önce`;
-            const diffHour = Math.floor(diffMin / 60);
-            if (diffHour < 24) return `${diffHour} sa önce`;
-            const diffDay = Math.floor(diffHour / 24);
-            if (diffDay === 1) return "Dün";
+            const diffHr = Math.floor(diffMin / 60);
+            if (diffHr < 24) return `${diffHr} sa önce`;
+            const diffDay = Math.floor(diffHr / 24);
             if (diffDay < 30) return `${diffDay} gün önce`;
-            return parsed.toLocaleDateString("tr-TR");
+            return `${String(parsed.getDate()).padStart(2, "0")}.${String(parsed.getMonth() + 1).padStart(2, "0")}.${parsed.getFullYear()}`;
         }
 
-        function getCouponId(item, idx) {
-            if (item && item.id) return String(item.id).replace(/[^a-zA-Z0-9_-]/g, "");
-            const raw = `${item.kaynak || ""}|${item.baslik || ""}|${item.link || ""}|${idx}`;
-            let hash = 2166136261;
-            for (let i = 0; i < raw.length; i++) {
-                hash ^= raw.charCodeAt(i);
-                hash += (hash << 1) + (hash << 4) + (hash << 7) + (hash << 8) + (hash << 24);
+        function renderEndDateBadge(endKey) {
+            const daysLeft = getDaysLeft(endKey);
+            if (daysLeft === null || daysLeft < 0) return "";
+            const parts = endKey.split("-");
+            const y = parts[0], m = parts[1], d = parts[2];
+
+            if (daysLeft === 0) {
+                return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-200/70 dark:border-rose-500/25"><span class="w-3 h-3 flex items-center justify-center">${ICONS.clock}</span>Bugün bitiyor</span>`;
             }
-            return "c_" + (hash >>> 0).toString(36);
+            if (daysLeft === 1) {
+                return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-500/25"><span class="w-3 h-3 flex items-center justify-center">${ICONS.clock}</span>Yarın bitiyor</span>`;
+            }
+            if (daysLeft <= 7) {
+                return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-500/25"><span class="w-3 h-3 flex items-center justify-center">${ICONS.calendar}</span>Son ${daysLeft} gün (${d}.${m})</span>`;
+            }
+            return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 border border-slate-200/60 dark:border-zinc-700/60"><span class="w-3 h-3 flex items-center justify-center">${ICONS.calendar}</span>Son: ${d}.${m}.${y}</span>`;
         }
 
-        function showToast(message) {
+        // =========================================================================
+        // 5. KATEGORİLER, MAĞAZA RENKLERİ VE ÖRNEK VERİ
+        // =========================================================================
+        const CATEGORIES = [
+            { id: "hepsi", label: "Tümü", icon: "grid" },
+            { id: "outlet", label: "Outlet & Fırsat", icon: "flame" },
+            { id: "teknoloji", label: "Teknoloji", icon: "cpu" },
+            { id: "pazaryeri", label: "Pazaryeri", icon: "bag" },
+            { id: "giyim", label: "Giyim", icon: "shirt" },
+            { id: "spor", label: "Spor & Outdoor", icon: "compass" },
+            { id: "favoriler", label: "Favoriler", icon: "bookmark" },
+        ];
+
+        function detectCategory(item) {
+            const cat = normalizeTR(item && item.kategori);
+            if (cat === "teknoloji" || cat === "pazaryeri" || cat === "giyim" || cat === "spor") {
+                return cat;
+            }
+            const pool = normalizeTR(`${(item && item.kaynak) || ""} ${(item && item.baslik) || ""}`);
+            if (/teknosa|vatan|laptop|telefon|tablet|kulaklik|monitor/.test(pool)) return "teknoloji";
+            if (/decathlon|spor|outdoor|kamp|kosu/.test(pool)) return "spor";
+            if (/boyner|columbia|mont|ayakkabi|giyim|sweatshirt/.test(pool)) return "giyim";
+            return "pazaryeri";
+        }
+
+        function isOutletItem(item) {
+            if (!item) return false;
+            if (item.tur === "outlet") return true;
+            const pool = normalizeTR(`${item.kaynak || ""} ${item.baslik || ""}`);
+            return /outlet|depo|warehouse|webe ozel|web e ozel/.test(pool);
+        }
+
+        function getStoreStyle(source, category) {
+            const s = normalizeTR(source);
+            if (s.includes("teknosa")) {
+                return { bg: "from-orange-500 to-amber-500", icon: ICONS.zap, chip: "text-orange-600 dark:text-orange-400" };
+            }
+            if (s.includes("vatan")) {
+                return { bg: "from-blue-600 to-indigo-600", icon: ICONS.cpu, chip: "text-blue-600 dark:text-blue-400" };
+            }
+            if (s.includes("amazon")) {
+                return { bg: "from-amber-500 to-orange-600", icon: ICONS.package, chip: "text-amber-600 dark:text-amber-400" };
+            }
+            if (s.includes("hepsiburada")) {
+                return { bg: "from-orange-500 to-rose-500", icon: ICONS.bag, chip: "text-orange-600 dark:text-orange-400" };
+            }
+            if (s.includes("n11")) {
+                return { bg: "from-violet-600 to-purple-600", icon: ICONS.tag, chip: "text-violet-600 dark:text-violet-400" };
+            }
+            if (s.includes("pazarama")) {
+                return { bg: "from-pink-600 to-rose-500", icon: ICONS.ticket, chip: "text-pink-600 dark:text-pink-400" };
+            }
+            if (s.includes("decathlon")) {
+                return { bg: "from-sky-500 to-cyan-600", icon: ICONS.compass, chip: "text-sky-600 dark:text-sky-400" };
+            }
+            if (s.includes("boyner")) {
+                return { bg: "from-zinc-700 to-slate-900", icon: ICONS.shirt, chip: "text-slate-700 dark:text-zinc-300" };
+            }
+            if (s.includes("columbia")) {
+                return { bg: "from-blue-500 to-teal-500", icon: ICONS.compass, chip: "text-teal-600 dark:text-teal-400" };
+            }
+            if (category === "teknoloji") return { bg: "from-indigo-500 to-blue-600", icon: ICONS.cpu, chip: "text-indigo-600 dark:text-indigo-400" };
+            if (category === "giyim") return { bg: "from-fuchsia-600 to-pink-600", icon: ICONS.shirt, chip: "text-fuchsia-600 dark:text-fuchsia-400" };
+            if (category === "spor") return { bg: "from-emerald-500 to-teal-600", icon: ICONS.compass, chip: "text-emerald-600 dark:text-emerald-400" };
+            return { bg: "from-indigo-500 to-violet-600", icon: ICONS.store, chip: "text-indigo-600 dark:text-indigo-400" };
+        }
+
+        function createDemoData() {
+            const today = getTodayTR();
+            const nowIso = new Date().toISOString();
+            return [
+                {
+                    id: "demo-1",
+                    kaynak: "Pazarama İlk Alışveriş",
+                    kategori: "pazaryeri",
+                    tur: "kupon",
+                    baslik: "İlk alışverişinde 500 TL ve üzeri sepete 200 TL anında indirim",
+                    olasi_kodlar: ["SELAM200"],
+                    sart: "İlk siparişe özel • Min. 500 TL",
+                    son_tarih: addDaysToKey(today, 2),
+                    link: "https://www.pazarama.com/kampanya/ilk-alisverise-kupon",
+                    tarih: nowIso,
+                    ai_dogrulandi: true
+                },
+                {
+                    id: "demo-2",
+                    kaynak: "Columbia İndirim",
+                    kategori: "giyim",
+                    tur: "outlet",
+                    baslik: "Seçili outdoor mont, polar ve yürüyüş ayakkabılarında %60'a varan indirim",
+                    olasi_kodlar: [],
+                    sart: "Sezon sonu stoklarla sınırlı",
+                    son_tarih: addDaysToKey(today, 10),
+                    link: "https://www.columbia.com.tr/indirim",
+                    tarih: nowIso
+                },
+                {
+                    id: "demo-3",
+                    kaynak: "Teknosa Kampanyalar",
+                    kategori: "teknoloji",
+                    tur: "kampanya",
+                    baslik: "Seçili kahve makinesi ve küçük ev aletlerinde sepette ek indirim fırsatı",
+                    olasi_kodlar: [],
+                    sart: "Sepette otomatik uygulanır",
+                    son_tarih: addDaysToKey(today, 1),
+                    link: "https://www.teknosa.com/kampanyalar",
+                    tarih: nowIso,
+                    ai_dogrulandi: true
+                },
+                {
+                    id: "demo-4",
+                    kaynak: "Amazon Depo Fırsatları",
+                    kategori: "pazaryeri",
+                    tur: "outlet",
+                    baslik: "Açılmış kutulu ve yenilenmiş teknoloji ürünlerinde ücretsiz kargo fırsatları",
+                    olasi_kodlar: [],
+                    sart: "Stok sınırlı • Amazon güvencesi",
+                    son_tarih: addDaysToKey(today, 14),
+                    link: "https://www.amazon.com.tr/s?i=warehouse-deals",
+                    tarih: nowIso
+                }
+            ];
+        }
+
+        // =========================================================================
+        // 6. UYGULAMA DURUMU (STATE)
+        // =========================================================================
+        let allCoupons = [];
+        let userCoupons = safeStorageGet("userCoupons", []);
+        if (!Array.isArray(userCoupons)) userCoupons = [];
+        let favorites = new Set(safeStorageGet("favoriteCoupons", []));
+        let votes = safeStorageGet("couponVotes", {});
+        if (!votes || typeof votes !== "object") votes = {};
+
+        let activeCategory = "hepsi";
+        let onlyWithCode = false;
+        let sortMode = "newest";
+        let searchQuery = "";
+        let isLiveLoaded = false;
+        let isLoading = true;
+        let lastIssueUrl = "";
+        let toastTimer = null;
+
+        // =========================================================================
+        // 7. TEMA VE STATİK İKON YÜKLEME
+        // =========================================================================
+        function applyTheme(dark) {
+            document.documentElement.classList.toggle("dark", dark);
+            const iconEl = document.getElementById("theme-icon");
+            if (iconEl) iconEl.innerHTML = dark ? ICONS.sun : ICONS.moon;
+        }
+
+        function initTheme() {
+            const saved = safeStorageGetText("theme", "");
+            let prefersDark = false;
+            try {
+                prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+            } catch (_) {}
+            const useDark = saved ? saved === "dark" : prefersDark;
+            applyTheme(useDark);
+        }
+
+        function injectStaticIcons() {
+            const map = {
+                "brand-icon": ICONS.radar,
+                "refresh-icon": ICONS.refresh,
+                "add-icon-desktop": ICONS.plus,
+                "add-icon-mobile": ICONS.plus,
+                "stat-icon-total": ICONS.sparkles,
+                "stat-icon-codes": ICONS.ticket,
+                "stat-icon-soon": ICONS.clock,
+                "stat-icon-sites": ICONS.globe,
+                "banner-info-icon": ICONS.alert,
+                "search-icon": ICONS.search,
+                "search-clear-icon": ICONS.x,
+                "code-only-icon": ICONS.ticket,
+                "empty-icon": ICONS.search,
+                "modal-header-icon": ICONS.plus,
+                "modal-close-icon": ICONS.x,
+                "submit-btn-icon": ICONS.badgeCheck,
+                "success-icon-wrap": ICONS.checkCircle,
+                "issue-link-icon": ICONS.arrowUpRight,
+                "copy-issue-icon": ICONS.copy,
+            };
+            for (const id in map) {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = map[id];
+            }
+        }
+
+        // =========================================================================
+        // 8. TOAST, DURUM ROZETİ VE SKELETON
+        // =========================================================================
+        function showToast(message, type = "info") {
             const toast = document.getElementById("toast");
-            if (!toast) return;
-            toast.textContent = message;
-            toast.classList.remove("opacity-0", "pointer-events-none");
-            toast.classList.add("opacity-100");
-            if (toastTimer) clearTimeout(toastTimer);
+            const textEl = document.getElementById("toast-text");
+            const iconEl = document.getElementById("toast-icon");
+            if (!toast || !textEl || !iconEl) return;
+
+            textEl.textContent = message;
+            iconEl.innerHTML = type === "success" ? ICONS.checkCircle : (type === "error" ? ICONS.alert : ICONS.info);
+            toast.classList.remove("opacity-0", "translate-y-3");
+            toast.classList.add("opacity-100", "translate-y-0");
+
+            clearTimeout(toastTimer);
             toastTimer = setTimeout(() => {
-                toast.classList.remove("opacity-100");
-                toast.classList.add("opacity-0", "pointer-events-none");
-            }, 2200);
+                toast.classList.add("opacity-0", "translate-y-3");
+                toast.classList.remove("opacity-100", "translate-y-0");
+            }, 2600);
         }
 
-        function setStatus(text, isLive) {
-            const badge = document.getElementById("status-badge");
-            const dot = document.getElementById("status-dot");
-            badge.textContent = text;
-            dot.className = isLive
-                ? "w-2 h-2 rounded-full bg-emerald-500 animate-pulse"
-                : "w-2 h-2 rounded-full bg-amber-500";
+        function setStatus(label, mode) {
+            const textEl = document.getElementById("status-text");
+            const dotEl = document.getElementById("status-dot");
+            const badgeEl = document.getElementById("status-badge");
+            if (!textEl || !dotEl || !badgeEl) return;
+
+            textEl.textContent = label;
+            if (mode === "live") {
+                dotEl.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+                badgeEl.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/25 shrink-0";
+            } else if (mode === "demo") {
+                dotEl.className = "w-2 h-2 rounded-full bg-amber-500";
+                badgeEl.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-500/25 shrink-0";
+            } else {
+                dotEl.className = "w-2 h-2 rounded-full bg-indigo-500 animate-pulse";
+                badgeEl.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 border border-slate-200/70 dark:border-zinc-700/70 shrink-0";
+            }
         }
 
-        // =====================================================================
-        // CANLI VERİ ÇEKME
-        // =====================================================================
+        function renderSkeletons() {
+            const list = document.getElementById("coupon-list");
+            const empty = document.getElementById("empty-state");
+            if (!list) return;
+            if (empty) empty.classList.add("hidden");
+            let html = "";
+            for (let i = 0; i < 4; i++) {
+                html += `
+                <div class="rounded-2xl bg-white/80 dark:bg-zinc-900/65 border border-slate-200/70 dark:border-zinc-800/80 p-5 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl skeleton"></div>
+                        <div class="flex-1 space-y-2">
+                            <div class="h-3.5 w-1/3 rounded-md skeleton"></div>
+                            <div class="h-3 w-1/2 rounded-md skeleton"></div>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="h-4 w-5/6 rounded-md skeleton"></div>
+                        <div class="h-4 w-2/3 rounded-md skeleton"></div>
+                    </div>
+                    <div class="flex justify-between pt-2">
+                        <div class="h-8 w-28 rounded-xl skeleton"></div>
+                        <div class="h-8 w-28 rounded-xl skeleton"></div>
+                    </div>
+                </div>`;
+            }
+            list.innerHTML = html;
+        }
+
+        // =========================================================================
+        // 9. CANLI VERİ ÇEKME (Bot + Topluluk JSON birleştirme)
+        // =========================================================================
+        async function fetchJsonSafe(url, timeoutMs = 10000) {
+            const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+            const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+            try {
+                const res = await fetch(`${url}?t=${Date.now()}`, {
+                    cache: "no-store",
+                    signal: controller ? controller.signal : undefined
+                });
+                if (!res.ok) {
+                    return { ok: false, status: res.status, data: null };
+                }
+                const data = await res.json();
+                return { ok: true, status: res.status, data: Array.isArray(data) ? data : [] };
+            } catch (_) {
+                return { ok: false, status: 0, data: null };
+            } finally {
+                if (timer) clearTimeout(timer);
+            }
+        }
 
         async function loadLiveCoupons(isManualRefresh = false) {
             const refreshIcon = document.getElementById("refresh-icon");
-            if (isManualRefresh && refreshIcon) {
-                refreshIcon.classList.remove("spin-once");
-                void refreshIcon.offsetWidth;
-                refreshIcon.classList.add("spin-once");
-            }
+            const banner = document.getElementById("demo-banner");
+            const syncText = document.getElementById("last-sync-text");
 
-            if (!CANLI_JSON_URL) {
-                isLiveLoaded = false;
-                allCoupons = [...userCoupons, ...DEMO_DATA];
-                setStatus("Demo Veri", false);
-                renderCoupons();
-                return;
-            }
+            isLoading = true;
+            setStatus("Güncelleniyor", "loading");
+            if (refreshIcon) refreshIcon.classList.add("animate-spin");
+            if (!allCoupons.length) renderSkeletons();
 
             try {
-                const separator = CANLI_JSON_URL.includes("?") ? "&" : "?";
-                const response = await fetch(`${CANLI_JSON_URL}${separator}t=${Date.now()}`, {
-                    cache: "no-store"
-                });
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const [botRes, communityRes] = await Promise.all([
+                    fetchJsonSafe(CANLI_JSON_URL),
+                    fetchJsonSafe(TOPLULUK_JSON_URL)
+                ]);
 
-                const data = await response.json();
-                if (!Array.isArray(data)) throw new Error("Geçersiz JSON formatı");
+                // topluluk_kuponlar.json henüz yoksa (404) normal kabul et
+                const anyLiveOk = botRes.ok || communityRes.ok;
 
-                const freshLive = data.filter(item => {
-                    const tur = item.tur || "genel";
-                    if (tur === "davet" || tur === "tahmini") return true;
-                    return isWithinLast30Days(item.tarih || item.taranma_zamani);
-                });
+                if (anyLiveOk) {
+                    const freshBot = (botRes.ok ? botRes.data : []).filter(item => isItemActive(item));
+                    const freshCommunity = (communityRes.ok ? communityRes.data : [])
+                        .filter(item => isItemActive(item))
+                        .map(item => ({ ...item, topluluk_onayli: true }));
 
-                isLiveLoaded = true;
-                allCoupons = [...userCoupons, ...freshLive];
-                setStatus("Canlı Akış", true);
-                if (isManualRefresh) showToast("Canlı fırsatlar güncellendi!");
-            } catch (err) {
-                console.warn("Canlı veri alınamadı:", err);
-                if (!isLiveLoaded) {
-                    allCoupons = [...userCoupons, ...DEMO_DATA];
-                    setStatus("Demo Veri", false);
+                    // Onaylanan veya süresi dolan yerel "Onay Bekliyor" kayıtlarını temizle
+                    const approvedKeys = new Set(freshCommunity.map(it => normalizeKey(it.kaynak, it.baslik)));
+                    const remainingPending = userCoupons.filter(it =>
+                        isItemActive(it) && !approvedKeys.has(normalizeKey(it.kaynak, it.baslik))
+                    );
+                    if (remainingPending.length !== userCoupons.length) {
+                        userCoupons = remainingPending;
+                        safeStorageSet("userCoupons", userCoupons);
+                    }
+
+                    // Tekilleştirerek birleştir (önce bekleyenler, sonra topluluk onaylılar, sonra bot)
+                    const seenKeys = new Set();
+                    const merged = [];
+                    const sources = [...userCoupons, ...freshCommunity, ...freshBot];
+                    for (let i = 0; i < sources.length; i++) {
+                        const it = sources[i];
+                        const k = normalizeKey(it.kaynak, it.baslik);
+                        if (!seenKeys.has(k)) {
+                            seenKeys.add(k);
+                            merged.push(it);
+                        }
+                    }
+
+                    allCoupons = merged;
+                    isLiveLoaded = true;
+                    setStatus("Canlı Akış", "live");
+                    if (banner) banner.classList.add("hidden");
+                    const now = new Date();
+                    if (syncText) {
+                        syncText.textContent = `Son kontrol: ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+                    }
+                    if (isManualRefresh) showToast("Canlı fırsatlar güncellendi!", "success");
+                } else {
+                    const activePending = userCoupons.filter(it => isItemActive(it));
+                    if (activePending.length !== userCoupons.length) {
+                        userCoupons = activePending;
+                        safeStorageSet("userCoupons", userCoupons);
+                    }
+                    if (!isLiveLoaded) {
+                        allCoupons = [...activePending, ...createDemoData()];
+                        setStatus("Demo Modu", "demo");
+                        if (banner) banner.classList.remove("hidden");
+                    }
+                    if (isManualRefresh) showToast("Canlı veriye ulaşılamadı, tekrar deneyin.", "error");
                 }
-                if (isManualRefresh) showToast("Güncelleme başarısız, tekrar deneyin.");
+            } catch (_) {
+                if (!isLiveLoaded) {
+                    allCoupons = [...userCoupons.filter(it => isItemActive(it)), ...createDemoData()];
+                    setStatus("Demo Modu", "demo");
+                    if (banner) banner.classList.remove("hidden");
+                }
+                if (isManualRefresh) showToast("Bağlantı hatası oluştu.", "error");
             } finally {
-                renderCoupons();
+                isLoading = false;
+                if (refreshIcon) refreshIcon.classList.remove("animate-spin");
+                renderAll();
             }
         }
 
-        // =====================================================================
-        // STİL, ROZET VE SKOR HESAPLAMA
-        // =====================================================================
-
-        function getStyleForSource(source = "") {
-            const s = source.toLowerCase();
-            if (s.includes("ai keşif")) return { bg: "bg-indigo-100 dark:bg-indigo-950/60", text: "text-indigo-600 dark:text-indigo-400", icon: "fa-solid fa-wand-magic-sparkles" };
-            if (s.includes("youtube")) return { bg: "bg-red-100 dark:bg-red-950/60", text: "text-red-600 dark:text-red-400", icon: "fa-brands fa-youtube" };
-            if (s.includes("podcast")) return { bg: "bg-purple-100 dark:bg-purple-950/60", text: "text-purple-600 dark:text-purple-400", icon: "fa-solid fa-podcast" };
-            if (s.includes("epic")) return { bg: "bg-indigo-100 dark:bg-indigo-950/60", text: "text-indigo-600 dark:text-indigo-400", icon: "fa-solid fa-gamepad" };
-            if (s.includes("reddit")) return { bg: "bg-orange-100 dark:bg-orange-950/60", text: "text-orange-600 dark:text-orange-400", icon: "fa-brands fa-reddit-alien" };
-            if (s.includes("papara") || s.includes("nays") || s.includes("tosla") || s.includes("enpara")) return { bg: "bg-teal-100 dark:bg-teal-950/60", text: "text-teal-600 dark:text-teal-400", icon: "fa-solid fa-wallet" };
-            if (s.includes("sitemap")) return { bg: "bg-violet-100 dark:bg-violet-950/60", text: "text-violet-600 dark:text-violet-400", icon: "fa-solid fa-satellite-dish" };
-            if (s.includes("e-bülten")) return { bg: "bg-fuchsia-100 dark:bg-fuchsia-950/60", text: "text-fuchsia-600 dark:text-fuchsia-400", icon: "fa-solid fa-envelope-open-text" };
-            if (s.includes("meta reklam")) return { bg: "bg-blue-100 dark:bg-blue-950/60", text: "text-blue-600 dark:text-blue-400", icon: "fa-solid fa-bullhorn" };
-            if (s.includes("tahmin") || s.includes("desen")) return { bg: "bg-slate-200 dark:bg-slate-800", text: "text-slate-700 dark:text-slate-300", icon: "fa-solid fa-wand-magic-sparkles" };
-            if (s.includes("davet")) return { bg: "bg-emerald-100 dark:bg-emerald-950/60", text: "text-emerald-600 dark:text-emerald-400", icon: "fa-solid fa-infinity" };
-            if (s.includes("trendyol")) return { bg: "bg-orange-100 dark:bg-orange-950/60", text: "text-orange-600 dark:text-orange-400", icon: "fa-solid fa-bag-shopping" };
-            if (s.includes("hepsiburada")) return { bg: "bg-amber-100 dark:bg-amber-950/60", text: "text-amber-600 dark:text-amber-400", icon: "fa-solid fa-box" };
-            if (s.includes("yemek") || s.includes("getir") || s.includes("market") || s.includes("migros")) return { bg: "bg-emerald-100 dark:bg-emerald-950/60", text: "text-emerald-600 dark:text-emerald-400", icon: "fa-solid fa-utensils" };
-            if (s.includes("teknosa") || s.includes("amazon") || s.includes("shiftdelete") || s.includes("webtekno")) return { bg: "bg-blue-100 dark:bg-blue-950/60", text: "text-blue-600 dark:text-blue-400", icon: "fa-solid fa-laptop" };
-            if (s.includes("tatil")) return { bg: "bg-sky-100 dark:bg-sky-950/60", text: "text-sky-600 dark:text-sky-400", icon: "fa-solid fa-umbrella-beach" };
-            if (s.includes("telegram")) return { bg: "bg-cyan-100 dark:bg-cyan-950/60", text: "text-cyan-600 dark:text-cyan-400", icon: "fa-solid fa-paper-plane" };
-            return { bg: "bg-rose-100 dark:bg-rose-950/60", text: "text-rose-600 dark:text-rose-400", icon: "fa-solid fa-tag" };
+        // =========================================================================
+        // 10. İSTATİSTİK, KATEGORİ SEKMELERİ VE KART OLUŞTURMA
+        // =========================================================================
+        function getActiveItems() {
+            return allCoupons.filter(item => isItemActive(item));
         }
 
-        function getTypeBadge(item) {
-            const tur = item.tur || "genel";
-            const etiket = item.etiket || "";
-            if (etiket === "AI Keşif") return { text: etiket, cls: "bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300" };
-            if (tur === "flas") return { text: etiket || "Fiyat Hatası", cls: "bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300" };
-            if (tur === "bosa_cikacak") return { text: etiket || "Boşa Çıkan Kod", cls: "bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300" };
-            if (tur === "davet") return { text: etiket || "Her Zaman Çalışan", cls: "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300" };
-            if (tur === "influencer") return { text: etiket || "Sponsor Kodu", cls: "bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300" };
-            if (tur === "yilbasi") return { text: etiket || "Yılbaşı 2027", cls: "bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300" };
-            if (tur === "tahmini") return { text: etiket || "Tahmini Kod", cls: "bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300" };
-            if (etiket) return { text: etiket, cls: "bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300" };
-            return null;
+        function countForCategory(items, catId) {
+            if (catId === "hepsi") return items.length;
+            if (catId === "outlet") return items.filter(it => isOutletItem(it)).length;
+            if (catId === "favoriler") return items.filter(it => favorites.has(getCouponId(it))).length;
+            return items.filter(it => detectCategory(it) === catId).length;
         }
 
-        function calculateLiveScore(item, userVotes) {
-            if (item.tur === "davet") return 95;
-            const base = typeof item.canlilik_skoru === "number" ? item.canlilik_skoru : 70;
-            const delta = (userVotes.up * 10) - (userVotes.down * 20);
-            return Math.max(0, Math.min(100, base + delta));
+        function renderStats(activeItems) {
+            const codeCount = activeItems.filter(it => Array.isArray(it.olasi_kodlar) && it.olasi_kodlar.length > 0).length;
+            const soonCount = activeItems.filter(it => {
+                const left = getDaysLeft(getEffectiveEndDate(it));
+                return left !== null && left >= 0 && left <= 3;
+            }).length;
+
+            const elTotal = document.getElementById("stat-total");
+            const elCodes = document.getElementById("stat-codes");
+            const elSoon = document.getElementById("stat-soon");
+            if (elTotal) elTotal.textContent = String(activeItems.length);
+            if (elCodes) elCodes.textContent = String(codeCount);
+            if (elSoon) elSoon.textContent = String(soonCount);
         }
 
-        // =====================================================================
-        // ETKİLEŞİM FONKSİYONLARI
-        // =====================================================================
+        function renderCategoryTabs(activeItems) {
+            const container = document.getElementById("category-tabs");
+            if (!container) return;
 
-        function copyCode(code) {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(code)
-                    .then(() => showToast(`Kopyalandı: ${code}`))
-                    .catch(() => fallbackCopy(code));
-                return;
+            let html = "";
+            for (let i = 0; i < CATEGORIES.length; i++) {
+                const cat = CATEGORIES[i];
+                const isActive = activeCategory === cat.id;
+                const count = countForCategory(activeItems, cat.id);
+                const btnCls = isActive
+                    ? "bg-indigo-600 text-white shadow-sm shadow-indigo-500/30 border-indigo-600"
+                    : "bg-slate-100/90 dark:bg-zinc-800/80 text-slate-600 dark:text-zinc-300 border-transparent hover:bg-slate-200/80 dark:hover:bg-zinc-700/80";
+                const countCls = isActive
+                    ? "bg-white/20 text-white"
+                    : "bg-white/90 dark:bg-zinc-900/90 text-slate-500 dark:text-zinc-400";
+
+                html += `
+                <button type="button" data-cat="${cat.id}" class="shrink-0 h-9 px-3.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition active:scale-95 ${btnCls}">
+                    <span class="w-3.5 h-3.5 flex items-center justify-center">${ICONS[cat.icon] || ICONS.tag}</span>
+                    <span>${escapeHtml(cat.label)}</span>
+                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold leading-none ${countCls}">${count}</span>
+                </button>`;
             }
-            fallbackCopy(code);
+            container.innerHTML = html;
         }
-
-        function fallbackCopy(code) {
-            const el = document.createElement("textarea");
-            el.value = code;
-            el.style.position = "fixed";
-            el.style.opacity = "0";
-            document.body.appendChild(el);
-            el.select();
-            try {
-                document.execCommand("copy");
-                showToast(`Kopyalandı: ${code}`);
-            } catch {
-                showToast("Kopyalama başarısız");
-            }
-            document.body.removeChild(el);
-        }
-
-        function toggleFavorite(id) {
-            if (favorites.includes(id)) {
-                favorites = favorites.filter(x => x !== id);
-                showToast("Favorilerden çıkarıldı");
-            } else {
-                favorites.push(id);
-                showToast("Favorilere eklendi");
-            }
-            localStorage.setItem("favCoupons", JSON.stringify(favorites));
-            renderCoupons();
-        }
-
-        function toggleClaimedCode(id) {
-            if (claimedCodes.includes(id)) {
-                claimedCodes = claimedCodes.filter(x => x !== id);
-                showToast("Kod tekrar aktif olarak işaretlendi.");
-            } else {
-                claimedCodes.push(id);
-                showToast("Kodu aldım / kullanıldı olarak işaretlendi!");
-            }
-            localStorage.setItem("claimedCodes", JSON.stringify(claimedCodes));
-            renderCoupons();
-        }
-
-        function voteCoupon(id, type) {
-            if (!votes[id]) votes[id] = { up: 0, down: 0 };
-            if (type === "up") votes[id].up += 1;
-            if (type === "down") votes[id].down += 1;
-            localStorage.setItem("couponVotes", JSON.stringify(votes));
-            showToast(type === "up" ? "Olumlu oy verildi!" : "Bildiriminiz kaydedildi.");
-            renderCoupons();
-        }
-
-        function toggleFavoritesFilter() {
-            showOnlyFavorites = !showOnlyFavorites;
-            const btn = document.getElementById("fav-filter-btn");
-            if (showOnlyFavorites) {
-                btn.classList.add("bg-rose-500", "text-white");
-                btn.innerHTML = `<i class="fa-solid fa-heart"></i>`;
-            } else {
-                btn.classList.remove("bg-rose-500", "text-white");
-                btn.innerHTML = `<i class="fa-regular fa-heart"></i>`;
-            }
-            renderCoupons();
-        }
-
-        function toggleDarkMode() {
-            const htmlEl = document.documentElement;
-            const icon = document.getElementById("theme-icon");
-            htmlEl.classList.toggle("dark");
-            const isDark = htmlEl.classList.contains("dark");
-            localStorage.setItem("theme", isDark ? "dark" : "light");
-            icon.className = isDark ? "fa-solid fa-sun text-amber-400" : "fa-solid fa-moon";
-        }
-
-        // =====================================================================
-        // LİSTELEME VE FİLTRELEME
-        // =====================================================================
 
         function renderCoupons() {
             const listEl = document.getElementById("coupon-list");
             const emptyEl = document.getElementById("empty-state");
             const countEl = document.getElementById("result-count");
-            const searchQuery = document.getElementById("search-input").value.toLowerCase().trim();
+            if (!listEl || !emptyEl || !countEl) return;
 
-            const filtered = allCoupons.map((item, idx) => ({ item, id: getCouponId(item, idx) })).filter(({ item, id }) => {
-                const source = (item.kaynak || "").toLowerCase();
-                const title = (item.baslik || "").toLowerCase();
-                const tur = item.tur || "genel";
-                const codes = Array.isArray(item.olasi_kodlar) ? item.olasi_kodlar : [];
+            const activeItems = getActiveItems();
+            const q = normalizeTR(searchQuery);
 
-                if (showOnlyFavorites && !favorites.includes(id)) return false;
+            let filtered = activeItems
+                .map(item => ({ item, id: getCouponId(item) }))
+                .filter(({ item, id }) => {
+                    if (activeCategory === "outlet" && !isOutletItem(item)) return false;
+                    if (activeCategory === "favoriler" && !favorites.has(id)) return false;
+                    if (activeCategory !== "hepsi" && activeCategory !== "outlet" && activeCategory !== "favoriler") {
+                        if (detectCategory(item) !== activeCategory) return false;
+                    }
+                    const codes = Array.isArray(item.olasi_kodlar) ? item.olasi_kodlar : [];
+                    if (onlyWithCode && codes.length === 0) return false;
 
-                if (searchQuery) {
-                    const match = source.includes(searchQuery) || title.includes(searchQuery) || codes.some(c => String(c).toLowerCase().includes(searchQuery));
-                    if (!match) return false;
+                    if (q) {
+                        const haystack = normalizeTR(`${item.kaynak || ""} ${item.baslik || ""} ${item.sart || ""} ${codes.join(" ")}`);
+                        if (!haystack.includes(q)) return false;
+                    }
+                    return true;
+                });
+
+            // Sıralama
+            filtered = [...filtered].sort((a, b) => {
+                if (sortMode === "expiring") {
+                    const ea = getEffectiveEndDate(a.item) || "9999-12-31";
+                    const eb = getEffectiveEndDate(b.item) || "9999-12-31";
+                    if (ea !== eb) return ea.localeCompare(eb);
+                } else if (sortMode === "popular") {
+                    const va = votes[a.id] ? (votes[a.id].up || 0) - (votes[a.id].down || 0) : 0;
+                    const vb = votes[b.id] ? (votes[b.id].up || 0) - (votes[b.id].down || 0) : 0;
+                    if (vb !== va) return vb - va;
                 }
-
-                if (activeCategory === "Kodlu" && codes.length === 0) return false;
-                if (activeCategory === "Trendyol" && !source.includes("trendyol") && !title.includes("trendyol")) return false;
-                if (activeCategory === "Hepsiburada" && !source.includes("hepsiburada") && !title.includes("hepsiburada")) return false;
-                if (activeCategory === "Yemek" && !source.includes("yemek") && !source.includes("getir") && !source.includes("market") && !source.includes("migros") && !title.includes("yemek") && !title.includes("market")) return false;
-                if (activeCategory === "Teknoloji" && !source.includes("teknosa") && !source.includes("amazon") && !source.includes("shiftdelete") && !source.includes("webtekno") && !source.includes("epic")) return false;
-                if (activeCategory === "Telegram" && !source.includes("telegram")) return false;
-                if (activeCategory === "Flas" && tur !== "flas" && !title.includes("fiyat hatası") && !title.includes("dip fiyat")) return false;
-                if (activeCategory === "Bosa" && tur !== "bosa_cikacak") return false;
-                if (activeCategory === "Davet" && tur !== "davet") return false;
-                if (activeCategory === "Influencer" && tur !== "influencer" && !source.includes("youtube") && !source.includes("podcast")) return false;
-                if (activeCategory === "Yilbasi" && tur !== "yilbasi" && !title.includes("2027") && !title.includes("yılbaşı")) return false;
-                if (activeCategory === "Tahmini" && tur !== "tahmini") return false;
-
-                return true;
+                // Varsayılan: önce bekleyenler, sonra en yeni tarih
+                if (Boolean(a.item.pending) !== Boolean(b.item.pending)) {
+                    return a.item.pending ? -1 : 1;
+                }
+                const da = parseDateSafe(a.item.tarih || a.item.taranma_zamani);
+                const db = parseDateSafe(b.item.tarih || b.item.taranma_zamani);
+                return (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
             });
 
-            countEl.textContent = `${filtered.length} fırsat listeleniyor`;
+            countEl.textContent = `${filtered.length} aktif fırsat listeleniyor`;
 
             if (filtered.length === 0) {
                 listEl.innerHTML = "";
@@ -533,103 +1126,197 @@
             }
             emptyEl.classList.add("hidden");
 
-            listEl.innerHTML = filtered.map(({ item, id }) => {
-                const safeId = escapeJsArg(id);
-                const style = getStyleForSource(item.kaynak);
-                const iconClass = style.icon.includes(" ") ? style.icon : `fa-solid ${style.icon}`;
-                const codes = Array.isArray(item.olasi_kodlar) ? item.olasi_kodlar : [];
-                const isFav = favorites.includes(id);
-                const isClaimed = claimedCodes.includes(id);
-                const itemVotes = votes[id] || { up: 0, down: 0 };
-                const liveScore = calculateLiveScore(item, itemVotes);
-                const scoreColor = liveScore >= 70
-                    ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300"
-                    : liveScore >= 40
-                        ? "bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300"
-                        : "bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300";
-                const typeBadge = getTypeBadge(item);
-                const hasLink = typeof item.link === "string" && /^https?:\/\//i.test(item.link.trim());
-                const safeLink = hasLink ? escapeHtml(item.link.trim()) : "";
+            let html = "";
+            for (let i = 0; i < filtered.length; i++) {
+                const { item, id } = filtered[i];
+                const cat = detectCategory(item);
+                const style = getStoreStyle(item.kaynak, cat);
+                const isFav = favorites.has(id);
+                const v = votes[id] || { up: 0, down: 0, user: null };
+                const codes = Array.isArray(item.olasi_kodlar) ? item.olasi_kodlar.filter(Boolean).slice(0, 2) : [];
+                const validLink = safeHttpUrl(item.link);
+                const endKey = getEffectiveEndDate(item);
+                const relTime = formatRelativeDate(item.tarih || item.taranma_zamani);
 
-                return `
-                    <article class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition ${isClaimed ? 'opacity-60' : ''}">
-                        <div class="flex items-start justify-between gap-2 mb-2.5">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <div class="w-9 h-9 rounded-xl ${style.bg} ${style.text} flex items-center justify-center shrink-0">
-                                    <i class="${iconClass}"></i>
+                let badges = "";
+                if (item.topluluk_onayli) {
+                    badges += `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/25"><span class="w-3 h-3 flex items-center justify-center">${ICONS.badgeCheck}</span>Topluluk</span>`;
+                }
+                if (item.pending) {
+                    badges += `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-500/25"><span class="w-3 h-3 flex items-center justify-center">${ICONS.clock}</span>Onay Bekliyor</span>`;
+                }
+                if (isOutletItem(item)) {
+                    badges += `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-orange-50 dark:bg-orange-500/15 text-orange-700 dark:text-orange-300 border border-orange-200/70 dark:border-orange-500/25"><span class="w-3 h-3 flex items-center justify-center">${ICONS.flame}</span>Outlet</span>`;
+                }
+                if (item.ai_dogrulandi) {
+                    badges += `<span title="Yapay zeka tarafından tarandı veya doğrulandı" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-500/25"><span class="w-3 h-3 flex items-center justify-center">${ICONS.sparkles}</span>AI</span>`;
+                }
+
+                let codeBlocks = "";
+                for (let c = 0; c < codes.length; c++) {
+                    const codeText = String(codes[c]).trim();
+                    codeBlocks += `
+                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-dashed border-emerald-400/70 dark:border-emerald-500/40">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 flex items-center justify-center">${ICONS.ticket}</span>
+                            <span class="font-mono font-bold text-sm tracking-wider text-emerald-800 dark:text-emerald-200 truncate select-all">${escapeHtml(codeText)}</span>
+                        </div>
+                        <button type="button" data-copy="${escapeHtml(codeText)}" class="shrink-0 h-8 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition active:scale-95">
+                            <span class="w-3.5 h-3.5 flex items-center justify-center pointer-events-none">${ICONS.copy}</span>
+                            <span class="pointer-events-none">Kopyala</span>
+                        </button>
+                    </div>`;
+                }
+
+                const upActive = v.user === "up"
+                    ? "bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-300/80 dark:border-emerald-500/40"
+                    : "bg-slate-50 dark:bg-zinc-800/70 text-slate-500 dark:text-zinc-400 border-slate-200/70 dark:border-zinc-700/70 hover:text-emerald-600 dark:hover:text-emerald-400";
+                const downActive = v.user === "down"
+                    ? "bg-rose-50 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border-rose-300/80 dark:border-rose-500/40"
+                    : "bg-slate-50 dark:bg-zinc-800/70 text-slate-500 dark:text-zinc-400 border-slate-200/70 dark:border-zinc-700/70 hover:text-rose-600 dark:hover:text-rose-400";
+                const favCls = isFav
+                    ? "bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border-indigo-200/80 dark:border-indigo-500/40"
+                    : "bg-slate-50 dark:bg-zinc-800/70 text-slate-400 dark:text-zinc-500 border-slate-200/60 dark:border-zinc-700/60 hover:text-indigo-500";
+
+                html += `
+                <article class="group flex flex-col justify-between rounded-2xl bg-white/90 dark:bg-zinc-900/75 border border-slate-200/75 dark:border-zinc-800/85 hover:border-indigo-300 dark:hover:border-indigo-500/45 p-4 sm:p-5 shadow-soft transition-all duration-200 backdrop-blur-sm">
+                    <div class="space-y-3.5">
+                        <!-- Üst Mağaza Bilgisi -->
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br ${style.bg} text-white flex items-center justify-center shrink-0 shadow-sm">
+                                    <span class="w-5 h-5 flex items-center justify-center">${style.icon}</span>
                                 </div>
                                 <div class="min-w-0">
-                                    <div class="flex items-center flex-wrap gap-1.5">
-                                        <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(item.kaynak || "Fırsat")}</span>
-                                        ${typeBadge ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${typeBadge.cls}">${escapeHtml(typeBadge.text)}</span>` : ""}
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="text-xs sm:text-[13px] font-bold ${style.chip} truncate">${escapeHtml(item.kaynak || "Mağaza")}</span>
+                                        <span class="text-[11px] text-slate-400 dark:text-zinc-500">• ${escapeHtml(relTime)}</span>
                                     </div>
-                                    <div class="flex items-center flex-wrap gap-2 mt-0.5">
-                                        <span class="text-[11px] text-slate-400">${escapeHtml(formatRelativeDate(item.tarih || item.taranma_zamani))}</span>
-                                        <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold ${scoreColor}" title="Canlılık Skoru">Skor: ${liveScore}</span>
-                                        ${item.ai_dogrulandi ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-300" title="Yapay zeka tarafından doğrulandı ve temizlendi"><i class="fa-solid fa-wand-magic-sparkles mr-0.5"></i>AI</span>` : ""}
+                                    <div class="flex items-center flex-wrap gap-1.5 mt-1">
+                                        ${badges}
+                                        ${renderEndDateBadge(endKey)}
                                     </div>
                                 </div>
                             </div>
-                            <button onclick="toggleFavorite('${safeId}')" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition ${isFav ? 'text-rose-500' : 'text-slate-400'}">
-                                <i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+
+                            <button type="button" data-fav="${escapeHtml(id)}" aria-label="${isFav ? "Favorilerden çıkar" : "Favorilere ekle"}" class="w-9 h-9 rounded-xl border shrink-0 flex items-center justify-center transition active:scale-90 ${favCls}">
+                                <span class="w-4 h-4 flex items-center justify-center pointer-events-none">${isFav ? ICONS.bookmarkFill : ICONS.bookmark}</span>
                             </button>
                         </div>
 
-                        <h2 class="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-snug line-clamp-2 ${item.sart ? 'mb-1.5' : 'mb-3'} ${isClaimed ? 'line-through' : ''}">
-                            ${escapeHtml(item.baslik || "Kampanya detayı için bağlantıya gidin.")}
-                        </h2>
+                        <!-- Kampanya Başlığı -->
+                        <h3 class="text-[15px] font-bold leading-snug text-slate-900 dark:text-zinc-100 line-clamp-3">${escapeHtml(item.baslik || "")}</h3>
 
-                        ${item.sart ? `
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3 flex items-center gap-1.5">
-                                <i class="fa-solid fa-circle-info text-indigo-500 shrink-0"></i>
-                                <span>${escapeHtml(item.sart)}</span>
-                            </p>
-                        ` : ""}
+                        <!-- Şart / Fiyat / Not -->
+                        ${item.sart ? `<p class="text-xs text-slate-600 dark:text-zinc-300 bg-slate-100/80 dark:bg-zinc-800/70 px-3 py-1.5 rounded-xl inline-flex items-center gap-1.5 max-w-full"><span class="w-3.5 h-3.5 text-slate-400 shrink-0 flex items-center justify-center">${ICONS.info}</span><span class="truncate">${escapeHtml(item.sart)}</span></p>` : ""}
 
-                        ${codes.length > 0 ? `
-                            <div class="flex flex-wrap gap-2 mb-3">
-                                ${codes.map(code => `
-                                    <button onclick="copyCode('${escapeJsArg(code)}')" class="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-dashed border-orange-400 bg-orange-50 dark:bg-orange-950/30 text-orange-600 dark:text-orange-400 text-xs font-mono font-bold hover:bg-orange-100 dark:hover:bg-orange-900/40 transition active:scale-95 ${isClaimed ? 'line-through opacity-70' : ''}">
-                                        <span>${escapeHtml(code)}</span>
-                                        <i class="fa-regular fa-copy text-[11px]"></i>
-                                    </button>
-                                `).join("")}
-                            </div>
-                        ` : ""}
+                        <!-- Kupon Kodları -->
+                        ${codeBlocks ? `<div class="space-y-2 pt-0.5">${codeBlocks}</div>` : ""}
+                    </div>
 
-                        <div class="flex items-center justify-between flex-wrap gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-800">
-                            <div class="flex items-center gap-1.5">
-                                <button onclick="voteCoupon('${safeId}', 'up')" class="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 transition">
-                                    <i class="fa-regular fa-thumbs-up"></i> <span>${itemVotes.up}</span>
-                                </button>
-                                <button onclick="voteCoupon('${safeId}', 'down')" class="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 transition">
-                                    <i class="fa-regular fa-thumbs-down"></i> <span>${itemVotes.down}</span>
-                                </button>
-                                ${item.tur === "bosa_cikacak" ? `
-                                    <button onclick="toggleClaimedCode('${safeId}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${isClaimed ? 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-200' : 'bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300'} transition">
-                                        ${isClaimed ? 'Kullanıldı ✓' : 'Kodu Aldım'}
-                                    </button>
-                                ` : ""}
-                            </div>
-
-                            ${hasLink ? `
-                                <a href="${safeLink}" target="_blank" rel="noopener noreferrer" 
-                                   class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 transition active:scale-95">
-                                    <span>Fırsata Git</span>
-                                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-                                </a>
-                            ` : ""}
+                    <!-- Alt Eylem Şeridi -->
+                    <div class="mt-4 pt-3.5 border-t border-slate-100 dark:border-zinc-800/80 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" data-vote-id="${escapeHtml(id)}" data-vote-type="up" title="Çalıştı" class="h-9 px-2.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition active:scale-95 ${upActive}">
+                                <span class="w-3.5 h-3.5 flex items-center justify-center pointer-events-none">${ICONS.thumbsUp}</span>
+                                <span class="pointer-events-none">${v.up || 0}</span>
+                            </button>
+                            <button type="button" data-vote-id="${escapeHtml(id)}" data-vote-type="down" title="Çalışmadı" class="h-9 px-2.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition active:scale-95 ${downActive}">
+                                <span class="w-3.5 h-3.5 flex items-center justify-center pointer-events-none">${ICONS.thumbsDown}</span>
+                                <span class="pointer-events-none">${v.down || 0}</span>
+                            </button>
                         </div>
-                    </article>
-                `;
-            }).join("");
+
+                        ${validLink ? `
+                        <a href="${escapeHtml(validLink)}" target="_blank" rel="noopener noreferrer" class="h-9 px-4 rounded-xl bg-slate-900 hover:bg-indigo-600 dark:bg-zinc-100 dark:hover:bg-indigo-500 text-white dark:text-zinc-900 dark:hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 transition active:scale-95 shrink-0">
+                            <span>Fırsata Git</span>
+                            <span class="w-3.5 h-3.5 flex items-center justify-center">${ICONS.arrowUpRight}</span>
+                        </a>` : ""}
+                    </div>
+                </article>`;
+            }
+            listEl.innerHTML = html;
         }
 
-        // =====================================================================
-        // MODAL VE OLAY DİNLEYİCİLERİ
-        // =====================================================================
+        function renderAll() {
+            const activeItems = getActiveItems();
+            renderStats(activeItems);
+            renderCategoryTabs(activeItems);
+            renderCoupons();
+        }
+
+        // =========================================================================
+        // 11. KULLANICI ETKİLEŞİMLERİ & MODAL
+        // =========================================================================
+        function toggleFavorite(id) {
+            if (favorites.has(id)) {
+                favorites.delete(id);
+                showToast("Favorilerden çıkarıldı");
+            } else {
+                favorites.add(id);
+                showToast("Favorilere eklendi", "success");
+            }
+            safeStorageSet("favoriteCoupons", Array.from(favorites));
+            renderAll();
+        }
+
+        function handleVote(id, type) {
+            if (!votes[id]) votes[id] = { up: 0, down: 0, user: null };
+            const cur = votes[id];
+            if (cur.user === type) {
+                cur[type] = Math.max(0, (cur[type] || 0) - 1);
+                cur.user = null;
+            } else {
+                if (cur.user) {
+                    cur[cur.user] = Math.max(0, (cur[cur.user] || 0) - 1);
+                }
+                cur[type] = (cur[type] || 0) + 1;
+                cur.user = type;
+                showToast(type === "up" ? "Geri bildiriminiz kaydedildi" : "Bildiriminiz alındı", type === "up" ? "success" : "info");
+            }
+            safeStorageSet("couponVotes", votes);
+            renderCoupons();
+        }
+
+        function buildIssueUrl({ source, category, title, code, endDate, condition, link }) {
+            const issueTitle = `[Fırsat Önerisi] ${source}: ${title}`.slice(0, 120);
+            const body = [
+                "### Mağaza / Site",
+                source,
+                "",
+                "### Kategori",
+                category,
+                "",
+                "### Kampanya Başlığı",
+                title,
+                "",
+                "### İndirim Kodu",
+                code || "_Boş_",
+                "",
+                "### Bitiş Tarihi",
+                endDate,
+                "",
+                "### Şart / Not",
+                condition || "_Boş_",
+                "",
+                "### Kampanya Linki",
+                link || "_Boş_"
+            ].join("\n");
+            return `https://github.com/${GITHUB_REPO}/issues/new?title=${encodeURIComponent(issueTitle)}&body=${encodeURIComponent(body)}`;
+        }
 
         function openAddModal() {
+            const endInput = document.getElementById("new-end-date");
+            if (endInput) {
+                endInput.min = getTodayTR();
+                if (!endInput.value || endInput.value < getTodayTR()) {
+                    endInput.value = addDaysToKey(getTodayTR(), 7);
+                }
+            }
+            const errBox = document.getElementById("form-error");
+            if (errBox) errBox.classList.add("hidden");
+            document.getElementById("add-form-container").classList.remove("hidden");
+            document.getElementById("submit-success-box").classList.add("hidden");
             const modal = document.getElementById("add-modal");
             modal.classList.remove("hidden");
             modal.classList.add("flex");
@@ -641,64 +1328,212 @@
             modal.classList.remove("flex");
         }
 
-        document.getElementById("add-coupon-form").addEventListener("submit", (e) => {
-            e.preventDefault();
-            const source = document.getElementById("new-source").value.trim();
-            const title = document.getElementById("new-title").value.trim();
-            const code = document.getElementById("new-code").value.trim().toUpperCase();
-            const link = document.getElementById("new-link").value.trim();
-            const tur = document.getElementById("new-type").value || "genel";
+        function showFormError(msg) {
+            const errBox = document.getElementById("form-error");
+            if (!errBox) return;
+            errBox.textContent = msg;
+            errBox.classList.remove("hidden");
+        }
 
-            const etiketMap = {
-                bosa_cikacak: "Boşa Çıkan Kod",
-                davet: "Her Zaman Çalışan",
-                flas: "Fiyat Hatası / Flaş",
-                yilbasi: "Yılbaşı 2027",
-                genel: ""
-            };
+        function resetFilters() {
+            activeCategory = "hepsi";
+            onlyWithCode = false;
+            searchQuery = "";
+            sortMode = "newest";
+            document.getElementById("search-input").value = "";
+            document.getElementById("search-clear").classList.add("hidden");
+            document.getElementById("search-clear").classList.remove("flex");
+            document.getElementById("sort-select").value = "newest";
+            syncCodeOnlyButton();
+            renderAll();
+        }
 
-            const yeniKayit = {
-                id: "user-" + Date.now(),
-                kaynak: source,
-                baslik: title,
-                olasi_kodlar: code ? [code] : [],
-                link: link,
-                tarih: new Date().toISOString(),
-                tur: tur,
-                etiket: etiketMap[tur] || "",
-                canlilik_skoru: tur === "davet" ? 95 : 85
-            };
+        function syncCodeOnlyButton() {
+            const btn = document.getElementById("code-only-btn");
+            if (!btn) return;
+            btn.setAttribute("aria-pressed", String(onlyWithCode));
+            btn.className = onlyWithCode
+                ? "h-11 px-3.5 rounded-xl border border-emerald-500 bg-emerald-600 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition active:scale-95 shadow-sm"
+                : "h-11 px-3.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800/80 text-slate-700 dark:text-zinc-300 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition active:scale-95";
+        }
 
-            userCoupons.unshift(yeniKayit);
-            localStorage.setItem("userCoupons", JSON.stringify(userCoupons));
-            allCoupons.unshift(yeniKayit);
+        // =========================================================================
+        // 12. OLAY DİNLEYİCİLERİ VE BAŞLATMA
+        // =========================================================================
+        function bindEvents() {
+            document.getElementById("theme-btn").addEventListener("click", () => {
+                const nextDark = !document.documentElement.classList.contains("dark");
+                applyTheme(nextDark);
+                safeStorageSetText("theme", nextDark ? "dark" : "light");
+            });
 
-            e.target.reset();
-            closeAddModal();
-            showToast("Yeni fırsat listeye eklendi!");
-            renderCoupons();
-        });
+            document.getElementById("refresh-btn").addEventListener("click", () => loadLiveCoupons(true));
+            document.getElementById("banner-retry-btn").addEventListener("click", () => loadLiveCoupons(true));
+            document.getElementById("open-add-desktop").addEventListener("click", openAddModal);
+            document.getElementById("open-add-mobile").addEventListener("click", openAddModal);
+            document.getElementById("close-modal-btn").addEventListener("click", closeAddModal);
+            document.getElementById("success-done-btn").addEventListener("click", closeAddModal);
+            document.getElementById("reset-filters-btn").addEventListener("click", resetFilters);
 
-        document.querySelectorAll(".cat-btn").forEach(btn => {
-            btn.addEventListener("click", () => {
-                document.querySelectorAll(".cat-btn").forEach(b => {
-                    b.className = "cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition";
-                });
-                btn.className = "cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-orange-500 text-white shadow-sm transition";
-                activeCategory = btn.dataset.cat;
+            document.getElementById("add-modal").addEventListener("click", (e) => {
+                if (e.target.id === "add-modal") closeAddModal();
+            });
+
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") closeAddModal();
+            });
+
+            const searchInput = document.getElementById("search-input");
+            const searchClear = document.getElementById("search-clear");
+            searchInput.addEventListener("input", (e) => {
+                searchQuery = e.target.value;
+                if (searchQuery) {
+                    searchClear.classList.remove("hidden");
+                    searchClear.classList.add("flex");
+                } else {
+                    searchClear.classList.add("hidden");
+                    searchClear.classList.remove("flex");
+                }
                 renderCoupons();
             });
-        });
+            searchClear.addEventListener("click", () => {
+                searchInput.value = "";
+                searchQuery = "";
+                searchClear.classList.add("hidden");
+                searchClear.classList.remove("flex");
+                renderCoupons();
+                searchInput.focus();
+            });
 
-        document.getElementById("search-input").addEventListener("input", renderCoupons);
+            document.getElementById("code-only-btn").addEventListener("click", () => {
+                onlyWithCode = !onlyWithCode;
+                syncCodeOnlyButton();
+                renderCoupons();
+            });
 
-        window.addEventListener("DOMContentLoaded", () => {
-            if (localStorage.getItem("theme") === "dark") {
-                document.documentElement.classList.add("dark");
-                document.getElementById("theme-icon").className = "fa-solid fa-sun text-amber-400";
-            }
+            document.getElementById("sort-select").addEventListener("change", (e) => {
+                sortMode = e.target.value;
+                renderCoupons();
+            });
+
+            // Kategori delegasyonu
+            document.getElementById("category-tabs").addEventListener("click", (e) => {
+                const btn = e.target.closest("button[data-cat]");
+                if (!btn) return;
+                activeCategory = btn.getAttribute("data-cat") || "hepsi";
+                renderAll();
+            });
+
+            // Kart aksiyonları delegasyonu (tırnak/özel karakter hatasına tamamen kapalı)
+            document.getElementById("coupon-list").addEventListener("click", (e) => {
+                const copyBtn = e.target.closest("button[data-copy]");
+                if (copyBtn) {
+                    const code = copyBtn.getAttribute("data-copy");
+                    const ok = copyToClipboard(code);
+                    if (ok) {
+                        const originalHtml = copyBtn.innerHTML;
+                        copyBtn.innerHTML = `<span class="w-3.5 h-3.5 flex items-center justify-center pointer-events-none">${ICONS.check}</span><span class="pointer-events-none">Kopyalandı</span>`;
+                        copyBtn.classList.replace("bg-emerald-600", "bg-indigo-600");
+                        showToast(`Kopyalandı: ${code}`, "success");
+                        setTimeout(() => {
+                            copyBtn.innerHTML = originalHtml;
+                            copyBtn.classList.replace("bg-indigo-600", "bg-emerald-600");
+                        }, 1500);
+                    } else {
+                        showToast("Kod seçildi, elle kopyalayabilirsiniz.", "error");
+                    }
+                    return;
+                }
+
+                const favBtn = e.target.closest("button[data-fav]");
+                if (favBtn) {
+                    toggleFavorite(favBtn.getAttribute("data-fav"));
+                    return;
+                }
+
+                const voteBtn = e.target.closest("button[data-vote-id]");
+                if (voteBtn) {
+                    handleVote(voteBtn.getAttribute("data-vote-id"), voteBtn.getAttribute("data-vote-type"));
+                }
+            });
+
+            document.getElementById("success-copy-link").addEventListener("click", () => {
+                if (copyToClipboard(lastIssueUrl)) {
+                    showToast("GitHub öneri linki kopyalandı!", "success");
+                } else {
+                    showToast("Link kopyalanamadı.", "error");
+                }
+            });
+
+            document.getElementById("add-coupon-form").addEventListener("submit", (e) => {
+                e.preventDefault();
+                const source = document.getElementById("new-source").value.trim();
+                const category = document.getElementById("new-category").value;
+                const title = document.getElementById("new-title").value.trim();
+                const code = document.getElementById("new-code").value.trim().toUpperCase();
+                const endDate = document.getElementById("new-end-date").value.trim();
+                const condition = document.getElementById("new-condition").value.trim();
+                const link = document.getElementById("new-link").value.trim();
+
+                if (!source || source.length < 2) {
+                    showFormError("Lütfen geçerli bir mağaza veya site adı girin.");
+                    return;
+                }
+                if (!title || title.length < 8) {
+                    showFormError("Lütfen kampanya başlığını en az 8 karakter olacak şekilde yazın.");
+                    return;
+                }
+                if (!endDate || !/^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
+                    showFormError("Lütfen geçerli bir bitiş tarihi seçin.");
+                    return;
+                }
+                if (endDate < getTodayTR()) {
+                    showFormError("Bitiş tarihi bugünden eski olamaz.");
+                    return;
+                }
+                if (link && !/^https?:\/\//i.test(link)) {
+                    showFormError("Kampanya linki http:// veya https:// ile başlamalıdır.");
+                    return;
+                }
+
+                lastIssueUrl = buildIssueUrl({ source, category, title, code, endDate, condition, link });
+                document.getElementById("github-issue-link").setAttribute("href", lastIssueUrl);
+
+                const pendingItem = {
+                    id: "pending-" + Date.now(),
+                    kaynak: source,
+                    kategori: category,
+                    baslik: title,
+                    olasi_kodlar: code ? [code] : [],
+                    sart: condition,
+                    son_tarih: endDate,
+                    link: link,
+                    tarih: new Date().toISOString(),
+                    pending: true
+                };
+                userCoupons = [pendingItem, ...userCoupons];
+                safeStorageSet("userCoupons", userCoupons);
+                allCoupons = [pendingItem, ...allCoupons];
+                renderAll();
+
+                document.getElementById("add-coupon-form").reset();
+                document.getElementById("add-form-container").classList.add("hidden");
+                document.getElementById("submit-success-box").classList.remove("hidden");
+            });
+        }
+
+        function initApp() {
+            initTheme();
+            injectStaticIcons();
+            bindEvents();
             loadLiveCoupons(false);
-        });
+        }
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", initApp);
+        } else {
+            initApp();
+        }
     </script>
 </body>
 </html>
