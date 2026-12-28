@@ -1,32 +1,53 @@
-name: Indirim Avcisi Otomatik Tarama
+name: İndirim Avcısı Bot (15 Dk)
 
 on:
   schedule:
+    # Her 15 dakikada bir otomatik çalışır
     - cron: '*/15 * * * *'
+  # Actions sekmesinden istediğin an elle de çalıştırabilirsin
   workflow_dispatch:
 
 permissions:
   contents: write
 
+# AI Keşif Ajanı ile aynı anda push çakışmasını önler
+concurrency:
+  group: indirim-data-commit
+  cancel-in-progress: false
+
 jobs:
-  botu-calistir:
+  tara:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Depoyu Indir
+      - name: Depoyu indir
         uses: actions/checkout@v4
 
-      - name: Python Kurulumu
+      - name: Python kur
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Indirim Botunu Calistir
+      - name: İndirim Botunu Çalıştır (Katman 1 + AI Editör)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          # İleride açmak istersen başındaki '#' işaretini kaldırıp Secrets'a ekle:
+          # IMAP_HOST: ${{ secrets.IMAP_HOST }}
+          # IMAP_USER: ${{ secrets.IMAP_USER }}
+          # IMAP_PASS: ${{ secrets.IMAP_PASS }}
+          # META_AD_LIBRARY_TOKEN: ${{ secrets.META_AD_LIBRARY_TOKEN }}
         run: python indirim_botu.py
 
-      - name: Guncel JSON Dosyasini Kaydet
+      - name: Sonuçları GitHub'a kaydet
         run: |
-          git config --global user.name "Indirim Avcisi Bot"
-          git config --global user.email "bot@indirimavcisi.local"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
           git add bulunan_kuponlar.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Otomatik kupon guncellemesi" && git push)
+          [ -f ai_elenenler.json ] && git add ai_elenenler.json || true
+          if ! git diff --cached --quiet; then
+            git commit -m "Otomatik tarama: fırsatlar güncellendi"
+            git pull --rebase --autostash origin main || true
+            git push
+          else
+            echo "Yeni değişiklik yok."
+          fi
