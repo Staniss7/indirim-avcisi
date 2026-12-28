@@ -36,6 +36,22 @@ KAYNAKLAR = [
     {
         "isim": "Trendyol İndirim (Google Haberler)",
         "url": "https://news.google.com/rss/search?q=trendyol+indirim+kodu+OR+kupon&hl=tr&gl=TR&ceid=TR:tr"
+    },
+    {
+        "isim": "Hepsiburada İndirim (Google Haberler)",
+        "url": "https://news.google.com/rss/search?q=hepsiburada+indirim+kodu+OR+kupon&hl=tr&gl=TR&ceid=TR:tr"
+    },
+    {
+        "isim": "Yemeksepeti Kupon (Google Haberler)",
+        "url": "https://news.google.com/rss/search?q=yemeksepeti+indirim+kodu+OR+kupon&hl=tr&gl=TR&ceid=TR:tr"
+    },
+    {
+        "isim": "Getir İndirim (Google Haberler)",
+        "url": "https://news.google.com/rss/search?q=getir+indirim+kodu+OR+kampanya&hl=tr&gl=TR&ceid=TR:tr"
+    },
+    {
+        "isim": "Amazon TR Fırsat (Google Haberler)",
+        "url": "https://news.google.com/rss/search?q=amazon+türkiye+indirim+OR+kupon&hl=tr&gl=TR&ceid=TR:tr"
     }
 ]
 
@@ -220,13 +236,36 @@ def demo_test_calistir():
 
 def sonuclari_kaydet(veriler: List[Dict], dosya_adi: str = "bulunan_kuponlar.json"):
     """
-    Bulunan fırsat ve kodları mobil uygulamanın/API'nin okuyabileceği 
-    JSON formatında dosyaya kaydeder.
+    Eski bulunan_kuponlar.json verilerini korur, yeni gelen ve daha önce eklenmemiş
+    fırsatları listenin en üstüne ekleyerek biriktirir (en fazla 200 güncel kayıt).
     """
+    eski_veriler = []
+    try:
+        with open(dosya_adi, "r", encoding="utf-8") as f:
+            yuklenen = json.load(f)
+            if isinstance(yuklenen, list):
+                eski_veriler = yuklenen
+    except (FileNotFoundError, json.JSONDecodeError):
+        eski_veriler = []
+
+    # Aynı başlık + kaynak ikilisini tekrar eklememek için küme oluştur
+    mevcut_anahtarlar = {
+        (v.get("kaynak", ""), v.get("baslik", "")) for v in eski_veriler
+    }
+
+    yeni_eklenenler = []
+    for firsat in veriler:
+        anahtar = (firsat.get("kaynak", ""), firsat.get("baslik", ""))
+        if anahtar not in mevcut_anahtarlar:
+            yeni_eklenenler.append(firsat)
+            mevcut_anahtarlar.add(anahtar)
+
+    birlesik_liste = (yeni_eklenenler + eski_veriler)[:200]
+
     try:
         with open(dosya_adi, "w", encoding="utf-8") as f:
-            json.dump(veriler, f, ensure_ascii=False, indent=4)
-        print(f"[✓] Toplam {len(veriler)} fırsat '{dosya_adi}' dosyasına kaydedildi.")
+            json.dump(birlesik_liste, f, ensure_ascii=False, indent=4)
+        print(f"[✓] {len(yeni_eklenenler)} yeni fırsat eklendi. Toplam arşiv: {len(birlesik_liste)} kayıt ('{dosya_adi}').")
     except IOError as e:
         print(f"[!] Dosya kaydetme hatası: {e}")
 
