@@ -1291,11 +1291,25 @@
         // =========================================================================
         // 9. CANLI FIRSAT VERİSİNİ ÇEKME
         // =========================================================================
+        function decodeBase64Utf8(b64) {
+            const clean = String(b64 || "").replace(/\s+/g, "");
+            const binary = atob(clean);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            if (typeof TextDecoder !== "undefined") {
+                return new TextDecoder("utf-8").decode(bytes);
+            }
+            return decodeURIComponent(escape(binary));
+        }
+
         async function fetchJsonSafe(url, timeoutMs = 10000) {
             const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
             const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+            const sep = url.includes("?") ? "&" : "?";
             try {
-                const res = await fetch(`${url}?t=${Date.now()}`, {
+                const res = await fetch(`${url}${sep}t=${Date.now()}`, {
                     cache: "no-store",
                     signal: controller ? controller.signal : undefined
                 });
@@ -1311,6 +1325,37 @@
             }
         }
 
+        async function fetchGithubFileFresh(filePath, preferApi = false, timeoutMs = 10000) {
+            // Topluluk dosyası onaydan hemen sonra güncellendiği için raw CDN'in ~5 dk önbelleğine takılmamak adına önce GitHub API denenir
+            if (preferApi) {
+                const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+                const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+                try {
+                    const apiUrl = `https://api.github.com/repos/${GITHUB_REPO}/contents/${filePath}?ref=main`;
+                    const res = await fetch(apiUrl, {
+                        cache: "no-store",
+                        signal: controller ? controller.signal : undefined
+                    });
+                    if (res.status === 404) {
+                        return { ok: false, status: 404, data: null };
+                    }
+                    if (res.ok) {
+                        const payload = await res.json();
+                        if (payload && typeof payload.content === "string" && payload.content.trim()) {
+                            const parsed = JSON.parse(decodeBase64Utf8(payload.content));
+                            return { ok: true, status: 200, data: Array.isArray(parsed) ? parsed : [] };
+                        }
+                    }
+                } catch (_) {
+                    // Oran sınırı veya ağ hatasında raw.githubusercontent.com yedeğine düşülür
+                } finally {
+                    if (timer) clearTimeout(timer);
+                }
+            }
+            const rawUrl = filePath === "topluluk_kuponlar.json" ? TOPLULUK_JSON_URL : CANLI_JSON_URL;
+            return fetchJsonSafe(rawUrl, timeoutMs);
+        }
+
         async function loadLiveCoupons(isManualRefresh = false) {
             const refreshIcon = document.getElementById("refresh-icon");
             const banner = document.getElementById("demo-banner");
@@ -1322,8 +1367,8 @@
 
             try {
                 const [botRes, communityRes] = await Promise.all([
-                    fetchJsonSafe(CANLI_JSON_URL),
-                    fetchJsonSafe(TOPLULUK_JSON_URL)
+                    fetchGithubFileFresh("bulunan_kuponlar.json", false),
+                    fetchGithubFileFresh("topluluk_kuponlar.json", true)
                 ]);
 
                 const anyLiveOk = botRes.ok || communityRes.ok;
@@ -1357,9 +1402,23 @@
 
                     allCoupons = merged;
                     isLiveLoaded = true;
-                    setStatus("Güncel", "live");
+                    const botMissing = !botRes.ok;
+                    setStatus(botMissing ? "Kısmi Veri" : "Güncel", botMissing ? "demo" : "live");
                     if (banner) banner.classList.add("hidden");
-                    if (isManualRefresh) showToast("Fırsatlar yenilendi!", "success");
+                    if (botMissing) {
+                        console.warn("Bot listesi (bulunan_kuponlar.json) alınamadı:", botRes.status);
+                        showToast(
+                            botRes.status === 404
+                                ? "Site tarama dosyası henüz oluşmamış."
+                                : "Site fırsatları şu an alınamadı.",
+                            "error"
+                        );
+                    } else if (!communityRes.ok && communityRes.status !== 404) {
+                        console.warn("Topluluk listesi alınamadı:", communityRes.status);
+                        if (isManualRefresh) showToast("Topluluk listesi şu an alınamadı.", "error");
+                    } else if (isManualRefresh) {
+                        showToast("Fırsatlar yenilendi!", "success");
+                    }
                 } else {
                     const activePending = userCoupons.filter(it => isItemActive(it));
                     if (activePending.length !== userCoupons.length) {
@@ -1669,6 +1728,9 @@
             if (group.hasPending) {
                 summaryBadges.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-200"><span class="w-3 h-3 flex items-center justify-center">${ICONS.clock}</span>Onay Bekliyor</span>`);
             }
+            if (group.communityCount > 0) {
+                summaryBadges.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100/90 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-200"><span class="w-3 h-3 flex items-center justify-center">${ICONS.badgeCheck}</span>${group.communityCount} topluluk</span>`);
+            }
             if (group.codeCount > 0) {
                 summaryBadges.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100/90 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-200"><span class="w-3 h-3 flex items-center justify-center">${ICONS.ticket}</span>${group.codeCount} kodlu</span>`);
             }
@@ -1845,6 +1907,7 @@
                         soonCount: 0,
                         favCount: 0,
                         maxDiscount: 0,
+                        communityCount: 0,
                         hasPending: false,
                         newestTime: 0,
                         earliestEnd: "9999-12-31",
@@ -1865,6 +1928,7 @@
                     if (left !== null && left >= 0 && left <= 3) g.soonCount += 1;
                 }
                 if (favorites.has(id)) g.favCount += 1;
+                if (item.topluluk_onayli) g.communityCount += 1;
                 if (item.pending) g.hasPending = true;
                 const d = parseDateSafe(item.tarih || item.taranma_zamani);
                 const ts = d ? d.getTime() : 0;
