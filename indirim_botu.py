@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-İndirim Avcısı Botu (v4.4)
+İndirim Avcısı Botu (v4.4 - Tam Sürüm)
 - Seçili 12 kampanya/outlet sayfasını tarar.
 - Harici Python paketi zorunlu değildir (curl_cffi, Playwright ve AI API opsiyoneldir).
 - Katmanlar: WAF/CAPTCHA tespiti -> (varsa) curl_cffi TLS -> JSON-LD -> Gömülü JSON
@@ -25,7 +25,6 @@ import html
 import json
 import os
 import re
-import sys
 import tempfile
 import time
 import unicodedata
@@ -412,23 +411,28 @@ BAD_LINK_RE = re.compile(
 # 2. METİN, TARİH, FİYAT VE KUPON KODU YARDIMCILARI
 # =============================================================================
 def simdi_tr() -> datetime:
+    """Türkiye saat dilimine (UTC+3) göre güncel zamanı döndürür."""
     return datetime.now(TURKIYE_TZ)
 
 
 def bugun_tr_key() -> str:
+    """Bugünün tarihini Türkiye saatine göre YYYY-MM-DD biçiminde döndürür."""
     return simdi_tr().strftime("%Y-%m-%d")
 
 
 def simdi_utc_str() -> str:
+    """Güncel UTC zamanını YYYY-MM-DD HH:MM:SS biçiminde döndürür."""
     return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 
 
 def tr_lower(val: Any) -> str:
+    """Türkçe karakter duyarlı küçük harf dönüşümü yapar."""
     s = unicodedata.normalize("NFC", str(val or "")).strip()
     return s.replace("İ", "i").replace("I", "ı").lower().replace("\u0307", "")
 
 
 def tr_norm(val: Any) -> str:
+    """Metni ASCII küçük harf ve tek boşluklu karşılaştırma anahtarına çevirir."""
     s = tr_lower(val)
     cevirme = str.maketrans({
         "ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u",
@@ -440,6 +444,7 @@ def tr_norm(val: Any) -> str:
 
 
 def html_temizle(val: Any) -> str:
+    """HTML etiketlerini, script/style bloklarını ve entity'leri temizler."""
     if not val:
         return ""
     s = str(val)
@@ -470,7 +475,7 @@ def tekrarli_metin_temizle(metin: str) -> str:
     s = re.sub(r"\s+", " ", str(metin)).strip()
     kelimeler = s.split()
     if len(kelimeler) >= 6:
-        # Tam iki veya üç kez tekrar eden öbekleri tespit et
+        # Tam iki, üç veya dört kez tekrar eden öbekleri tespit et
         for bolen in (4, 3, 2):
             if len(kelimeler) % bolen == 0:
                 parca_boy = len(kelimeler) // bolen
@@ -499,6 +504,7 @@ def tekrarli_metin_temizle(metin: str) -> str:
 
 
 def metin_kirp(val: Any, max_len: int = 200) -> str:
+    """Metni temizleyip kelime sınırından kırpar."""
     s = tekrarli_metin_temizle(yapisik_metin_duzelt(html_temizle(val)))
     s = re.sub(r"[\r\n\t]+", " ", s)
     s = re.sub(r"\s+", " ", s).strip()
@@ -508,6 +514,7 @@ def metin_kirp(val: Any, max_len: int = 200) -> str:
 
 
 def guvenli_link(url: Any, base_url: str = "") -> str:
+    """Yalnızca geçerli http/https bağlantılarını temizleyerek döndürür."""
     s = str(url or "").strip()
     if not s or s.startswith(("#", "javascript:", "mailto:", "tel:", "data:")):
         return ""
@@ -589,6 +596,7 @@ _LISTE_URL_ONBELLEK: Optional[Set[str]] = None
 
 
 def _liste_sayfasi_urlleri() -> Set[str]:
+    """Hedef liste sayfalarının tekilleştirilmiş URL kümesini önbelleğe alır."""
     global _LISTE_URL_ONBELLEK
     if _LISTE_URL_ONBELLEK is None:
         s: Set[str] = set()
@@ -604,6 +612,7 @@ def _liste_sayfasi_urlleri() -> Set[str]:
 
 
 def _liste_sayfasi_mi(url: str) -> bool:
+    """Verilen URL'nin bir kategori/liste ana sayfası olup olmadığını kontrol eder."""
     anahtar = _link_tekil_anahtari(url)
     if not anahtar:
         return True
@@ -622,6 +631,7 @@ def _liste_sayfasi_mi(url: str) -> bool:
 
 
 def _urun_detay_linki_mi(url: str) -> bool:
+    """URL'nin doğrudan ürün veya özel kampanya detay sayfası olup olmadığını tespit eder."""
     if not url or _liste_sayfasi_mi(url):
         return False
     return bool(PRODUCT_URL_RE.search(url))
@@ -698,7 +708,7 @@ def _linkten_urun_adi_cikar(url: str) -> str:
     buyuk_kisaltmalar = {
         "gb", "tb", "mb", "tv", "led", "lcd", "oled", "qled", "ips", "fhd",
         "qhd", "uhd", "usb", "hdmi", "wifi", "hp", "lg", "msi", "amd", "rtx",
-        "gtx", "xl", "xxl", "xs", "xxs", "tr", "eu", "spf", "uv", "led",
+        "gtx", "xl", "xxl", "xs", "xxs", "tr", "eu", "spf", "uv",
     }
     sonuc: List[str] = []
     for k in kelimeler[:16]:
@@ -749,6 +759,7 @@ def _urun_adi_puani(aday: str, kaynak_tip: str) -> int:
 
 
 def turkce_fiyat_cevir(raw: Any) -> Optional[float]:
+    """Türkçe veya sayısal fiyat değerini float olarak doğrular."""
     if raw is None or isinstance(raw, bool):
         return None
     if isinstance(raw, (int, float)):
@@ -848,6 +859,7 @@ def fiyat_ve_indirim_ayikla(metin: str) -> Tuple[Optional[float], Optional[float
 
 
 def _kod_gecerli_mi(aday: str) -> bool:
+    """Aday metnin gerçek bir kupon kodu olmaya uygunluğunu denetler."""
     if not aday:
         return False
     k = aday.strip().upper()
@@ -910,6 +922,7 @@ def kod_ayikla(metin: str) -> List[str]:
 
 
 def _yil_tahmin_et(ay: int, ref_key: str) -> int:
+    """Yıl belirtilmeyen ay/gün ifadeleri için en yakın mantıklı yılı seçer."""
     try:
         ref = datetime.strptime(ref_key, "%Y-%m-%d")
     except ValueError:
@@ -922,6 +935,7 @@ def _yil_tahmin_et(ay: int, ref_key: str) -> int:
 
 
 def _gecerli_tarih_str(yil: int, ay: int, gun: int) -> str:
+    """Geçerli takvim tarihini YYYY-MM-DD biçiminde döndürür."""
     if not (2020 <= yil <= 2035 and 1 <= ay <= 12 and 1 <= gun <= 31):
         return ""
     try:
@@ -1018,6 +1032,7 @@ def son_tarih_ayikla(metin: str, ref_key: str = "") -> str:
 
 
 def _tarih_obj_coz(raw: Any) -> Optional[datetime]:
+    """Çeşitli tarih metinlerini UTC datetime nesnesine dönüştürür."""
     if not raw:
         return None
     s = str(raw).strip()
@@ -1039,6 +1054,7 @@ def _tarih_obj_coz(raw: Any) -> Optional[datetime]:
 
 
 def kayit_suresi_doldu_mu(kayit: Dict[str, Any], bugun_key: str) -> bool:
+    """Kaydın son tarihine veya arşiv yaşına göre süresinin dolup dolmadığını denetler."""
     if not isinstance(kayit, dict):
         return True
     raw_son = str(kayit.get("son_tarih") or "").strip()
@@ -1107,6 +1123,7 @@ def kayit_olustur(
     indirim_orani: Optional[int] = None,
     kayit_zamani: str = "",
 ) -> Dict[str, Any]:
+    """Standart JSON şemasında doğrulanmış fırsat sözlüğü oluşturur."""
     temiz_baslik = metin_kirp(baslik, 180)
     zaman = kayit_zamani or simdi_utc_str()
     ef, yf, ir = fiyat_ve_indirim_ayikla(f"{temiz_baslik} {sart}")
@@ -1186,6 +1203,7 @@ def kayit_zenginlestir(kayit: Dict[str, Any]) -> bool:
 # 3. BOT / WAF ENGEL TESPİTİ, HTTP İNDİRİCİ VE PLAYWRIGHT
 # =============================================================================
 def gorunur_metin_uzunlugu(sayfa_html: str) -> int:
+    """HTML temizlendikten sonra kalan görünür metnin karakter uzunluğunu döndürür."""
     if not sayfa_html:
         return 0
     return len(html_temizle(sayfa_html))
@@ -1220,6 +1238,7 @@ def _bot_engeli_mi(sayfa_html: str) -> bool:
 
 
 def _icerik_coz(raw: bytes, headers: Any) -> str:
+    """Sıkıştırılmış HTTP gövdesini açıp doğru karakter kümesiyle metne çevirir."""
     encoding = ""
     if headers is not None:
         encoding = str(headers.get("Content-Encoding", "")).lower()
@@ -1257,7 +1276,7 @@ def _icerik_coz(raw: bytes, headers: Any) -> str:
 
 
 def html_indir(url: str, timeout: int = 22) -> Tuple[str, int, str]:
-    """(html, http_status, hata_mesaji) döndürür."""
+    """Standart urllib ile (html, http_status, hata_mesaji) döndürür."""
     son_hata = ""
     son_status = 0
     for deneme in range(2):
@@ -1330,14 +1349,26 @@ def curl_cffi_indir(url: str, timeout: int = 22) -> Tuple[str, int, str]:
 class TarayiciYoneticisi:
     """JS ağırlıklı ve yumuşak korumalı sayfalar için tembel (lazy) Playwright yöneticisi."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._pw = None
         self._browser = None
         self._context = None
         self._kullanilamaz = USE_PLAYWRIGHT == "off"
         self.denenen_urller: Set[str] = set()
 
+    @staticmethod
+    def _route_filtrele(route: Any) -> None:
+        """Hızı artırmak ve bant genişliğini korumak için görsel/font/medya isteklerini durdurur."""
+        try:
+            if route.request.resource_type in ("image", "media", "font"):
+                route.abort()
+            else:
+                route.continue_()
+        except Exception:
+            pass
+
     def _baslat(self) -> bool:
+        """İlk ihtiyaç anında Chromium başsız tarayıcı bağlamını başlatır."""
         if self._context is not None:
             return True
         if self._kullanilamaz:
@@ -1370,8 +1401,61 @@ class TarayiciYoneticisi:
             self._context.add_init_script(
                 "Object.defineProperty(navigator, 'webdriver', {get: () => undefined});"
             )
-            self._context.route(
-                "**/*",
+            self._context.route("**/*", self._route_filtrele)
+            print("[i] Başsız tarayıcı (Playwright) hazır.")
+            return True
+        except Exception as exc:
+            self._kullanilamaz = True
+            print(f"[!] Playwright başlatılamadı: {str(exc)[:140]}")
+            self.kapat()
+            return False
+
+    def html_getir(self, url: str, timeout_ms: int = 30000) -> str:
+        """Sayfayı Playwright ile yükler, lazy-load kartları tetikler ve HTML içeriğini döndürür."""
+        self.denenen_urller.add(url)
+        if not self._baslat() or self._context is None:
+            return ""
+        page = None
+        try:
+            page = self._context.new_page()
+            page.set_default_timeout(timeout_ms)
+            page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
+            try:
+                page.wait_for_load_state("networkidle", timeout=9000)
+            except Exception:
+                pass
+            # Lazy-load ile sonradan dolan kampanya/ürün kartlarını tetikle
+            try:
+                for _ in range(3):
+                    page.evaluate("window.scrollBy(0, Math.max(600, window.innerHeight * 0.9));")
+                    page.wait_for_timeout(700)
+                page.evaluate("window.scrollTo(0, 0);")
+                page.wait_for_timeout(400)
+            except Exception:
+                pass
+            return page.content() or ""
+        except Exception as exc:
+            print(f"[!] Playwright sayfa hatası ({url[:60]}): {str(exc)[:120]}")
+            return ""
+        finally:
+            if page is not None:
+                try:
+                    page.close()
+                except Exception:
+                    pass
+
+    def kapat(self) -> None:
+        """Açık Playwright bağlamını, tarayıcıyı ve sürücüyü güvenli şekilde kapatır."""
+        for nesne_adi, metot in (("_context", "close"), ("_browser", "close"), ("_pw", "stop")):
+            nesne = getattr(self, nesne_adi, None)
+            if nesne is not None:
+                try:
+                    getattr(nesne, metot)()
+                except Exception:
+                    pass
+                setattr(self, nesne_adi, None)
+
+
 def sayfa_getir(
     url: str,
     kaynak_adi: str,
@@ -1507,7 +1591,7 @@ def _kart_div_mi(attr_map: Dict[str, str]) -> bool:
 class KampanyaKartParser(HTMLParser):
     """Gerçek e-ticaret kampanya/ürün kartlarını, başlıklarını ve bağlantılarını yakalayan HTML ayrıştırıcı."""
 
-    def __init__(self, base_url: str):
+    def __init__(self, base_url: str) -> None:
         super().__init__(convert_charrefs=True)
         self.base_url = base_url
         self.kartlar: List[Dict[str, Any]] = []
@@ -1527,6 +1611,7 @@ class KampanyaKartParser(HTMLParser):
         self._govde_parcalar: List[str] = []
 
     def _attr_basliklari_cek(self, attr_map: Dict[str, str], kart_aciliyor: bool = False) -> List[str]:
+        """Özniteliklerde taşınan ürün/kampanya adlarını ayıklar."""
         bulunan: List[str] = []
         for ak in TITLE_STRICT_ATTR_KEYS:
             val = attr_map.get(ak, "").strip()
@@ -1540,6 +1625,7 @@ class KampanyaKartParser(HTMLParser):
         return bulunan
 
     def _kart_baslat(self, attr_map: Dict[str, str]) -> Dict[str, Any]:
+        """Yeni tespit edilen bir HTML kartı için toplama yapısını başlatır."""
         href = guvenli_link(attr_map.get("href", ""), self.base_url)
         if href and BAD_LINK_RE.search(href):
             href = ""
@@ -1822,9 +1908,11 @@ class KampanyaKartParser(HTMLParser):
                 link_obj["metinler"].append(s)
 
     def h1_metni(self) -> str:
+        """Sayfanın birleşik H1 başlık metnini döndürür."""
         return re.sub(r"\s+", " ", " ".join(self._h1_parcalar)).strip()
 
     def ana_metin(self) -> str:
+        """Ana içerik veya gövde metnini sade biçimde döndürür."""
         kaynak = self._main_parcalar if len(self._main_parcalar) >= 15 else self._govde_parcalar
         return re.sub(r"\s+", " ", " ".join(kaynak)).strip()
 
@@ -1887,7 +1975,7 @@ def _karttan_link_ve_baslik_sec(
     en_iyi_baslik = ""
     en_iyi_tip = ""
     en_iyi_puan = -999
-    gorulen: Set[str] = set()
+    gorulen: Set[Tuple[str, str]] = set()
 
     for tip, ham in adaylar:
         temiz = _baslik_temizle(ham) if tip != "slug" else ham.strip()
@@ -1918,6 +2006,7 @@ def _karttan_link_ve_baslik_sec(
 
 
 def _firsat_metni_mi(metin: str, kodlar: List[str]) -> bool:
+    """Metnin indirim/kampanya/kupon fırsatı sinyali taşıyıp taşımadığını kontrol eder."""
     norm = tr_norm(metin)
     if len(norm) < 14:
         return False
@@ -1938,6 +2027,7 @@ def json_ld_firsatlari_cikar(
     tur: str,
     bugun_key: str,
 ) -> List[Dict[str, Any]]:
+    """Sayfa içindeki JSON-LD Product/Offer/SaleEvent bloklarından fırsat çıkarır."""
     sonuclar: List[Dict[str, Any]] = []
     if not sayfa_html:
         return sonuclar
@@ -2250,9 +2340,8 @@ def kartlardan_firsat_olustur(
 # =============================================================================
 # 5. TEKİLLEŞTİRME (JACCARD BENZERLİK & MARKA İÇİ LİNK)
 # =============================================================================
-# 5. TEKİLLEŞTİRME (JACCARD BENZERLİK & LİNK)
-# =============================================================================
 def _jaccard_benzerlik(a: str, b: str) -> float:
+    """İki başlık arasındaki kelime kümesi Jaccard benzerlik oranını hesaplar."""
     sa = {w for w in tr_norm(a).split() if len(w) >= 2}
     sb = {w for w in tr_norm(b).split() if len(w) >= 2}
     if not sa or not sb:
@@ -2263,6 +2352,7 @@ def _jaccard_benzerlik(a: str, b: str) -> float:
 
 
 def _kayit_kalite_puani(k: Dict[str, Any]) -> int:
+    """Mükerrer kayıtlardan en zengin alanlara sahip olanı seçmek için puan verir."""
     puan = 0
     if k.get("olasi_kodlar"):
         puan += 10
@@ -2280,6 +2370,7 @@ def _kayit_kalite_puani(k: Dict[str, Any]) -> int:
 
 
 def tekillestir(kayitlar: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Marka içi özel link ve başlık benzerliğine göre mükerrer fırsatları eler."""
     benzersiz: List[Dict[str, Any]] = []
     liste_urlleri = _liste_sayfasi_urlleri()
     for aday in kayitlar:
@@ -2335,6 +2426,7 @@ def tekillestir(kayitlar: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 # 6. OPSİYONEL YAPAY ZEKA (AI) KATMANI (Anahtar yoksa otomatik atlanır)
 # =============================================================================
 def aktif_ai_saglayicisi() -> str:
+    """Tanımlı API anahtarına göre aktif AI sağlayıcısını ('gemini', 'openai' veya '') döndürür."""
     if GEMINI_API_KEY:
         return "gemini"
     if AI_API_KEY:
@@ -2343,6 +2435,7 @@ def aktif_ai_saglayicisi() -> str:
 
 
 def json_blok_ayikla(metin: str) -> Any:
+    """AI yanıtındaki markdown kod çitlerini temizleyip JSON nesnesini ayrıştırır."""
     if not metin:
         return None
     temiz = str(metin).strip()
@@ -2364,6 +2457,7 @@ def json_blok_ayikla(metin: str) -> Any:
 
 
 def _ai_istek_gonder(prompt: str, system_prompt: str) -> str:
+    """Gemini veya OpenAI uyumlu uç noktaya JSON çıktılı istek gönderir."""
     saglayici = aktif_ai_saglayicisi()
     if not saglayici:
         return ""
@@ -2426,6 +2520,7 @@ def ai_sayfadan_firsatlari_cikar(
     sayfa_tipi: str,
     tur: str,
 ) -> Optional[List[Dict[str, Any]]]:
+    """AI sağlayıcı tanımlıysa sayfa metninden doğrulanmış fırsatları çıkarır."""
     if not aktif_ai_saglayicisi():
         return None
     metin = yapisik_metin_duzelt(html_temizle(sayfa_html))[:24000]
@@ -2563,6 +2658,7 @@ def ai_editor_ile_iyilestir(kayitlar: List[Dict[str, Any]]) -> List[Dict[str, An
 # 7. DOSYA İŞLEMLERİ, TEMİZLİK VE TELEGRAM ÖZETİ
 # =============================================================================
 def json_yukle(dosya_yolu: str) -> List[Dict[str, Any]]:
+    """JSON dizisi dosyasını güvenli biçimde okur; hata durumunda boş liste döndürür."""
     if not os.path.exists(dosya_yolu):
         return []
     try:
@@ -2576,6 +2672,7 @@ def json_yukle(dosya_yolu: str) -> List[Dict[str, Any]]:
 
 
 def atomik_json_kaydet(dosya_yolu: str, veri: List[Dict[str, Any]]) -> None:
+    """Veriyi geçici dosyaya yazıp os.replace ile atomik olarak kaydeder."""
     dizin = os.path.dirname(os.path.abspath(dosya_yolu)) or "."
     fd, tmp_yol = tempfile.mkstemp(prefix=".tmp_", suffix=".json", dir=dizin)
     try:
@@ -2661,10 +2758,12 @@ def arsiv_ile_birlestir(
 
 
 def _tg_kacis(val: Any) -> str:
+    """Telegram HTML parse_mode için metni güvenli hale getirir."""
     return html.escape(str(val or ""), quote=True)
 
 
 def telegram_ozet_gonder(toplam_aktif: int, yeni_kayitlar: List[Dict[str, Any]]) -> None:
+    """Token ve Chat ID tanımlıysa yeni fırsatlar için tek günlük Telegram özeti yollar."""
     if not TELEGRAM_BOT_TOKEN or not TELEGRAM_CHAT_ID:
         return
     if not yeni_kayitlar and not TELEGRAM_BOS_OZET:
@@ -2821,6 +2920,7 @@ def web_sitesi_tara(
 
 
 def main() -> None:
+    """Komut satırı parametrelerini işler, tarama/temizlik/kayıt/Telegram akışını yönetir."""
     parser = argparse.ArgumentParser(description="İndirim Avcısı Seçili 12 Site Botu")
     parser.add_argument("--temizle", action="store_true", help="Yalnızca süresi dolan kayıtları temizle")
     parser.add_argument("--test", action="store_true", help="Kaydetmeden ve Telegram atmadan test et")
