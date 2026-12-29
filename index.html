@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FırsatRadar • İndirim &amp; Kampanya Takip</title>
-    <!-- Modern Tipografi: Plus Jakarta Sans + JetBrains Mono (Kodlar için) -->
+    <title>FırsatRadar • Günlük İndirim &amp; Kupon Rehberi</title>
+    <!-- Modern, yumuşak ve okunaklı tipografi: Plus Jakarta Sans + JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -20,78 +20,105 @@
                         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
                     },
                     boxShadow: {
-                        'soft': '0 4px 24px -6px rgba(15, 23, 42, 0.08)',
-                        'glow': '0 8px 30px -6px rgba(99, 102, 241, 0.35)',
+                        'blush': '0 10px 30px -10px rgba(236, 72, 153, 0.16), 0 4px 12px -4px rgba(244, 63, 94, 0.08)',
+                        'blush-lg': '0 18px 40px -12px rgba(236, 72, 153, 0.24), 0 6px 18px -6px rgba(192, 38, 211, 0.12)',
+                        'candy': '0 10px 24px -6px rgba(236, 72, 153, 0.42)',
                     }
                 }
             }
         };
     </script>
     <style>
-        /* Yatay kaydırma çubuğunu kategori şeridinde gizle */
+        /* Kategori şeridindeki yatay kaydırma çubuğunu gizle */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        /* Hafif modern arka plan ışık dokusu */
-        .ambient-bg {
+        /* Parlak, canlı ve yumuşak geçişli arka plan ışıkları */
+        .radiant-bg {
+            background-color: #FFF7FA;
             background-image:
-                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.10) 0px, transparent 48%),
-                radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.08) 0px, transparent 45%),
-                radial-gradient(at 50% 100%, rgba(139, 92, 246, 0.06) 0px, transparent 50%);
+                radial-gradient(circle at 8% 0%, rgba(255, 115, 179, 0.26) 0%, transparent 42%),
+                radial-gradient(circle at 92% 4%, rgba(255, 168, 128, 0.26) 0%, transparent 38%),
+                radial-gradient(circle at 52% 46%, rgba(216, 180, 254, 0.20) 0%, transparent 48%),
+                radial-gradient(circle at 12% 96%, rgba(253, 164, 175, 0.20) 0%, transparent 42%),
+                radial-gradient(circle at 90% 94%, rgba(244, 114, 182, 0.18) 0%, transparent 40%);
         }
-        .dark .ambient-bg {
+        .dark .radiant-bg {
+            background-color: #160A17;
             background-image:
-                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.18) 0px, transparent 45%),
-                radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.10) 0px, transparent 42%),
-                radial-gradient(at 50% 100%, rgba(139, 92, 246, 0.10) 0px, transparent 50%);
+                radial-gradient(circle at 10% 0%, rgba(236, 72, 153, 0.28) 0%, transparent 44%),
+                radial-gradient(circle at 92% 6%, rgba(249, 115, 22, 0.16) 0%, transparent 38%),
+                radial-gradient(circle at 55% 55%, rgba(168, 85, 247, 0.20) 0%, transparent 48%);
+        }
+
+        /* Kupon bileti için yumuşak kesik kenar hissi */
+        .ticket-strip {
+            background-image: linear-gradient(120deg, rgba(255, 241, 247, 0.95) 0%, rgba(255, 247, 237, 0.95) 55%, rgba(250, 240, 255, 0.95) 100%);
+        }
+        .dark .ticket-strip {
+            background-image: linear-gradient(120deg, rgba(80, 17, 50, 0.55) 0%, rgba(76, 29, 78, 0.45) 100%);
+        }
+
+        /* Kalp ve etkileşim animasyonu */
+        @keyframes pop {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.28); }
+            100% { transform: scale(1); }
+        }
+        .heart-pop {
+            animation: pop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         /* Yükleme iskeleti shimmer animasyonu */
         @keyframes shimmer {
-            0% { background-position: -400px 0; }
-            100% { background-position: 400px 0; }
+            0% { background-position: -420px 0; }
+            100% { background-position: 420px 0; }
         }
         .skeleton {
-            background: linear-gradient(90deg, rgba(148,163,184,0.12) 25%, rgba(148,163,184,0.24) 50%, rgba(148,163,184,0.12) 75%);
-            background-size: 800px 100%;
-            animation: shimmer 1.4s infinite linear;
+            background: linear-gradient(90deg, rgba(244,114,182,0.10) 25%, rgba(244,114,182,0.22) 50%, rgba(244,114,182,0.10) 75%);
+            background-size: 840px 100%;
+            animation: shimmer 1.35s infinite linear;
+        }
+        .dark .skeleton {
+            background: linear-gradient(90deg, rgba(244,114,182,0.08) 25%, rgba(244,114,182,0.18) 50%, rgba(244,114,182,0.08) 75%);
+            background-size: 840px 100%;
+            animation: shimmer 1.35s infinite linear;
         }
     </style>
 </head>
-<body class="bg-[#F5F7FB] dark:bg-[#09090D] text-slate-900 dark:text-zinc-100 font-sans antialiased overflow-x-hidden min-h-screen ambient-bg transition-colors duration-300">
+<body class="radiant-bg text-slate-800 dark:text-pink-50 font-sans antialiased overflow-x-hidden min-h-screen transition-colors duration-300">
 
-    <!-- Üst Sabit Glass Header -->
-    <header class="sticky top-0 z-40 bg-white/80 dark:bg-[#0D0D14]/80 backdrop-blur-xl border-b border-slate-200/70 dark:border-zinc-800/80">
+    <!-- Sade & Şık Sabit Üst Bar -->
+    <header class="sticky top-0 z-40 bg-white/80 dark:bg-[#1C0D1D]/80 backdrop-blur-xl border-b border-pink-100/90 dark:border-pink-900/40">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-            <!-- Marka Alanı -->
+            <!-- Marka Logosu -->
             <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-purple-600 text-white flex items-center justify-center shadow-glow shrink-0">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-pink-500 via-rose-500 to-fuchsia-600 text-white flex items-center justify-center shadow-candy shrink-0">
                     <span id="brand-icon" class="w-5 h-5 flex items-center justify-center"></span>
                 </div>
                 <div class="min-w-0">
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white truncate">FırsatRadar</h1>
-                        <!-- Canlı / Demo Durum Rozeti -->
-                        <span id="status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 border border-slate-200/70 dark:border-zinc-700/70 shrink-0">
-                            <span id="status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-pink-600 via-rose-500 to-fuchsia-600 dark:from-pink-300 dark:via-rose-300 dark:to-fuchsia-300 bg-clip-text text-transparent truncate">FırsatRadar</h1>
+                        <span id="status-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-pink-50 dark:bg-pink-500/15 text-pink-600 dark:text-pink-200 border border-pink-200/70 dark:border-pink-500/25 shrink-0">
+                            <span id="status-dot" class="w-2 h-2 rounded-full bg-pink-400"></span>
                             <span id="status-text">Yükleniyor</span>
                         </span>
                     </div>
-                    <p class="text-[11px] text-slate-500 dark:text-zinc-400 truncate">12 seçili site • Her gün 12:00 tarama • 00:00 süre temizliği</p>
+                    <p class="text-[11px] sm:text-xs font-medium text-rose-500/80 dark:text-pink-200/70 truncate">Günün en güzel indirimleri ve kuponları</p>
                 </div>
             </div>
 
             <!-- Sağ Aksiyon Butonları -->
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <button id="refresh-btn" type="button" title="Fırsatları yenile" aria-label="Fırsatları yenile" class="w-10 h-10 rounded-xl bg-slate-100/90 dark:bg-zinc-800/90 hover:bg-slate-200/90 dark:hover:bg-zinc-700/90 border border-slate-200/60 dark:border-zinc-700/60 flex items-center justify-center text-slate-600 dark:text-zinc-300 transition active:scale-95">
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="refresh-btn" type="button" title="Yenile" aria-label="Fırsatları yenile" class="w-10 h-10 rounded-full bg-white dark:bg-white/10 hover:bg-pink-50 dark:hover:bg-pink-500/20 border border-pink-200/80 dark:border-pink-400/20 flex items-center justify-center text-pink-600 dark:text-pink-200 shadow-sm transition active:scale-95">
                     <span id="refresh-icon" class="w-4 h-4 flex items-center justify-center"></span>
                 </button>
-                <button id="theme-btn" type="button" title="Temayı değiştir" aria-label="Temayı değiştir" class="w-10 h-10 rounded-xl bg-slate-100/90 dark:bg-zinc-800/90 hover:bg-slate-200/90 dark:hover:bg-zinc-700/90 border border-slate-200/60 dark:border-zinc-700/60 flex items-center justify-center text-slate-600 dark:text-zinc-300 transition active:scale-95">
+                <button id="theme-btn" type="button" title="Görünümü değiştir" aria-label="Görünümü değiştir" class="w-10 h-10 rounded-full bg-white dark:bg-white/10 hover:bg-pink-50 dark:hover:bg-pink-500/20 border border-pink-200/80 dark:border-pink-400/20 flex items-center justify-center text-pink-600 dark:text-pink-200 shadow-sm transition active:scale-95">
                     <span id="theme-icon" class="w-4 h-4 flex items-center justify-center"></span>
                 </button>
-                <button id="open-add-desktop" type="button" class="hidden sm:inline-flex items-center gap-2 px-4 h-10 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-sm font-semibold shadow-glow transition active:scale-95">
+                <button id="open-add-desktop" type="button" class="hidden sm:inline-flex items-center gap-2 px-5 h-10 rounded-full bg-gradient-to-r from-pink-500 via-rose-500 to-fuchsia-600 hover:from-pink-400 hover:via-rose-400 hover:to-fuchsia-500 text-white text-sm font-bold shadow-candy transition active:scale-95">
                     <span id="add-icon-desktop" class="w-4 h-4 flex items-center justify-center"></span>
-                    <span>Fırsat Öner</span>
+                    <span>Fırsat Paylaş</span>
                 </button>
             </div>
         </div>
@@ -100,209 +127,214 @@
     <!-- Ana İçerik -->
     <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-28 sm:pb-16 space-y-5">
 
-        <!-- Özet İstatistik Kartları -->
-        <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div class="rounded-2xl bg-white/85 dark:bg-zinc-900/70 border border-slate-200/70 dark:border-zinc-800/80 p-3.5 shadow-soft backdrop-blur-sm">
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-zinc-400">Aktif Fırsat</span>
-                    <span id="stat-icon-total" class="w-7 h-7 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center"></span>
+        <!-- Canlı & Ferah Karşılama Alanı -->
+        <section class="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-pink-500 via-rose-500 to-fuchsia-600 p-5 sm:p-7 text-white shadow-blush-lg">
+            <!-- Dekoratif parlak ışık daireleri -->
+            <div class="pointer-events-none absolute -top-14 -right-10 w-44 h-44 rounded-full bg-amber-300/35 blur-2xl"></div>
+            <div class="pointer-events-none absolute -bottom-16 -left-10 w-48 h-48 rounded-full bg-fuchsia-300/30 blur-2xl"></div>
+
+            <div class="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div class="space-y-1.5 max-w-lg">
+                    <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">Keyifli alışverişin en parlak fırsatları ✨</h2>
+                    <p class="text-xs sm:text-sm text-pink-50/95 font-medium">Favori markalarındaki güncel indirimleri ve kupon kodlarını tek dokunuşla yakala.</p>
                 </div>
-                <p id="stat-total" class="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">-</p>
-            </div>
-            <div class="rounded-2xl bg-white/85 dark:bg-zinc-900/70 border border-slate-200/70 dark:border-zinc-800/80 p-3.5 shadow-soft backdrop-blur-sm">
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-zinc-400">Kupon Kodu</span>
-                    <span id="stat-icon-codes" class="w-7 h-7 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"></span>
+
+                <!-- Sade ve Canlı Özet Rozetleri -->
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <div class="px-3.5 py-2 rounded-2xl bg-white/20 backdrop-blur-md border border-white/25 flex items-center gap-2">
+                        <span id="stat-icon-total" class="w-4 h-4 flex items-center justify-center text-amber-200"></span>
+                        <div class="leading-none">
+                            <span id="stat-total" class="text-base font-extrabold">-</span>
+                            <span class="block text-[10px] font-semibold text-pink-50/90 mt-0.5">Fırsat</span>
+                        </div>
+                    </div>
+                    <div class="px-3.5 py-2 rounded-2xl bg-white/20 backdrop-blur-md border border-white/25 flex items-center gap-2">
+                        <span id="stat-icon-codes" class="w-4 h-4 flex items-center justify-center text-emerald-200"></span>
+                        <div class="leading-none">
+                            <span id="stat-codes" class="text-base font-extrabold">-</span>
+                            <span class="block text-[10px] font-semibold text-pink-50/90 mt-0.5">Kupon Kodu</span>
+                        </div>
+                    </div>
+                    <div class="px-3.5 py-2 rounded-2xl bg-white/20 backdrop-blur-md border border-white/25 flex items-center gap-2">
+                        <span id="stat-icon-soon" class="w-4 h-4 flex items-center justify-center text-rose-100"></span>
+                        <div class="leading-none">
+                            <span id="stat-soon" class="text-base font-extrabold">-</span>
+                            <span class="block text-[10px] font-semibold text-pink-50/90 mt-0.5">Son Günler</span>
+                        </div>
+                    </div>
                 </div>
-                <p id="stat-codes" class="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">-</p>
-            </div>
-            <div class="rounded-2xl bg-white/85 dark:bg-zinc-900/70 border border-slate-200/70 dark:border-zinc-800/80 p-3.5 shadow-soft backdrop-blur-sm">
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-zinc-400">Yakında Biten</span>
-                    <span id="stat-icon-soon" class="w-7 h-7 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center"></span>
-                </div>
-                <p id="stat-soon" class="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">-</p>
-            </div>
-            <div class="rounded-2xl bg-white/85 dark:bg-zinc-900/70 border border-slate-200/70 dark:border-zinc-800/80 p-3.5 shadow-soft backdrop-blur-sm">
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-zinc-400">Takip Edilen</span>
-                    <span id="stat-icon-sites" class="w-7 h-7 rounded-xl bg-violet-50 dark:bg-violet-500/15 text-violet-600 dark:text-violet-400 flex items-center justify-center"></span>
-                </div>
-                <p class="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">12 <span class="text-xs font-semibold text-slate-400 dark:text-zinc-500">site</span></p>
             </div>
         </section>
 
-        <!-- Canlı Bağlantı Uyarısı (Sadece hata / demo durumunda açılır) -->
-        <div id="demo-banner" class="hidden rounded-2xl bg-amber-50/90 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-800/60 px-4 py-3 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 text-xs sm:text-sm text-amber-800 dark:text-amber-200 min-w-0">
+        <!-- Örnek Liste Uyarısı (Yalnızca bağlantı kurulamazsa açılır) -->
+        <div id="demo-banner" class="hidden rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-700/50 px-4 py-3 flex items-center justify-between gap-3 shadow-sm">
+            <div class="flex items-center gap-2.5 text-xs sm:text-sm font-medium text-amber-800 dark:text-amber-200 min-w-0">
                 <span id="banner-info-icon" class="w-4 h-4 shrink-0 flex items-center justify-center"></span>
-                <span class="truncate sm:whitespace-normal">Canlı veriye şu an ulaşılamadı; arayüzü test etmeniz için örnek fırsatlar gösteriliyor.</span>
+                <span>Şu an örnek fırsatlar gösteriliyor. Güncel liste için tekrar deneyebilirsin.</span>
             </div>
-            <button id="banner-retry-btn" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold shrink-0 transition active:scale-95">Tekrar Dene</button>
+            <button id="banner-retry-btn" type="button" class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white text-xs font-bold shrink-0 transition active:scale-95">Tekrar Dene</button>
         </div>
 
-        <!-- Arama, Sıralama ve Filtre Araç Çubuğu -->
-        <section class="rounded-2xl bg-white/85 dark:bg-zinc-900/75 border border-slate-200/70 dark:border-zinc-800/80 p-3 sm:p-4 shadow-soft backdrop-blur-sm space-y-3">
+        <!-- Kolay Arama ve Filtreleme Çubuğu -->
+        <section class="rounded-[26px] bg-white/90 dark:bg-[#241126]/85 border border-pink-100 dark:border-pink-800/35 p-3.5 sm:p-4 shadow-blush backdrop-blur-md space-y-3.5">
+            <!-- Büyük, Ferah Arama Kutusu -->
             <div class="flex flex-col sm:flex-row gap-2.5">
-                <!-- Arama Kutusu -->
                 <div class="relative flex-1">
-                    <span id="search-icon" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-zinc-500 pointer-events-none flex items-center justify-center"></span>
-                    <input id="search-input" type="text" placeholder="Mağaza, kampanya, ürün veya kupon kodu ara..." class="w-full h-11 pl-10 pr-9 rounded-xl bg-slate-100/90 dark:bg-zinc-800/80 border border-transparent focus:border-indigo-500/60 focus:bg-white dark:focus:bg-zinc-900 text-sm outline-none transition placeholder:text-slate-400 dark:placeholder:text-zinc-500">
-                    <button id="search-clear" type="button" aria-label="Aramayı temizle" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-200/70 dark:hover:bg-zinc-700/70 items-center justify-center transition">
+                    <span id="search-icon" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-pink-400 dark:text-pink-300 pointer-events-none flex items-center justify-center"></span>
+                    <input id="search-input" type="text" placeholder="Marka, ürün veya indirim kodu ara..." class="w-full h-12 pl-11 pr-10 rounded-full bg-pink-50/70 dark:bg-white/10 border border-pink-200/70 dark:border-pink-400/20 focus:border-pink-400 focus:ring-4 focus:ring-pink-200/60 dark:focus:ring-pink-500/20 focus:bg-white dark:focus:bg-[#2D1630] text-sm font-medium outline-none transition placeholder:text-rose-300 dark:placeholder:text-pink-200/45">
+                    <button id="search-clear" type="button" aria-label="Aramayı temizle" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full text-pink-400 hover:text-pink-600 dark:hover:text-pink-100 hover:bg-pink-100 dark:hover:bg-pink-500/25 items-center justify-center transition">
                         <span id="search-clear-icon" class="w-3.5 h-3.5 flex items-center justify-center"></span>
                     </button>
                 </div>
 
-                <!-- Sadece Kodlu & Sıralama -->
                 <div class="flex items-center gap-2 shrink-0">
-                    <button id="code-only-btn" type="button" aria-pressed="false" class="h-11 px-3.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800/80 text-slate-700 dark:text-zinc-300 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition active:scale-95">
+                    <button id="code-only-btn" type="button" aria-pressed="false" class="h-12 px-4 rounded-full border border-pink-200 dark:border-pink-400/25 bg-white dark:bg-white/10 text-pink-700 dark:text-pink-200 hover:bg-pink-50 dark:hover:bg-pink-500/20 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition active:scale-95">
                         <span id="code-only-icon" class="w-4 h-4 flex items-center justify-center"></span>
                         <span>Kodlu</span>
                     </button>
-                    <select id="sort-select" aria-label="Sıralama ölçütü" class="h-11 px-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800/80 text-slate-700 dark:text-zinc-200 text-xs sm:text-sm font-semibold outline-none focus:border-indigo-500/60 transition cursor-pointer">
-                        <option value="newest">En Yeni</option>
-                        <option value="expiring">Bitişi Yaklaşan</option>
-                        <option value="popular">En Çok Onaylanan</option>
+                    <select id="sort-select" aria-label="Sıralama" class="h-12 px-4 rounded-full border border-pink-200 dark:border-pink-400/25 bg-white dark:bg-white/10 text-pink-700 dark:text-pink-100 text-xs sm:text-sm font-bold outline-none focus:border-pink-400 focus:ring-4 focus:ring-pink-200/60 transition cursor-pointer">
+                        <option value="newest" class="text-slate-800">En Yeni</option>
+                        <option value="expiring" class="text-slate-800">Bitişi Yakın</option>
+                        <option value="popular" class="text-slate-800">En Sevilen</option>
                     </select>
                 </div>
             </div>
 
-            <!-- Yatay Kaydırılabilir Kategori Sekmeleri -->
+            <!-- Renkli ve Tek Tıkla Kategori Seçimi -->
             <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-0.5 pb-0.5"></div>
         </section>
 
-        <!-- Liste Bilgi Satırı -->
-        <div class="flex items-center justify-between flex-wrap gap-2 px-1 text-xs text-slate-500 dark:text-zinc-400">
-            <span id="result-count" class="font-medium">Fırsatlar hazırlanıyor...</span>
-            <span id="last-sync-text" class="text-[11px]">Otomatik güncel veri kontrolü</span>
+        <!-- Minimal Liste Sayacı -->
+        <div class="flex items-center justify-between gap-2 px-2">
+            <span id="result-count" class="text-xs sm:text-sm font-bold text-rose-700/85 dark:text-pink-200/90">Fırsatlar hazırlanıyor...</span>
+            <button id="quick-clear-btn" type="button" class="hidden text-xs font-bold text-pink-600 dark:text-pink-300 hover:underline">Filtreyi Temizle</button>
         </div>
 
         <!-- Fırsat Kartları Izgarası -->
-        <section id="coupon-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></section>
+        <section id="coupon-list" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5"></section>
 
         <!-- Boş Sonuç Durumu -->
-        <div id="empty-state" class="hidden rounded-3xl bg-white/80 dark:bg-zinc-900/65 border border-slate-200/70 dark:border-zinc-800/80 p-10 text-center shadow-soft">
-            <div id="empty-icon" class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-500 flex items-center justify-center"></div>
-            <h3 class="text-base font-bold text-slate-900 dark:text-white">Eşleşen aktif fırsat bulunamadı</h3>
-            <p class="text-sm text-slate-500 dark:text-zinc-400 mt-1 max-w-sm mx-auto">Farklı bir arama kelimesi deneyin veya filtreleri temizleyerek tüm güncel kampanyaları görün.</p>
-            <button id="reset-filters-btn" type="button" class="mt-5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-glow transition active:scale-95">Filtreleri Temizle</button>
+        <div id="empty-state" class="hidden rounded-[28px] bg-white/90 dark:bg-[#241126]/85 border border-pink-100 dark:border-pink-800/35 p-10 text-center shadow-blush">
+            <div id="empty-icon" class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-pink-100 to-rose-100 dark:from-pink-500/20 dark:to-fuchsia-500/20 text-pink-500 flex items-center justify-center shadow-inner"></div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-800 dark:text-white">Burada şimdilik fırsat yok</h3>
+            <p class="text-sm text-slate-500 dark:text-pink-200/70 mt-1 max-w-sm mx-auto">Farklı bir kelime arayabilir ya da tüm güncel kampanyalara geri dönebilirsin.</p>
+            <button id="reset-filters-btn" type="button" class="mt-5 px-6 py-3 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-white text-sm font-bold shadow-candy transition active:scale-95">Tüm Fırsatları Göster</button>
         </div>
 
-        <!-- Alt Bilgi -->
-        <footer class="pt-6 text-center text-xs text-slate-400 dark:text-zinc-500 space-y-1">
-            <p>Takip edilen siteler: Teknosa • Vatan • Amazon Depo • Hepsiburada • N11 • Pazarama • Decathlon • Boyner • Columbia</p>
-            <p>Bitiş tarihi geçen kampanyalar sitede anında gizlenir ve her gece 00:00 TSİ'de arşivden temizlenir.</p>
+        <!-- Sade ve Sıcak Alt Bilgi -->
+        <footer class="pt-6 text-center text-xs font-medium text-rose-400 dark:text-pink-300/60">
+            <p>Keyifli ve avantajlı alışverişler dileriz 💖</p>
         </footer>
     </main>
 
-    <!-- Mobil Sabit Fırsat Öner Butonu -->
-    <button id="open-add-mobile" type="button" aria-label="Yeni fırsat öner" class="sm:hidden fixed bottom-5 right-5 z-40 w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-glow flex items-center justify-center transition active:scale-90">
-        <span id="add-icon-mobile" class="w-6 h-6 flex items-center justify-center"></span>
+    <!-- Mobil Sabit Fırsat Paylaş Butonu -->
+    <button id="open-add-mobile" type="button" aria-label="Yeni fırsat paylaş" class="sm:hidden fixed bottom-5 right-5 z-40 h-14 px-5 rounded-full bg-gradient-to-r from-pink-500 via-rose-500 to-fuchsia-600 text-white shadow-candy flex items-center gap-2 font-bold text-sm transition active:scale-90">
+        <span id="add-icon-mobile" class="w-5 h-5 flex items-center justify-center"></span>
+        <span>Paylaş</span>
     </button>
 
-    <!-- Yeni Fırsat Öner Modalı -->
-    <div id="add-modal" class="hidden fixed inset-0 z-50 items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-0 sm:p-4">
-        <div class="w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#111117] border border-slate-200/80 dark:border-zinc-800 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
-            <!-- Modal Başlığı -->
-            <div class="px-5 py-4 border-b border-slate-200/70 dark:border-zinc-800 flex items-center justify-between shrink-0">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-                        <span id="modal-header-icon" class="w-4 h-4 flex items-center justify-center"></span>
+    <!-- Yeni Fırsat Paylaşma Penceresi -->
+    <div id="add-modal" class="hidden fixed inset-0 z-50 items-end sm:items-center justify-center bg-rose-950/45 backdrop-blur-sm p-0 sm:p-4">
+        <div class="w-full sm:max-w-lg rounded-t-[30px] sm:rounded-[30px] bg-white dark:bg-[#211024] border border-pink-100 dark:border-pink-800/40 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+            <!-- Pencere Başlığı -->
+            <div class="px-5 py-4 bg-gradient-to-r from-pink-50 via-rose-50 to-fuchsia-50 dark:from-pink-950/50 dark:to-fuchsia-950/50 border-b border-pink-100 dark:border-pink-800/40 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-500 to-fuchsia-600 text-white flex items-center justify-center shadow-sm">
+                        <span id="modal-header-icon" class="w-5 h-5 flex items-center justify-center"></span>
                     </div>
                     <div>
-                        <h2 class="text-base font-bold text-slate-900 dark:text-white">Yeni Fırsat Öner</h2>
-                        <p class="text-[11px] text-slate-500 dark:text-zinc-400">Onaylandığında tüm kullanıcılarda yayınlanır</p>
+                        <h2 class="text-base font-extrabold text-slate-800 dark:text-white">Bir Fırsat Paylaş</h2>
+                        <p class="text-[11px] font-medium text-rose-500 dark:text-pink-200/75">Güzel bir indirim bulduysan bizimle paylaş!</p>
                     </div>
                 </div>
-                <button id="close-modal-btn" type="button" aria-label="Kapat" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-500 dark:text-zinc-400 flex items-center justify-center transition">
+                <button id="close-modal-btn" type="button" aria-label="Kapat" class="w-9 h-9 rounded-full bg-white/90 dark:bg-white/10 hover:bg-pink-100 dark:hover:bg-pink-500/25 text-pink-500 dark:text-pink-200 flex items-center justify-center transition">
                     <span id="modal-close-icon" class="w-4 h-4 flex items-center justify-center"></span>
                 </button>
             </div>
 
-            <!-- Form İçeriği -->
+            <!-- Form Alanı -->
             <div class="p-5 overflow-y-auto">
                 <div id="add-form-container">
                     <form id="add-coupon-form" class="space-y-3.5" novalidate>
-                        <div id="form-error" class="hidden rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:text-rose-300"></div>
+                        <div id="form-error" class="hidden rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-700/50 px-4 py-2.5 text-xs font-semibold text-rose-600 dark:text-rose-200"></div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label for="new-source" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-zinc-300">Mağaza / Site <span class="text-rose-500">*</span></label>
-                                <input id="new-source" required type="text" maxlength="60" placeholder="Örn: Teknosa" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-zinc-800/90 border border-transparent focus:border-indigo-500/60 focus:bg-white dark:focus:bg-zinc-900 text-sm outline-none transition">
+                                <label for="new-source" class="block text-xs font-bold mb-1.5 text-slate-700 dark:text-pink-100">Mağaza <span class="text-rose-500">*</span></label>
+                                <input id="new-source" required type="text" maxlength="60" placeholder="Örn: Boyner" class="w-full h-11 px-4 rounded-2xl bg-pink-50/70 dark:bg-white/10 border border-pink-200/70 dark:border-pink-400/20 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 dark:focus:ring-pink-500/20 focus:bg-white dark:focus:bg-[#2C1530] text-sm outline-none transition">
                             </div>
                             <div>
-                                <label for="new-category" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-zinc-300">Kategori</label>
-                                <select id="new-category" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-zinc-800/90 border border-transparent focus:border-indigo-500/60 focus:bg-white dark:focus:bg-zinc-900 text-sm outline-none transition cursor-pointer">
-                                    <option value="teknoloji">Teknoloji</option>
-                                    <option value="pazaryeri">Pazaryeri &amp; Kupon</option>
-                                    <option value="giyim">Giyim</option>
-                                    <option value="spor">Spor &amp; Outdoor</option>
+                                <label for="new-category" class="block text-xs font-bold mb-1.5 text-slate-700 dark:text-pink-100">Kategori</label>
+                                <select id="new-category" class="w-full h-11 px-4 rounded-2xl bg-pink-50/70 dark:bg-white/10 border border-pink-200/70 dark:border-pink-400/20 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 dark:focus:ring-pink-500/20 focus:bg-white dark:focus:bg-[#2C1530] text-sm outline-none transition cursor-pointer">
+                                    <option value="giyim" class="text-slate-800">Giyim</option>
+                                    <option value="pazaryeri" class="text-slate-800">Pazaryeri</option>
+                                    <option value="spor" class="text-slate-800">Spor &amp; Outdoor</option>
+                                    <option value="teknoloji" class="text-slate-800">Teknoloji</option>
                                 </select>
                             </div>
                         </div>
 
                         <div>
-                            <label for="new-title" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-zinc-300">Kampanya Başlığı <span class="text-rose-500">*</span></label>
-                            <input id="new-title" required type="text" maxlength="160" placeholder="Örn: 2.000 TL ve üzeri kulaklıklarda 300 TL indirim" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-zinc-800/90 border border-transparent focus:border-indigo-500/60 focus:bg-white dark:focus:bg-zinc-900 text-sm outline-none transition">
+                            <label for="new-title" class="block text-xs font-bold mb-1.5 text-slate-700 dark:text-pink-100">Kampanya Başlığı <span class="text-rose-500">*</span></label>
+                            <input id="new-title" required type="text" maxlength="160" placeholder="Örn: Seçili ürünlerde sepette ek %20 indirim" class="w-full h-11 px-4 rounded-2xl bg-pink-50/70 dark:bg-white/10 border border-pink-200/70 dark:border-pink-400/20 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 dark:focus:ring-pink-500/20 focus:bg-white dark:focus:bg-[#2C1530] text-sm outline-none transition">
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label for="new-code" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-zinc-300">İndirim Kodu (Opsiyonel)</label>
-                                <input id="new-code" type="text" maxlength="32" placeholder="Örn: ILK300" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-zinc-800/90 border border-transparent focus:border-indigo-500/60 focus:bg-white dark:focus:bg-zinc-900 text-sm font-mono uppercase outline-none transition">
+                                <label for="new-code" class="block text-xs font-bold mb-1.5 text-slate-700 dark:text-pink-100">İndirim Kodu (İsteğe Bağlı)</label>
+                                <input id="new-code" type="text" maxlength="32" placeholder="Örn: BAHAR20" class="w-full h-11 px-4 rounded-2xl bg-pink-50/70 dark:bg-white/10 border border-pink-200/70 dark:border-pink-400/20 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 dark:focus:ring-pink-500/20 focus:bg-white dark:focus:bg-[#2C1530] text-sm font-mono uppercase outline-none transition">
                             </div>
                             <div>
-                                <label for="new-end-date" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-zinc-300">Bitiş Tarihi <span class="text-rose-500">*</span></label>
-                                <input id="new-end-date" required type="date" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-zinc-800/90 border border-transparent focus:border-indigo-500/60 focus:bg-white dark:focus:bg-zinc-900 text-sm outline-none transition">
+                                <label for="new-end-date" class="block text-xs font-bold mb-1.5 text-slate-700 dark:text-pink-100">Son Gün <span class="text-rose-500">*</span></label>
+                                <input id="new-end-date" required type="date" class="w-full h-11 px-4 rounded-2xl bg-pink-50/70 dark:bg-white/10 border border-pink-200/70 dark:border-pink-400/20 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 dark:focus:ring-pink-500/20 focus:bg-white dark:focus:bg-[#2C1530] text-sm outline-none transition">
                             </div>
                         </div>
-                        <p class="text-[11px] text-slate-400 dark:text-zinc-500 -mt-1.5">Seçtiğiniz günün bitiminde (ertesi gün 00:00 TSİ) fırsat otomatik gizlenir ve arşivden silinir.</p>
 
                         <div>
-                            <label for="new-condition" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-zinc-300">Şart / Not (Opsiyonel)</label>
-                            <input id="new-condition" type="text" maxlength="140" placeholder="Örn: Min. 500 TL sepet, ilk siparişe özel" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-zinc-800/90 border border-transparent focus:border-indigo-500/60 focus:bg-white dark:focus:bg-zinc-900 text-sm outline-none transition">
+                            <label for="new-condition" class="block text-xs font-bold mb-1.5 text-slate-700 dark:text-pink-100">Kısa Not (İsteğe Bağlı)</label>
+                            <input id="new-condition" type="text" maxlength="140" placeholder="Örn: 500 TL ve üzeri alışverişte geçerli" class="w-full h-11 px-4 rounded-2xl bg-pink-50/70 dark:bg-white/10 border border-pink-200/70 dark:border-pink-400/20 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 dark:focus:ring-pink-500/20 focus:bg-white dark:focus:bg-[#2C1530] text-sm outline-none transition">
                         </div>
 
                         <div>
-                            <label for="new-link" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-zinc-300">Kampanya Linki (Opsiyonel)</label>
-                            <input id="new-link" type="url" maxlength="500" placeholder="https://..." class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-zinc-800/90 border border-transparent focus:border-indigo-500/60 focus:bg-white dark:focus:bg-zinc-900 text-sm outline-none transition">
+                            <label for="new-link" class="block text-xs font-bold mb-1.5 text-slate-700 dark:text-pink-100">Kampanya Linki (İsteğe Bağlı)</label>
+                            <input id="new-link" type="url" maxlength="500" placeholder="https://..." class="w-full h-11 px-4 rounded-2xl bg-pink-50/70 dark:bg-white/10 border border-pink-200/70 dark:border-pink-400/20 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 dark:focus:ring-pink-500/20 focus:bg-white dark:focus:bg-[#2C1530] text-sm outline-none transition">
                         </div>
 
-                        <button type="submit" class="w-full h-11 mt-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-sm font-semibold shadow-glow inline-flex items-center justify-center gap-2 transition active:scale-[0.99]">
+                        <button type="submit" class="w-full h-12 mt-2 rounded-full bg-gradient-to-r from-pink-500 via-rose-500 to-fuchsia-600 hover:from-pink-400 hover:via-rose-400 hover:to-fuchsia-500 text-white text-sm font-extrabold shadow-candy inline-flex items-center justify-center gap-2 transition active:scale-[0.98]">
                             <span id="submit-btn-icon" class="w-4 h-4 flex items-center justify-center"></span>
-                            <span>GitHub Onayına Hazırla</span>
+                            <span>Öneriyi Hazırla</span>
                         </button>
                     </form>
                 </div>
 
-                <!-- Gönderim Onay Ekranı -->
+                <!-- Gönderim Sonrası Bilgilendirme -->
                 <div id="submit-success-box" class="hidden text-center py-3 space-y-4">
-                    <div id="success-icon-wrap" class="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"></div>
+                    <div id="success-icon-wrap" class="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-emerald-100 to-teal-100 dark:from-emerald-500/20 dark:to-teal-500/20 text-emerald-500 flex items-center justify-center"></div>
                     <div>
-                        <h3 class="text-base font-bold text-slate-900 dark:text-white">Öneri kaydınız hazır!</h3>
-                        <p class="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
-                            Fırsat şu an sadece sizin ekranınızda <strong>Onay Bekliyor</strong> etiketiyle görünüyor. Aşağıdaki butonla GitHub sayfasını açıp kaydı gönderin; yönetici <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-[11px] font-mono">onaylandi</code> etiketi eklediğinde herkeste yayınlanır.
+                        <h3 class="text-lg font-extrabold text-slate-800 dark:text-white">Teşekkürler, önerin hazır!</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-pink-200/80 mt-1.5 leading-relaxed">
+                            Önerin şu an listende <strong>Onay Bekliyor</strong> olarak görünüyor. Gönderimi tamamlamak için aşağıdaki butona dokunabilirsin; onaylandıktan sonra herkes görebilir.
                         </p>
                     </div>
                     <div class="flex flex-col gap-2.5">
-                        <a id="github-issue-link" href="#" target="_blank" rel="noopener noreferrer" class="w-full h-11 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-900 text-sm font-semibold inline-flex items-center justify-center gap-2 transition">
+                        <a id="github-issue-link" href="#" target="_blank" rel="noopener noreferrer" class="w-full h-12 rounded-full bg-gradient-to-r from-pink-500 via-rose-500 to-fuchsia-600 hover:from-pink-400 hover:to-fuchsia-500 text-white text-sm font-bold shadow-candy inline-flex items-center justify-center gap-2 transition">
                             <span id="issue-link-icon" class="w-4 h-4 flex items-center justify-center"></span>
-                            <span>GitHub Issue Sayfasını Aç</span>
+                            <span>Gönderimi Tamamla</span>
                         </a>
-                        <button id="success-copy-link" type="button" class="w-full h-10 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800/80 text-slate-700 dark:text-zinc-200 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition hover:bg-slate-100 dark:hover:bg-zinc-700">
+                        <button id="success-copy-link" type="button" class="w-full h-10 rounded-full border border-pink-200 dark:border-pink-400/25 bg-pink-50 dark:bg-white/10 text-pink-700 dark:text-pink-100 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition hover:bg-pink-100 dark:hover:bg-pink-500/20">
                             <span id="copy-issue-icon" class="w-3.5 h-3.5 flex items-center justify-center"></span>
                             <span>Öneri Linkini Kopyala</span>
                         </button>
-                        <button id="success-done-btn" type="button" class="w-full h-10 rounded-xl text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-100 text-sm font-semibold transition">Kapat</button>
+                        <button id="success-done-btn" type="button" class="w-full h-10 rounded-full text-slate-500 dark:text-pink-200/70 hover:text-pink-600 dark:hover:text-white text-sm font-bold transition">Kapat</button>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Bildirim (Toast) -->
+    <!-- Parlak Bildirim (Toast) -->
     <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 translate-y-3 transition-all duration-200">
-        <div class="px-4 py-2.5 rounded-2xl bg-slate-900/95 dark:bg-zinc-100/95 text-white dark:text-zinc-900 text-xs sm:text-sm font-semibold shadow-xl flex items-center gap-2 whitespace-nowrap">
+        <div class="px-5 py-2.5 rounded-full bg-gradient-to-r from-pink-600 via-rose-600 to-fuchsia-600 text-white text-xs sm:text-sm font-bold shadow-candy flex items-center gap-2 whitespace-nowrap">
             <span id="toast-icon" class="w-4 h-4 flex items-center justify-center"></span>
             <span id="toast-text">İşlem tamamlandı</span>
         </div>
@@ -312,37 +344,38 @@
         "use strict";
 
         // =========================================================================
-        // 1. SABİT BAĞLANTILAR & YAPILANDIRMA
+        // 1. CANLI VERİ BAĞLANTILARI
         // =========================================================================
         const GITHUB_REPO = "Staniss7/indirim-avcisi";
         const CANLI_JSON_URL = `https://raw.githubusercontent.com/${GITHUB_REPO}/refs/heads/main/bulunan_kuponlar.json`;
         const TOPLULUK_JSON_URL = `https://raw.githubusercontent.com/${GITHUB_REPO}/refs/heads/main/topluluk_kuponlar.json`;
 
         // =========================================================================
-        // 2. MODERN LUCIDE-TARZI GÖMÜLÜ SVG İKON SETİ (CDN gerektirmez, asla bozulmaz)
+        // 2. GÖMÜLÜ MODERN SVG İKON SETİ (Harici ikon dosyası gerektirmez)
         // =========================================================================
         function svgIcon(paths, cls = "w-full h-full") {
             return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
         }
 
         const ICONS = {
-            radar: svgIcon('<path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M4 6h.01"/><path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/><path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/><path d="M12 18h.01"/><path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/>'),
+            sparkles: svgIcon('<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/>'),
             sun: svgIcon('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'),
             moon: svgIcon('<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'),
             refresh: svgIcon('<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>'),
             plus: svgIcon('<path d="M5 12h14"/><path d="M12 5v14"/>'),
             search: svgIcon('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'),
             x: svgIcon('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'),
-            grid: svgIcon('<rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/>'),
+            grid: svgIcon('<rect width="7" height="7" x="3" y="3" rx="2"/><rect width="7" height="7" x="14" y="3" rx="2"/><rect width="7" height="7" x="14" y="14" rx="2"/><rect width="7" height="7" x="3" y="14" rx="2"/>'),
             flame: svgIcon('<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>'),
             cpu: svgIcon('<rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/>'),
             bag: svgIcon('<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>'),
             shirt: svgIcon('<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>'),
             compass: svgIcon('<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>'),
-            bookmark: svgIcon('<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>'),
-            bookmarkFill: '<svg class="w-full h-full" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>',
+            heart: svgIcon('<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>'),
+            heartFill: '<svg class="w-full h-full" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
             ticket: svgIcon('<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/>'),
             tag: svgIcon('<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>'),
+            gift: svgIcon('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>'),
             copy: svgIcon('<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>'),
             check: svgIcon('<path d="M20 6 9 17l-5-5"/>'),
             checkCircle: svgIcon('<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>'),
@@ -352,12 +385,10 @@
             thumbsDown: svgIcon('<path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/>'),
             clock: svgIcon('<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'),
             calendar: svgIcon('<path d="M8 2v4M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>'),
-            sparkles: svgIcon('<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>'),
             store: svgIcon('<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/>'),
             package: svgIcon('<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>'),
             zap: svgIcon('<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>'),
             info: svgIcon('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>'),
-            globe: svgIcon('<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>'),
             alert: svgIcon('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>'),
         };
 
@@ -376,9 +407,7 @@
         function safeStorageSet(key, value) {
             try {
                 window.localStorage.setItem(key, JSON.stringify(value));
-            } catch (_) {
-                // Sandbox/gizli sekme gibi kısıtlı ortamlarda çökme olmasın
-            }
+            } catch (_) {}
         }
 
         function safeStorageGetText(key, fallback = "") {
@@ -468,7 +497,7 @@
         }
 
         // =========================================================================
-        // 4. TARİH VE SÜRE HESAPLAMA (Türkiye Saati - Europe/Istanbul)
+        // 4. TARİH VE GEÇERLİLİK KONTROLLERİ (Süresi dolanlar otomatik gizlenir)
         // =========================================================================
         const TR_MONTHS = {
             ocak: 1, oca: 1,
@@ -568,6 +597,20 @@
             while ((m = untilNumRe.exec(lower)) !== null) keepLatest(toValidDateKey(m[3], m[2], m[1]));
 
             const monthNames = Object.keys(TR_MONTHS).sort((a, b) => b.length - a.length).join("|");
+            // "01 Aralık - 31 Aralık 2026" ve "15 Kasım 2026 - 31 Aralık 2026" aralıkları
+            const trFullRangeRe = new RegExp(`\\b\\d{1,2}\\s+(?:${monthNames})\\s*(?:20\\d{2})?\\s*[-–]\\s*(\\d{1,2})\\s+(${monthNames})\\s*(20\\d{2})?\\b`, "g");
+            while ((m = trFullRangeRe.exec(lower)) !== null) {
+                const mo = TR_MONTHS[m[2]];
+                keepLatest(toValidDateKey(m[3] ? Number(m[3]) : inferYearTR(mo), mo, m[1]));
+            }
+
+            // "1 - 15 Ocak 2027" kısa tarih aralıkları
+            const trShortRangeRe = new RegExp(`\\b\\d{1,2}\\s*[-–]\\s*(\\d{1,2})\\s+(${monthNames})\\s*(20\\d{2})?\\b`, "g");
+            while ((m = trShortRangeRe.exec(lower)) !== null) {
+                const mo = TR_MONTHS[m[2]];
+                keepLatest(toValidDateKey(m[3] ? Number(m[3]) : inferYearTR(mo), mo, m[1]));
+            }
+
             const trKeyRe = new RegExp(`(?:son\\s*gün|son\\s*tarih|bitiş|bitis|geçerlilik\\s*sonu)\\s*[:\\-]?\\s*(\\d{1,2})\\s+(${monthNames})\\s*(20\\d{2})?`, "g");
             while ((m = trKeyRe.exec(lower)) !== null) {
                 const mo = TR_MONTHS[m[2]];
@@ -620,7 +663,7 @@
 
         function formatRelativeDate(dateStr) {
             const parsed = parseDateSafe(dateStr);
-            if (!parsed) return "Güncel";
+            if (!parsed) return "Yeni";
             const diffMin = Math.floor((Date.now() - parsed.getTime()) / 60000);
             if (diffMin < 1) return "Az önce";
             if (diffMin < 60) return `${diffMin} dk önce`;
@@ -638,28 +681,28 @@
             const y = parts[0], m = parts[1], d = parts[2];
 
             if (daysLeft === 0) {
-                return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-200/70 dark:border-rose-500/25"><span class="w-3 h-3 flex items-center justify-center">${ICONS.clock}</span>Bugün bitiyor</span>`;
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 dark:bg-rose-500/25 text-rose-600 dark:text-rose-200"><span class="w-3 h-3 flex items-center justify-center">${ICONS.clock}</span>Bugün son gün</span>`;
             }
             if (daysLeft === 1) {
-                return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-500/25"><span class="w-3 h-3 flex items-center justify-center">${ICONS.clock}</span>Yarın bitiyor</span>`;
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-100 dark:bg-orange-500/25 text-orange-600 dark:text-orange-200"><span class="w-3 h-3 flex items-center justify-center">${ICONS.clock}</span>Yarın bitiyor</span>`;
             }
             if (daysLeft <= 7) {
-                return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-500/25"><span class="w-3 h-3 flex items-center justify-center">${ICONS.calendar}</span>Son ${daysLeft} gün (${d}.${m})</span>`;
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-200"><span class="w-3 h-3 flex items-center justify-center">${ICONS.calendar}</span>Son ${daysLeft} gün</span>`;
             }
-            return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 border border-slate-200/60 dark:border-zinc-700/60"><span class="w-3 h-3 flex items-center justify-center">${ICONS.calendar}</span>Son: ${d}.${m}.${y}</span>`;
+            return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-pink-50 dark:bg-white/10 text-pink-700/80 dark:text-pink-200/80"><span class="w-3 h-3 flex items-center justify-center">${ICONS.calendar}</span>${d}.${m}.${y}</span>`;
         }
 
         // =========================================================================
-        // 5. KATEGORİLER, MAĞAZA RENKLERİ VE ÖRNEK VERİ
+        // 5. KATEGORİLER, CANLI MAĞAZA RENKLERİ VE ÖRNEK VERİ
         // =========================================================================
         const CATEGORIES = [
             { id: "hepsi", label: "Tümü", icon: "grid" },
-            { id: "outlet", label: "Outlet & Fırsat", icon: "flame" },
-            { id: "teknoloji", label: "Teknoloji", icon: "cpu" },
-            { id: "pazaryeri", label: "Pazaryeri", icon: "bag" },
+            { id: "outlet", label: "Outlet", icon: "flame" },
             { id: "giyim", label: "Giyim", icon: "shirt" },
-            { id: "spor", label: "Spor & Outdoor", icon: "compass" },
-            { id: "favoriler", label: "Favoriler", icon: "bookmark" },
+            { id: "pazaryeri", label: "Pazaryeri", icon: "bag" },
+            { id: "spor", label: "Spor", icon: "compass" },
+            { id: "teknoloji", label: "Teknoloji", icon: "cpu" },
+            { id: "favoriler", label: "Favorilerim", icon: "heart" },
         ];
 
         function detectCategory(item) {
@@ -683,37 +726,37 @@
 
         function getStoreStyle(source, category) {
             const s = normalizeTR(source);
-            if (s.includes("teknosa")) {
-                return { bg: "from-orange-500 to-amber-500", icon: ICONS.zap, chip: "text-orange-600 dark:text-orange-400" };
-            }
-            if (s.includes("vatan")) {
-                return { bg: "from-blue-600 to-indigo-600", icon: ICONS.cpu, chip: "text-blue-600 dark:text-blue-400" };
-            }
-            if (s.includes("amazon")) {
-                return { bg: "from-amber-500 to-orange-600", icon: ICONS.package, chip: "text-amber-600 dark:text-amber-400" };
-            }
-            if (s.includes("hepsiburada")) {
-                return { bg: "from-orange-500 to-rose-500", icon: ICONS.bag, chip: "text-orange-600 dark:text-orange-400" };
-            }
-            if (s.includes("n11")) {
-                return { bg: "from-violet-600 to-purple-600", icon: ICONS.tag, chip: "text-violet-600 dark:text-violet-400" };
-            }
-            if (s.includes("pazarama")) {
-                return { bg: "from-pink-600 to-rose-500", icon: ICONS.ticket, chip: "text-pink-600 dark:text-pink-400" };
-            }
-            if (s.includes("decathlon")) {
-                return { bg: "from-sky-500 to-cyan-600", icon: ICONS.compass, chip: "text-sky-600 dark:text-sky-400" };
-            }
             if (s.includes("boyner")) {
-                return { bg: "from-zinc-700 to-slate-900", icon: ICONS.shirt, chip: "text-slate-700 dark:text-zinc-300" };
+                return { bg: "from-pink-500 to-fuchsia-600", icon: ICONS.shirt, text: "text-fuchsia-600 dark:text-fuchsia-300" };
             }
             if (s.includes("columbia")) {
-                return { bg: "from-blue-500 to-teal-500", icon: ICONS.compass, chip: "text-teal-600 dark:text-teal-400" };
+                return { bg: "from-cyan-400 to-teal-500", icon: ICONS.compass, text: "text-teal-600 dark:text-teal-300" };
             }
-            if (category === "teknoloji") return { bg: "from-indigo-500 to-blue-600", icon: ICONS.cpu, chip: "text-indigo-600 dark:text-indigo-400" };
-            if (category === "giyim") return { bg: "from-fuchsia-600 to-pink-600", icon: ICONS.shirt, chip: "text-fuchsia-600 dark:text-fuchsia-400" };
-            if (category === "spor") return { bg: "from-emerald-500 to-teal-600", icon: ICONS.compass, chip: "text-emerald-600 dark:text-emerald-400" };
-            return { bg: "from-indigo-500 to-violet-600", icon: ICONS.store, chip: "text-indigo-600 dark:text-indigo-400" };
+            if (s.includes("pazarama")) {
+                return { bg: "from-rose-500 to-pink-600", icon: ICONS.ticket, text: "text-rose-600 dark:text-rose-300" };
+            }
+            if (s.includes("hepsiburada")) {
+                return { bg: "from-orange-400 to-rose-500", icon: ICONS.bag, text: "text-orange-600 dark:text-orange-300" };
+            }
+            if (s.includes("n11")) {
+                return { bg: "from-violet-500 to-fuchsia-500", icon: ICONS.tag, text: "text-violet-600 dark:text-violet-300" };
+            }
+            if (s.includes("decathlon")) {
+                return { bg: "from-sky-400 to-cyan-500", icon: ICONS.compass, text: "text-sky-600 dark:text-sky-300" };
+            }
+            if (s.includes("teknosa")) {
+                return { bg: "from-amber-400 to-orange-500", icon: ICONS.zap, text: "text-amber-600 dark:text-amber-300" };
+            }
+            if (s.includes("vatan")) {
+                return { bg: "from-indigo-400 to-violet-600", icon: ICONS.cpu, text: "text-indigo-600 dark:text-indigo-300" };
+            }
+            if (s.includes("amazon")) {
+                return { bg: "from-yellow-400 to-orange-500", icon: ICONS.package, text: "text-amber-600 dark:text-amber-300" };
+            }
+            if (category === "giyim") return { bg: "from-pink-500 to-rose-500", icon: ICONS.shirt, text: "text-pink-600 dark:text-pink-300" };
+            if (category === "spor") return { bg: "from-emerald-400 to-teal-500", icon: ICONS.compass, text: "text-teal-600 dark:text-teal-300" };
+            if (category === "teknoloji") return { bg: "from-violet-500 to-indigo-500", icon: ICONS.cpu, text: "text-violet-600 dark:text-violet-300" };
+            return { bg: "from-pink-500 to-fuchsia-500", icon: ICONS.store, text: "text-pink-600 dark:text-pink-300" };
         }
 
         function createDemoData() {
@@ -722,52 +765,50 @@
             return [
                 {
                     id: "demo-1",
+                    kaynak: "Boyner Outlet",
+                    kategori: "giyim",
+                    tur: "outlet",
+                    baslik: "Sezonun favori elbise, çanta ve ayakkabı modellerinde %50'ye varan indirim",
+                    olasi_kodlar: [],
+                    sart: "Stoklarla sınırlı",
+                    son_tarih: addDaysToKey(today, 9),
+                    link: "https://www.boyner.com.tr/outlet-x-c3357225",
+                    tarih: nowIso
+                },
+                {
+                    id: "demo-2",
                     kaynak: "Pazarama İlk Alışveriş",
                     kategori: "pazaryeri",
                     tur: "kupon",
-                    baslik: "İlk alışverişinde 500 TL ve üzeri sepete 200 TL anında indirim",
+                    baslik: "İlk alışverişinde 500 TL ve üzeri sepete anında 200 TL indirim kuponu",
                     olasi_kodlar: ["SELAM200"],
                     sart: "İlk siparişe özel • Min. 500 TL",
                     son_tarih: addDaysToKey(today, 2),
                     link: "https://www.pazarama.com/kampanya/ilk-alisverise-kupon",
-                    tarih: nowIso,
-                    ai_dogrulandi: true
-                },
-                {
-                    id: "demo-2",
-                    kaynak: "Columbia İndirim",
-                    kategori: "giyim",
-                    tur: "outlet",
-                    baslik: "Seçili outdoor mont, polar ve yürüyüş ayakkabılarında %60'a varan indirim",
-                    olasi_kodlar: [],
-                    sart: "Sezon sonu stoklarla sınırlı",
-                    son_tarih: addDaysToKey(today, 10),
-                    link: "https://www.columbia.com.tr/indirim",
                     tarih: nowIso
                 },
                 {
                     id: "demo-3",
+                    kaynak: "Columbia İndirim",
+                    kategori: "giyim",
+                    tur: "outlet",
+                    baslik: "Seçili outdoor mont, polar ve yürüyüş ayakkabılarında ekstra sezon indirimi",
+                    olasi_kodlar: [],
+                    sart: "Sepette avantajlı fiyatlar",
+                    son_tarih: addDaysToKey(today, 12),
+                    link: "https://www.columbia.com.tr/indirim",
+                    tarih: nowIso
+                },
+                {
+                    id: "demo-4",
                     kaynak: "Teknosa Kampanyalar",
                     kategori: "teknoloji",
                     tur: "kampanya",
-                    baslik: "Seçili kahve makinesi ve küçük ev aletlerinde sepette ek indirim fırsatı",
+                    baslik: "Seçili kahve makinesi ve saç şekillendiricilerde sepette sürpriz indirimler",
                     olasi_kodlar: [],
                     sart: "Sepette otomatik uygulanır",
                     son_tarih: addDaysToKey(today, 1),
                     link: "https://www.teknosa.com/kampanyalar",
-                    tarih: nowIso,
-                    ai_dogrulandi: true
-                },
-                {
-                    id: "demo-4",
-                    kaynak: "Amazon Depo Fırsatları",
-                    kategori: "pazaryeri",
-                    tur: "outlet",
-                    baslik: "Açılmış kutulu ve yenilenmiş teknoloji ürünlerinde ücretsiz kargo fırsatları",
-                    olasi_kodlar: [],
-                    sart: "Stok sınırlı • Amazon güvencesi",
-                    son_tarih: addDaysToKey(today, 14),
-                    link: "https://www.amazon.com.tr/s?i=warehouse-deals",
                     tarih: nowIso
                 }
             ];
@@ -791,9 +832,10 @@
         let isLoading = true;
         let lastIssueUrl = "";
         let toastTimer = null;
+        let poppingFavId = "";
 
         // =========================================================================
-        // 7. TEMA VE STATİK İKON YÜKLEME
+        // 7. TEMA (Varsayılan: Canlı ve Parlak Aydınlık Görünüm)
         // =========================================================================
         function applyTheme(dark) {
             document.documentElement.classList.toggle("dark", dark);
@@ -802,33 +844,27 @@
         }
 
         function initTheme() {
-            const saved = safeStorageGetText("theme", "");
-            let prefersDark = false;
-            try {
-                prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-            } catch (_) {}
-            const useDark = saved ? saved === "dark" : prefersDark;
-            applyTheme(useDark);
+            const saved = safeStorageGetText("theme", "light");
+            applyTheme(saved === "dark");
         }
 
         function injectStaticIcons() {
             const map = {
-                "brand-icon": ICONS.radar,
+                "brand-icon": ICONS.gift,
                 "refresh-icon": ICONS.refresh,
                 "add-icon-desktop": ICONS.plus,
                 "add-icon-mobile": ICONS.plus,
                 "stat-icon-total": ICONS.sparkles,
                 "stat-icon-codes": ICONS.ticket,
                 "stat-icon-soon": ICONS.clock,
-                "stat-icon-sites": ICONS.globe,
                 "banner-info-icon": ICONS.alert,
                 "search-icon": ICONS.search,
                 "search-clear-icon": ICONS.x,
                 "code-only-icon": ICONS.ticket,
-                "empty-icon": ICONS.search,
-                "modal-header-icon": ICONS.plus,
+                "empty-icon": ICONS.sparkles,
+                "modal-header-icon": ICONS.gift,
                 "modal-close-icon": ICONS.x,
-                "submit-btn-icon": ICONS.badgeCheck,
+                "submit-btn-icon": ICONS.sparkles,
                 "success-icon-wrap": ICONS.checkCircle,
                 "issue-link-icon": ICONS.arrowUpRight,
                 "copy-issue-icon": ICONS.copy,
@@ -840,7 +876,7 @@
         }
 
         // =========================================================================
-        // 8. TOAST, DURUM ROZETİ VE SKELETON
+        // 8. BİLDİRİM, DURUM ROZETİ VE YÜKLEME İSKELETİ
         // =========================================================================
         function showToast(message, type = "info") {
             const toast = document.getElementById("toast");
@@ -849,7 +885,7 @@
             if (!toast || !textEl || !iconEl) return;
 
             textEl.textContent = message;
-            iconEl.innerHTML = type === "success" ? ICONS.checkCircle : (type === "error" ? ICONS.alert : ICONS.info);
+            iconEl.innerHTML = type === "success" ? ICONS.checkCircle : (type === "error" ? ICONS.alert : ICONS.heartFill);
             toast.classList.remove("opacity-0", "translate-y-3");
             toast.classList.add("opacity-100", "translate-y-0");
 
@@ -857,7 +893,7 @@
             toastTimer = setTimeout(() => {
                 toast.classList.add("opacity-0", "translate-y-3");
                 toast.classList.remove("opacity-100", "translate-y-0");
-            }, 2600);
+            }, 2400);
         }
 
         function setStatus(label, mode) {
@@ -868,14 +904,14 @@
 
             textEl.textContent = label;
             if (mode === "live") {
-                dotEl.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
-                badgeEl.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/25 shrink-0";
+                dotEl.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+                badgeEl.className = "hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-200 border border-emerald-200/80 dark:border-emerald-400/25 shrink-0";
             } else if (mode === "demo") {
-                dotEl.className = "w-2 h-2 rounded-full bg-amber-500";
-                badgeEl.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-500/25 shrink-0";
+                dotEl.className = "w-2 h-2 rounded-full bg-amber-400";
+                badgeEl.className = "hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-200 border border-amber-200/80 dark:border-amber-400/25 shrink-0";
             } else {
-                dotEl.className = "w-2 h-2 rounded-full bg-indigo-500 animate-pulse";
-                badgeEl.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 border border-slate-200/70 dark:border-zinc-700/70 shrink-0";
+                dotEl.className = "w-2 h-2 rounded-full bg-pink-400 animate-pulse";
+                badgeEl.className = "hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-pink-50 dark:bg-pink-500/15 text-pink-600 dark:text-pink-200 border border-pink-200/80 dark:border-pink-400/25 shrink-0";
             }
         }
 
@@ -887,21 +923,21 @@
             let html = "";
             for (let i = 0; i < 4; i++) {
                 html += `
-                <div class="rounded-2xl bg-white/80 dark:bg-zinc-900/65 border border-slate-200/70 dark:border-zinc-800/80 p-5 space-y-4">
+                <div class="rounded-[26px] bg-white/90 dark:bg-[#241126]/80 border border-pink-100 dark:border-pink-800/30 p-5 space-y-4 shadow-blush">
                     <div class="flex items-center gap-3">
-                        <div class="w-11 h-11 rounded-2xl skeleton"></div>
+                        <div class="w-12 h-12 rounded-2xl skeleton"></div>
                         <div class="flex-1 space-y-2">
-                            <div class="h-3.5 w-1/3 rounded-md skeleton"></div>
-                            <div class="h-3 w-1/2 rounded-md skeleton"></div>
+                            <div class="h-3.5 w-1/3 rounded-full skeleton"></div>
+                            <div class="h-3 w-1/2 rounded-full skeleton"></div>
                         </div>
                     </div>
                     <div class="space-y-2">
-                        <div class="h-4 w-5/6 rounded-md skeleton"></div>
-                        <div class="h-4 w-2/3 rounded-md skeleton"></div>
+                        <div class="h-4 w-5/6 rounded-full skeleton"></div>
+                        <div class="h-4 w-2/3 rounded-full skeleton"></div>
                     </div>
                     <div class="flex justify-between pt-2">
-                        <div class="h-8 w-28 rounded-xl skeleton"></div>
-                        <div class="h-8 w-28 rounded-xl skeleton"></div>
+                        <div class="h-9 w-28 rounded-full skeleton"></div>
+                        <div class="h-9 w-28 rounded-full skeleton"></div>
                     </div>
                 </div>`;
             }
@@ -909,7 +945,7 @@
         }
 
         // =========================================================================
-        // 9. CANLI VERİ ÇEKME (Bot + Topluluk JSON birleştirme)
+        // 9. CANLI FIRSAT VERİSİNİ ÇEKME
         // =========================================================================
         async function fetchJsonSafe(url, timeoutMs = 10000) {
             const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -934,10 +970,9 @@
         async function loadLiveCoupons(isManualRefresh = false) {
             const refreshIcon = document.getElementById("refresh-icon");
             const banner = document.getElementById("demo-banner");
-            const syncText = document.getElementById("last-sync-text");
 
             isLoading = true;
-            setStatus("Güncelleniyor", "loading");
+            setStatus("Yenileniyor", "loading");
             if (refreshIcon) refreshIcon.classList.add("animate-spin");
             if (!allCoupons.length) renderSkeletons();
 
@@ -947,7 +982,6 @@
                     fetchJsonSafe(TOPLULUK_JSON_URL)
                 ]);
 
-                // topluluk_kuponlar.json henüz yoksa (404) normal kabul et
                 const anyLiveOk = botRes.ok || communityRes.ok;
 
                 if (anyLiveOk) {
@@ -956,7 +990,7 @@
                         .filter(item => isItemActive(item))
                         .map(item => ({ ...item, topluluk_onayli: true }));
 
-                    // Onaylanan veya süresi dolan yerel "Onay Bekliyor" kayıtlarını temizle
+                    // Onaylanan veya süresi dolan yerel önerileri temizle
                     const approvedKeys = new Set(freshCommunity.map(it => normalizeKey(it.kaynak, it.baslik)));
                     const remainingPending = userCoupons.filter(it =>
                         isItemActive(it) && !approvedKeys.has(normalizeKey(it.kaynak, it.baslik))
@@ -966,7 +1000,7 @@
                         safeStorageSet("userCoupons", userCoupons);
                     }
 
-                    // Tekilleştirerek birleştir (önce bekleyenler, sonra topluluk onaylılar, sonra bot)
+                    // Tekilleştirerek birleştir
                     const seenKeys = new Set();
                     const merged = [];
                     const sources = [...userCoupons, ...freshCommunity, ...freshBot];
@@ -981,13 +1015,9 @@
 
                     allCoupons = merged;
                     isLiveLoaded = true;
-                    setStatus("Canlı Akış", "live");
+                    setStatus("Güncel", "live");
                     if (banner) banner.classList.add("hidden");
-                    const now = new Date();
-                    if (syncText) {
-                        syncText.textContent = `Son kontrol: ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-                    }
-                    if (isManualRefresh) showToast("Canlı fırsatlar güncellendi!", "success");
+                    if (isManualRefresh) showToast("Fırsatlar yenilendi!", "success");
                 } else {
                     const activePending = userCoupons.filter(it => isItemActive(it));
                     if (activePending.length !== userCoupons.length) {
@@ -996,18 +1026,18 @@
                     }
                     if (!isLiveLoaded) {
                         allCoupons = [...activePending, ...createDemoData()];
-                        setStatus("Demo Modu", "demo");
+                        setStatus("Örnek", "demo");
                         if (banner) banner.classList.remove("hidden");
                     }
-                    if (isManualRefresh) showToast("Canlı veriye ulaşılamadı, tekrar deneyin.", "error");
+                    if (isManualRefresh) showToast("Şu an güncellenemedi, tekrar dene.", "error");
                 }
             } catch (_) {
                 if (!isLiveLoaded) {
                     allCoupons = [...userCoupons.filter(it => isItemActive(it)), ...createDemoData()];
-                    setStatus("Demo Modu", "demo");
+                    setStatus("Örnek", "demo");
                     if (banner) banner.classList.remove("hidden");
                 }
-                if (isManualRefresh) showToast("Bağlantı hatası oluştu.", "error");
+                if (isManualRefresh) showToast("Bağlantı kurulamadı.", "error");
             } finally {
                 isLoading = false;
                 if (refreshIcon) refreshIcon.classList.remove("animate-spin");
@@ -1016,7 +1046,7 @@
         }
 
         // =========================================================================
-        // 10. İSTATİSTİK, KATEGORİ SEKMELERİ VE KART OLUŞTURMA
+        // 10. SAYAÇLAR, KATEGORİ SEKMELERİ VE FERAH FIRSAT KARTLARI
         // =========================================================================
         function getActiveItems() {
             return allCoupons.filter(item => isItemActive(item));
@@ -1054,17 +1084,17 @@
                 const isActive = activeCategory === cat.id;
                 const count = countForCategory(activeItems, cat.id);
                 const btnCls = isActive
-                    ? "bg-indigo-600 text-white shadow-sm shadow-indigo-500/30 border-indigo-600"
-                    : "bg-slate-100/90 dark:bg-zinc-800/80 text-slate-600 dark:text-zinc-300 border-transparent hover:bg-slate-200/80 dark:hover:bg-zinc-700/80";
+                    ? "bg-gradient-to-r from-pink-500 via-rose-500 to-fuchsia-500 text-white shadow-candy border-transparent"
+                    : "bg-pink-50/75 dark:bg-white/10 text-rose-700 dark:text-pink-100 border-pink-200/70 dark:border-pink-400/20 hover:bg-pink-100/90 dark:hover:bg-pink-500/25";
                 const countCls = isActive
-                    ? "bg-white/20 text-white"
-                    : "bg-white/90 dark:bg-zinc-900/90 text-slate-500 dark:text-zinc-400";
+                    ? "bg-white/25 text-white"
+                    : "bg-white dark:bg-white/15 text-pink-600 dark:text-pink-200";
 
                 html += `
-                <button type="button" data-cat="${cat.id}" class="shrink-0 h-9 px-3.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition active:scale-95 ${btnCls}">
+                <button type="button" data-cat="${cat.id}" class="shrink-0 h-10 px-4 rounded-full border text-xs sm:text-[13px] font-bold inline-flex items-center gap-1.5 transition active:scale-95 ${btnCls}">
                     <span class="w-3.5 h-3.5 flex items-center justify-center">${ICONS[cat.icon] || ICONS.tag}</span>
                     <span>${escapeHtml(cat.label)}</span>
-                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold leading-none ${countCls}">${count}</span>
+                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold leading-none ${countCls}">${count}</span>
                 </button>`;
             }
             container.innerHTML = html;
@@ -1074,10 +1104,15 @@
             const listEl = document.getElementById("coupon-list");
             const emptyEl = document.getElementById("empty-state");
             const countEl = document.getElementById("result-count");
+            const quickClearEl = document.getElementById("quick-clear-btn");
             if (!listEl || !emptyEl || !countEl) return;
 
             const activeItems = getActiveItems();
             const q = normalizeTR(searchQuery);
+            const hasFilter = activeCategory !== "hepsi" || onlyWithCode || Boolean(q);
+            if (quickClearEl) {
+                quickClearEl.classList.toggle("hidden", !hasFilter);
+            }
 
             let filtered = activeItems
                 .map(item => ({ item, id: getCouponId(item) }))
@@ -1108,7 +1143,6 @@
                     const vb = votes[b.id] ? (votes[b.id].up || 0) - (votes[b.id].down || 0) : 0;
                     if (vb !== va) return vb - va;
                 }
-                // Varsayılan: önce bekleyenler, sonra en yeni tarih
                 if (Boolean(a.item.pending) !== Boolean(b.item.pending)) {
                     return a.item.pending ? -1 : 1;
                 }
@@ -1117,7 +1151,7 @@
                 return (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
             });
 
-            countEl.textContent = `${filtered.length} aktif fırsat listeleniyor`;
+            countEl.textContent = `${filtered.length} fırsat listeleniyor`;
 
             if (filtered.length === 0) {
                 listEl.innerHTML = "";
@@ -1138,30 +1172,28 @@
                 const endKey = getEffectiveEndDate(item);
                 const relTime = formatRelativeDate(item.tarih || item.taranma_zamani);
 
+                // Kart rozetleri sade tutuldu
                 let badges = "";
                 if (item.topluluk_onayli) {
-                    badges += `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/25"><span class="w-3 h-3 flex items-center justify-center">${ICONS.badgeCheck}</span>Topluluk</span>`;
+                    badges += `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100/90 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-200"><span class="w-3 h-3 flex items-center justify-center">${ICONS.badgeCheck}</span>Topluluk</span>`;
                 }
                 if (item.pending) {
-                    badges += `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-500/25"><span class="w-3 h-3 flex items-center justify-center">${ICONS.clock}</span>Onay Bekliyor</span>`;
+                    badges += `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-200"><span class="w-3 h-3 flex items-center justify-center">${ICONS.clock}</span>Onay Bekliyor</span>`;
                 }
                 if (isOutletItem(item)) {
-                    badges += `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-orange-50 dark:bg-orange-500/15 text-orange-700 dark:text-orange-300 border border-orange-200/70 dark:border-orange-500/25"><span class="w-3 h-3 flex items-center justify-center">${ICONS.flame}</span>Outlet</span>`;
-                }
-                if (item.ai_dogrulandi) {
-                    badges += `<span title="Yapay zeka tarafından tarandı veya doğrulandı" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-500/25"><span class="w-3 h-3 flex items-center justify-center">${ICONS.sparkles}</span>AI</span>`;
+                    badges += `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-gradient-to-r from-orange-100 to-rose-100 dark:from-orange-500/25 dark:to-rose-500/25 text-rose-600 dark:text-orange-200"><span class="w-3 h-3 flex items-center justify-center">${ICONS.flame}</span>Outlet</span>`;
                 }
 
                 let codeBlocks = "";
                 for (let c = 0; c < codes.length; c++) {
                     const codeText = String(codes[c]).trim();
                     codeBlocks += `
-                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-dashed border-emerald-400/70 dark:border-emerald-500/40">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <span class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 flex items-center justify-center">${ICONS.ticket}</span>
-                            <span class="font-mono font-bold text-sm tracking-wider text-emerald-800 dark:text-emerald-200 truncate select-all">${escapeHtml(codeText)}</span>
-                        </div>
-                        <button type="button" data-copy="${escapeHtml(codeText)}" class="shrink-0 h-8 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition active:scale-95">
+                    <div class="ticket-strip flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl border-2 border-dashed border-pink-300 dark:border-pink-400/45">
+                        <button type="button" data-copy="${escapeHtml(codeText)}" title="Kodu kopyala" class="flex items-center gap-2 min-w-0 text-left group/code">
+                            <span class="w-4 h-4 text-pink-500 dark:text-pink-300 shrink-0 flex items-center justify-center pointer-events-none">${ICONS.ticket}</span>
+                            <span class="font-mono font-bold text-sm sm:text-[15px] tracking-wider text-rose-700 dark:text-pink-100 truncate select-all pointer-events-none">${escapeHtml(codeText)}</span>
+                        </button>
+                        <button type="button" data-copy="${escapeHtml(codeText)}" class="shrink-0 h-8 px-3.5 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition active:scale-95">
                             <span class="w-3.5 h-3.5 flex items-center justify-center pointer-events-none">${ICONS.copy}</span>
                             <span class="pointer-events-none">Kopyala</span>
                         </button>
@@ -1169,28 +1201,29 @@
                 }
 
                 const upActive = v.user === "up"
-                    ? "bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-300/80 dark:border-emerald-500/40"
-                    : "bg-slate-50 dark:bg-zinc-800/70 text-slate-500 dark:text-zinc-400 border-slate-200/70 dark:border-zinc-700/70 hover:text-emerald-600 dark:hover:text-emerald-400";
+                    ? "bg-emerald-100 dark:bg-emerald-500/25 text-emerald-700 dark:text-emerald-200 border-emerald-300 dark:border-emerald-400/40"
+                    : "bg-pink-50/70 dark:bg-white/10 text-rose-500/85 dark:text-pink-200/80 border-pink-100 dark:border-pink-400/15 hover:bg-emerald-50 hover:text-emerald-600";
                 const downActive = v.user === "down"
-                    ? "bg-rose-50 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border-rose-300/80 dark:border-rose-500/40"
-                    : "bg-slate-50 dark:bg-zinc-800/70 text-slate-500 dark:text-zinc-400 border-slate-200/70 dark:border-zinc-700/70 hover:text-rose-600 dark:hover:text-rose-400";
+                    ? "bg-rose-100 dark:bg-rose-500/25 text-rose-700 dark:text-rose-200 border-rose-300 dark:border-rose-400/40"
+                    : "bg-pink-50/70 dark:bg-white/10 text-rose-500/85 dark:text-pink-200/80 border-pink-100 dark:border-pink-400/15 hover:bg-rose-100/70 hover:text-rose-600";
                 const favCls = isFav
-                    ? "bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border-indigo-200/80 dark:border-indigo-500/40"
-                    : "bg-slate-50 dark:bg-zinc-800/70 text-slate-400 dark:text-zinc-500 border-slate-200/60 dark:border-zinc-700/60 hover:text-indigo-500";
+                    ? "bg-gradient-to-br from-pink-500 to-rose-500 text-white border-transparent shadow-sm"
+                    : "bg-pink-50/90 dark:bg-white/10 text-pink-400 dark:text-pink-300 border-pink-200/70 dark:border-pink-400/20 hover:bg-pink-100 hover:text-pink-600";
+                const popCls = poppingFavId === id ? " heart-pop" : "";
 
                 html += `
-                <article class="group flex flex-col justify-between rounded-2xl bg-white/90 dark:bg-zinc-900/75 border border-slate-200/75 dark:border-zinc-800/85 hover:border-indigo-300 dark:hover:border-indigo-500/45 p-4 sm:p-5 shadow-soft transition-all duration-200 backdrop-blur-sm">
+                <article class="group flex flex-col justify-between rounded-[26px] bg-white/95 dark:bg-[#241126]/85 border border-pink-100/90 dark:border-pink-800/35 hover:border-pink-300 dark:hover:border-pink-500/50 p-5 shadow-blush hover:shadow-blush-lg hover:-translate-y-0.5 transition-all duration-200 backdrop-blur-sm">
                     <div class="space-y-3.5">
-                        <!-- Üst Mağaza Bilgisi -->
+                        <!-- Mağaza Başlığı & Favori Kalp -->
                         <div class="flex items-start justify-between gap-3">
                             <div class="flex items-center gap-3 min-w-0">
-                                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br ${style.bg} text-white flex items-center justify-center shrink-0 shadow-sm">
+                                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${style.bg} text-white flex items-center justify-center shrink-0 shadow-md">
                                     <span class="w-5 h-5 flex items-center justify-center">${style.icon}</span>
                                 </div>
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-2 flex-wrap">
-                                        <span class="text-xs sm:text-[13px] font-bold ${style.chip} truncate">${escapeHtml(item.kaynak || "Mağaza")}</span>
-                                        <span class="text-[11px] text-slate-400 dark:text-zinc-500">• ${escapeHtml(relTime)}</span>
+                                        <span class="text-[13px] font-extrabold ${style.text} truncate">${escapeHtml(item.kaynak || "Mağaza")}</span>
+                                        <span class="text-[11px] font-medium text-slate-400 dark:text-pink-200/50">• ${escapeHtml(relTime)}</span>
                                     </div>
                                     <div class="flex items-center flex-wrap gap-1.5 mt-1">
                                         ${badges}
@@ -1199,36 +1232,36 @@
                                 </div>
                             </div>
 
-                            <button type="button" data-fav="${escapeHtml(id)}" aria-label="${isFav ? "Favorilerden çıkar" : "Favorilere ekle"}" class="w-9 h-9 rounded-xl border shrink-0 flex items-center justify-center transition active:scale-90 ${favCls}">
-                                <span class="w-4 h-4 flex items-center justify-center pointer-events-none">${isFav ? ICONS.bookmarkFill : ICONS.bookmark}</span>
+                            <button type="button" data-fav="${escapeHtml(id)}" aria-label="${isFav ? "Favorilerden çıkar" : "Favorilere ekle"}" class="w-10 h-10 rounded-full border shrink-0 flex items-center justify-center transition active:scale-90 ${favCls}${popCls}">
+                                <span class="w-[18px] h-[18px] flex items-center justify-center pointer-events-none">${isFav ? ICONS.heartFill : ICONS.heart}</span>
                             </button>
                         </div>
 
                         <!-- Kampanya Başlığı -->
-                        <h3 class="text-[15px] font-bold leading-snug text-slate-900 dark:text-zinc-100 line-clamp-3">${escapeHtml(item.baslik || "")}</h3>
+                        <h3 class="text-[15px] sm:text-base font-bold leading-snug text-slate-800 dark:text-white line-clamp-3">${escapeHtml(item.baslik || "")}</h3>
 
-                        <!-- Şart / Fiyat / Not -->
-                        ${item.sart ? `<p class="text-xs text-slate-600 dark:text-zinc-300 bg-slate-100/80 dark:bg-zinc-800/70 px-3 py-1.5 rounded-xl inline-flex items-center gap-1.5 max-w-full"><span class="w-3.5 h-3.5 text-slate-400 shrink-0 flex items-center justify-center">${ICONS.info}</span><span class="truncate">${escapeHtml(item.sart)}</span></p>` : ""}
+                        <!-- Kısa Fiyat / Şart Notu -->
+                        ${item.sart ? `<p class="text-xs font-semibold text-fuchsia-700 dark:text-fuchsia-200 bg-fuchsia-50/90 dark:bg-fuchsia-500/15 px-3 py-1.5 rounded-full inline-flex items-center gap-1.5 max-w-full border border-fuchsia-100 dark:border-fuchsia-400/20"><span class="w-3.5 h-3.5 text-fuchsia-500 dark:text-fuchsia-300 shrink-0 flex items-center justify-center">${ICONS.info}</span><span class="truncate">${escapeHtml(item.sart)}</span></p>` : ""}
 
                         <!-- Kupon Kodları -->
                         ${codeBlocks ? `<div class="space-y-2 pt-0.5">${codeBlocks}</div>` : ""}
                     </div>
 
-                    <!-- Alt Eylem Şeridi -->
-                    <div class="mt-4 pt-3.5 border-t border-slate-100 dark:border-zinc-800/80 flex items-center justify-between gap-2">
+                    <!-- Alt Aksiyon Satırı -->
+                    <div class="mt-4 pt-3.5 border-t border-pink-100/80 dark:border-pink-800/35 flex items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5">
-                            <button type="button" data-vote-id="${escapeHtml(id)}" data-vote-type="up" title="Çalıştı" class="h-9 px-2.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition active:scale-95 ${upActive}">
+                            <button type="button" data-vote-id="${escapeHtml(id)}" data-vote-type="up" title="Çalıştı" class="h-9 px-3 rounded-full border text-xs font-bold inline-flex items-center gap-1.5 transition active:scale-95 ${upActive}">
                                 <span class="w-3.5 h-3.5 flex items-center justify-center pointer-events-none">${ICONS.thumbsUp}</span>
                                 <span class="pointer-events-none">${v.up || 0}</span>
                             </button>
-                            <button type="button" data-vote-id="${escapeHtml(id)}" data-vote-type="down" title="Çalışmadı" class="h-9 px-2.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition active:scale-95 ${downActive}">
+                            <button type="button" data-vote-id="${escapeHtml(id)}" data-vote-type="down" title="Çalışmadı" class="h-9 px-3 rounded-full border text-xs font-bold inline-flex items-center gap-1.5 transition active:scale-95 ${downActive}">
                                 <span class="w-3.5 h-3.5 flex items-center justify-center pointer-events-none">${ICONS.thumbsDown}</span>
                                 <span class="pointer-events-none">${v.down || 0}</span>
                             </button>
                         </div>
 
                         ${validLink ? `
-                        <a href="${escapeHtml(validLink)}" target="_blank" rel="noopener noreferrer" class="h-9 px-4 rounded-xl bg-slate-900 hover:bg-indigo-600 dark:bg-zinc-100 dark:hover:bg-indigo-500 text-white dark:text-zinc-900 dark:hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 transition active:scale-95 shrink-0">
+                        <a href="${escapeHtml(validLink)}" target="_blank" rel="noopener noreferrer" class="h-10 px-5 rounded-full bg-gradient-to-r from-pink-500 via-rose-500 to-fuchsia-500 hover:from-pink-400 hover:via-rose-400 hover:to-fuchsia-400 text-white text-xs sm:text-[13px] font-bold inline-flex items-center gap-1.5 shadow-sm hover:shadow-candy transition active:scale-95 shrink-0">
                             <span>Fırsata Git</span>
                             <span class="w-3.5 h-3.5 flex items-center justify-center">${ICONS.arrowUpRight}</span>
                         </a>` : ""}
@@ -1246,15 +1279,20 @@
         }
 
         // =========================================================================
-        // 11. KULLANICI ETKİLEŞİMLERİ & MODAL
+        // 11. ETKİLEŞİMLER VE PAYLAŞIM PENCERESİ
         // =========================================================================
         function toggleFavorite(id) {
             if (favorites.has(id)) {
                 favorites.delete(id);
+                poppingFavId = "";
                 showToast("Favorilerden çıkarıldı");
             } else {
                 favorites.add(id);
-                showToast("Favorilere eklendi", "success");
+                poppingFavId = id;
+                showToast("Favorilerine eklendi!", "info");
+                setTimeout(() => {
+                    if (poppingFavId === id) poppingFavId = "";
+                }, 400);
             }
             safeStorageSet("favoriteCoupons", Array.from(favorites));
             renderAll();
@@ -1272,7 +1310,7 @@
                 }
                 cur[type] = (cur[type] || 0) + 1;
                 cur.user = type;
-                showToast(type === "up" ? "Geri bildiriminiz kaydedildi" : "Bildiriminiz alındı", type === "up" ? "success" : "info");
+                showToast(type === "up" ? "Geri bildirimin için teşekkürler!" : "Bildirimin alındı", type === "up" ? "success" : "info");
             }
             safeStorageSet("couponVotes", votes);
             renderCoupons();
@@ -1353,8 +1391,8 @@
             if (!btn) return;
             btn.setAttribute("aria-pressed", String(onlyWithCode));
             btn.className = onlyWithCode
-                ? "h-11 px-3.5 rounded-xl border border-emerald-500 bg-emerald-600 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition active:scale-95 shadow-sm"
-                : "h-11 px-3.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800/80 text-slate-700 dark:text-zinc-300 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition active:scale-95";
+                ? "h-12 px-4 rounded-full border border-transparent bg-gradient-to-r from-fuchsia-500 to-pink-500 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition active:scale-95 shadow-candy"
+                : "h-12 px-4 rounded-full border border-pink-200 dark:border-pink-400/25 bg-white dark:bg-white/10 text-pink-700 dark:text-pink-200 hover:bg-pink-50 dark:hover:bg-pink-500/20 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition active:scale-95";
         }
 
         // =========================================================================
@@ -1374,6 +1412,7 @@
             document.getElementById("close-modal-btn").addEventListener("click", closeAddModal);
             document.getElementById("success-done-btn").addEventListener("click", closeAddModal);
             document.getElementById("reset-filters-btn").addEventListener("click", resetFilters);
+            document.getElementById("quick-clear-btn").addEventListener("click", resetFilters);
 
             document.getElementById("add-modal").addEventListener("click", (e) => {
                 if (e.target.id === "add-modal") closeAddModal();
@@ -1416,7 +1455,7 @@
                 renderCoupons();
             });
 
-            // Kategori delegasyonu
+            // Kategori seçimi
             document.getElementById("category-tabs").addEventListener("click", (e) => {
                 const btn = e.target.closest("button[data-cat]");
                 if (!btn) return;
@@ -1424,23 +1463,30 @@
                 renderAll();
             });
 
-            // Kart aksiyonları delegasyonu (tırnak/özel karakter hatasına tamamen kapalı)
+            // Kart butonları (kopyalama, favori, oylama)
             document.getElementById("coupon-list").addEventListener("click", (e) => {
                 const copyBtn = e.target.closest("button[data-copy]");
                 if (copyBtn) {
                     const code = copyBtn.getAttribute("data-copy");
                     const ok = copyToClipboard(code);
                     if (ok) {
-                        const originalHtml = copyBtn.innerHTML;
-                        copyBtn.innerHTML = `<span class="w-3.5 h-3.5 flex items-center justify-center pointer-events-none">${ICONS.check}</span><span class="pointer-events-none">Kopyalandı</span>`;
-                        copyBtn.classList.replace("bg-emerald-600", "bg-indigo-600");
                         showToast(`Kopyalandı: ${code}`, "success");
-                        setTimeout(() => {
-                            copyBtn.innerHTML = originalHtml;
-                            copyBtn.classList.replace("bg-indigo-600", "bg-emerald-600");
-                        }, 1500);
+                        const ticketRow = copyBtn.closest(".ticket-strip");
+                        const actionBtn = ticketRow ? ticketRow.querySelector("button.shrink-0[data-copy]") : null;
+                        if (actionBtn && actionBtn.dataset.busy !== "1") {
+                            actionBtn.dataset.busy = "1";
+                            const origHtml = actionBtn.innerHTML;
+                            const origClass = actionBtn.className;
+                            actionBtn.className = "shrink-0 h-8 px-3.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition";
+                            actionBtn.innerHTML = `<span class="w-3.5 h-3.5 flex items-center justify-center pointer-events-none">${ICONS.check}</span><span class="pointer-events-none">Kopyalandı</span>`;
+                            setTimeout(() => {
+                                actionBtn.className = origClass;
+                                actionBtn.innerHTML = origHtml;
+                                actionBtn.dataset.busy = "0";
+                            }, 1400);
+                        }
                     } else {
-                        showToast("Kod seçildi, elle kopyalayabilirsiniz.", "error");
+                        showToast("Kod seçildi, elle kopyalayabilirsin.", "error");
                     }
                     return;
                 }
@@ -1459,9 +1505,16 @@
 
             document.getElementById("success-copy-link").addEventListener("click", () => {
                 if (copyToClipboard(lastIssueUrl)) {
-                    showToast("GitHub öneri linki kopyalandı!", "success");
+                    showToast("Öneri linki kopyalandı!", "success");
                 } else {
                     showToast("Link kopyalanamadı.", "error");
+                }
+            });
+
+            document.getElementById("add-coupon-form").addEventListener("input", () => {
+                const errBox = document.getElementById("form-error");
+                if (errBox && !errBox.classList.contains("hidden")) {
+                    errBox.classList.add("hidden");
                 }
             });
 
@@ -1476,23 +1529,23 @@
                 const link = document.getElementById("new-link").value.trim();
 
                 if (!source || source.length < 2) {
-                    showFormError("Lütfen geçerli bir mağaza veya site adı girin.");
+                    showFormError("Lütfen bir mağaza adı yaz.");
                     return;
                 }
                 if (!title || title.length < 8) {
-                    showFormError("Lütfen kampanya başlığını en az 8 karakter olacak şekilde yazın.");
+                    showFormError("Lütfen kampanya başlığını biraz daha açıklayıcı yaz.");
                     return;
                 }
                 if (!endDate || !/^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
-                    showFormError("Lütfen geçerli bir bitiş tarihi seçin.");
+                    showFormError("Lütfen geçerli bir son gün seç.");
                     return;
                 }
                 if (endDate < getTodayTR()) {
-                    showFormError("Bitiş tarihi bugünden eski olamaz.");
+                    showFormError("Son gün bugünden eski olamaz.");
                     return;
                 }
                 if (link && !/^https?:\/\//i.test(link)) {
-                    showFormError("Kampanya linki http:// veya https:// ile başlamalıdır.");
+                    showFormError("Link http:// veya https:// ile başlamalı.");
                     return;
                 }
 
@@ -1523,10 +1576,14 @@
         }
 
         function initApp() {
-            initTheme();
-            injectStaticIcons();
-            bindEvents();
-            loadLiveCoupons(false);
+            try {
+                initTheme();
+                injectStaticIcons();
+                bindEvents();
+                loadLiveCoupons(false);
+            } catch (err) {
+                console.error("FırsatRadar başlatma hatası:", err);
+            }
         }
 
         if (document.readyState === "loading") {
