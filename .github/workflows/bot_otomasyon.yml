@@ -1,48 +1,51 @@
-name: İndirim Avcısı Bot (12:00 Tarama / 00:00 Temizlik)
+name: İndirim Avcısı Bot Otomasyonu
 
 on:
   schedule:
-    # 09:00 UTC = 12:00 TSİ (Seçili 12 siteyi tam tara)
+    # Her gün 12:00 TSİ (09:00 UTC): 12 siteyi tara ve Telegram özeti gönder
     - cron: '0 9 * * *'
-    # 21:00 UTC = 00:00 TSİ (Sadece tarihi geçmiş kayıtları temizle)
+    # Her gece 00:00 TSİ (21:00 UTC): Süresi dolan kayıtları temizle
     - cron: '0 21 * * *'
-  # Actions sekmesinden istediğin an elle de test edebilirsin
+  # GitHub Actions sekmesinden istediğin zaman elle çalıştırmak için
   workflow_dispatch:
 
 permissions:
   contents: write
 
+# Aynı anda iki çalışma çakışıp git push hatası vermesin
+concurrency:
+  group: indirim-bot-otomasyon
+  cancel-in-progress: false
+
 jobs:
   tara_ve_guncelle:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+
     steps:
       - name: Depoyu indir
         uses: actions/checkout@v7
 
-      - name: Python kur
+      - name: Python 3.12 kur
         uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
-      - name: Dosya kontrolü
-        run: |
-          if [ ! -f indirim_botu.py ]; then
-            echo "::error::indirim_botu.py dosyası repo ana klasöründe bulunamadı! Lütfen indirim_botu.py dosyasını ana dizine yükleyin."
-            ls -la
-            exit 1
-          fi
-
-      - name: Playwright (JS sayfaları için opsiyonel tarayıcı) kur
+      # JS ile yüklenen e-ticaret sayfaları için Playwright ve Chromium (sadece taramada)
+      - name: Playwright ve Chromium kur
         if: github.event.schedule != '0 21 * * *'
         continue-on-error: true
         run: |
-          pip install --quiet playwright
+          python -m pip install --upgrade pip
+          pip install playwright
           playwright install --with-deps chromium
 
-      - name: Tarihi geçmiş kayıtları temizle (00:00 TSİ)
+      # Gece 00:00 TSİ çalıştırmasında yalnızca süresi dolmuş fırsatları sil
+      - name: Süresi dolan fırsatları temizle (00:00 TSİ)
         if: github.event.schedule == '0 21 * * *'
         run: python -u indirim_botu.py --temizle
 
+      # Günlük 12:00 TSİ (veya elle tetiklendiğinde) 12 siteyi tara + Telegram özeti gönder
       - name: Seçili 12 siteyi tara (AI API tanımlıysa AI doğrudan okur)
         if: github.event.schedule != '0 21 * * *'
         env:
@@ -52,20 +55,33 @@ jobs:
           AI_MODEL: ${{ secrets.AI_MODEL }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          # Yeni fırsat çıkmasa da her gün mesaj gelsin istersen alttaki satırın başındaki # işaretini kaldır:
+          # TELEGRAM_BOS_OZET: 'true'
         run: python -u indirim_botu.py
 
+      # Güncellenen JSON dosyalarını depoya kaydet
       - name: Yeni sonuçları GitHub'a kaydet
+        env:
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+
           [ -f bulunan_kuponlar.json ] && git add bulunan_kuponlar.json || true
-          [ -f topluluk_kuponlar.json ] && git add topluluk_kuponlar.json || true
           [ -f ai_elenenler.json ] && git add ai_elenenler.json || true
+          [ -f topluluk_kuponlar.json ] && git add topluluk_kuponlar.json || true
+
           if ! git diff --cached --quiet; then
-            git commit -m "Otomatik güncelleme: fırsatlar/temizlik işlendi"
+            if [ "$EVENT_SCHEDULE" = "0 21 * * *" ]; then
+              git commit -m "Süresi dolan fırsatlar temizlendi (00:00 TSİ)"
+            else
+              git commit -m "Günlük indirim taraması güncellendi"
+            fi
             BRANCH="${GITHUB_REF_NAME:-main}"
             git pull --rebase --autostash origin "$BRANCH" || true
             git push origin "HEAD:$BRANCH"
           else
-            echo "Bugün değişiklik yok."
+            echo "Kaydedilecek yeni değişiklik yok."
           fi
