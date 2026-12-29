@@ -3,6 +3,7 @@
 """
 İndirim Avcısı - Seçili 12 Site Otomasyon Botu (v4.4)
 - 12 hedef e-ticaret sayfasını tarar (urllib -> opsiyonel curl_cffi -> opsiyonel Playwright).
+- Yalnızca fiyatı, indirim oranı veya kupon kodu bulunan fırsatları alır; yorum/değerlendirme sızıntılarını eler.
 - AI anahtarı (GEMINI_API_KEY / AI_API_KEY) yoksa veya --no-ai verilirse doğrudan HTML/Regex modunda çalışır.
 - Yapısal fiyat (eski_fiyat, yeni_fiyat, indirim_orani), kupon kodu ve son tarih çıkarımı yapar.
 - --temizle ile yalnızca süresi dolan kayıtları siler.
@@ -164,8 +165,19 @@ NOISE_TEXT_RE = re.compile(
     re.I,
 )
 
+# Yorum, değerlendirme ve soru-cevap bloklarını eleyen desenler
+YORUM_DESEN_RE = re.compile(
+    r"(\bdeğerlendirme\b|\bdegerlendirme\b|\byorum\b|\byorumlar\b|\binceleme\b|"
+    r"\bmüşteri\s*yorumu\b|\bmusteri\s*yorumu\b|\bkullanıcı\s*yorumu\b|\bkullanici\s*yorumu\b|"
+    r"\bsoru\s*&\s*cevap\b|\bsoru\s*cevap\b|\bpuan\s*ver\b|\byıldız\s*ver\b|"
+    r"^\d[.,]\d\s*\(\d+\)|\bharika\s*ürün\b|\bçok\s*beğendim\b|\bcok\s*begendim\b|"
+    r"\btavsiye\s*ederim\b|\bkargo\s*hızlıydı\b|\bkargo\s*hizliydi\b)",
+    re.I,
+)
+
+
 # =============================================================================
-# 2. ZAMAN, METİN VE DOSYA YARDIMCILARI
+# 2. TEMEL YARDIMCILAR (ZAMAN, METİN, JSON, URL, FİLTRE)
 # =============================================================================
 def simdi_tr() -> datetime:
     return datetime.now(TURKIYE_TZ)
@@ -180,19 +192,50 @@ def simdi_utc_str() -> str:
 
 
 def tr_norm(metin: Any) -> str:
-    s = unicodedata.normalize("NFC", str(metin or ""))
-    s = s.replace("İ", "i").replace("I", "ı").lower()
-    for a, b in (("ç", "c"), ("ğ", "g"), ("ı", "i"), ("ö", "o"), ("ş", "s"), ("ü", "u")):
-        s = s.replace(a, b)
-    s = re.sub(r"[^a-z0-9]+", " ", s)
-    return re.sub(r"\s+", " ", s).strip()
+    s = str(metin or "").replace("İ", "i").replace("I", "ı").lower()
+    s = s.translate(str.maketrans("çğıöşü", "cgiosu"))
+    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode("ascii")
+    return re.sub(r"[^a-z0-9]+", " ", s).strip()
 
 
-def metin_temizle(metin: Any, max_len: int = 200) -> str:
+def metin_temizle(metin: Any, max_uzunluk: int = 180) -> str:
     s = html.unescape(str(metin or ""))
-    s = re.sub(r"[\r\n\t\xa0]+", " ", s)
     s = re.sub(r"\s+", " ", s).strip()
-    return s[:max_len]
+    if len(s) > max_uzunluk:
+        s = s[:max_uzunluk].rstrip(" ,.;:-•|") + "..."
+    return s
+
+
+def yorum_veya_cop_mu(baslik: str, metin: str) -> bool:
+    """Kartın bir kullanıcı yorumu, değerlendirme sayısı veya alakasız gürültü olup olmadığını kontrol eder."""
+    b = metin_temizle(baslik, 200)
+    if not b or len(b) < 6:
+        return True
+    if NOISE_TEXT_RE.match(b):
+        return True
+    if YORUM_DESEN_RE.search(b):
+        return True
+    if re.match(r"^[\d.,\s()/%+\-TL₺]+$", b):
+        return True
+    if len(metin) < 120 and YORUM_DESEN_RE.search(metin):
+        return True
+    return False
+
+
+def gecerli_fiyat_veya_kupon_var_mi(k: Dict[str, Any]) -> bool:
+    """Yalnızca fiyatı, indirim oranı veya kupon kodu bulunan fırsatları kabul eder."""
+    if not isinstance(k, dict):
+        return False
+    if k.get("topluluk_onayli"):
+        return True
+    yeni_f = k.get("yeni_fiyat")
+    eski_f = k.get("eski_fiyat")
+    oran = k.get("indirim_orani")
+    kodlar = k.get("olasi_kodlar") or []
+    fiyat_var = (yeni_f is not None and yeni_f > 0) or (eski_f is not None and eski_f > 0)
+    oran_var = isinstance(oran, (int, float)) and 1 <= oran <= 95
+    kod_var = isinstance(kodlar, list) and len(kodlar) > 0
+    return bool(fiyat_var or oran_var or kod_var)
 
 
 def json_yukle(dosya: str) -> List[Dict[str, Any]]:
@@ -201,13 +244,12 @@ def json_yukle(dosya: str) -> List[Dict[str, Any]]:
     try:
         with open(dosya, "r", encoding="utf-8") as f:
             veri = json.load(f)
-        return [x for x in veri if isinstance(x, dict)] if isinstance(veri, list) else []
-    except Exception as exc:
-        print(f"[!] {dosya} okunamadı: {exc}")
+        return veri if isinstance(veri, list) else []
+    except Exception:
         return []
 
 
-def atomik_json_kaydet(dosya: str, veri: Any) -> None:
+def atomik_json_kaydet(dosya: str, veri: List[Dict[str, Any]]) -> None:
     dizin = os.path.dirname(os.path.abspath(dosya)) or "."
     fd, tmp_yol = tempfile.mkstemp(prefix=".tmp_ind_", suffix=".json", dir=dizin)
     try:
@@ -231,7 +273,6 @@ def guvenli_link(link: str, base_url: str = "") -> str:
         p = urllib.parse.urlparse(tam)
         if p.scheme not in ("http", "https") or not p.netloc:
             return ""
-        # Takip parametrelerini temizle
         q_pairs = urllib.parse.parse_qsl(p.query, keep_blank_values=False)
         temiz_q = [
             (k, v) for k, v in q_pairs
@@ -471,7 +512,6 @@ def kodlari_cikar(metin: str) -> List[str]:
         for m in re.finditer(des, metin, re.I if "kod" in des else 0):
             aday = re.sub(r"[^A-Za-z0-9_-]", "", m.group(1)).upper()
             if 4 <= len(aday) <= 24 and aday not in KOD_YASAK_KELIMELER and aday not in bulunan:
-                # Tamamı rakamsa muhtemelen fiyat/yıldır
                 if aday.isdigit():
                     continue
                 bulunan.append(aday)
@@ -514,7 +554,6 @@ def kayit_zenginlestir(k: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def aktif_ai_saglayicisi() -> str:
-    """Tanımlı API anahtarına göre aktif AI sağlayıcısını ('gemini', 'openai' veya '') döndürür."""
     if AI_DEVRE_DISI:
         return ""
     if GEMINI_API_KEY:
@@ -691,6 +730,7 @@ def baslik_temizle(raw: str) -> str:
     s = re.sub(r"\s*\|\s*(?:teknosa|vatan bilgisayar|hepsiburada|n11|amazon|boyner|columbia|decathlon|pazarama).*$", "", s, flags=re.I)
     s = re.sub(r"\s+(?:favorilere ekle|sepete ekle|kargo bedava|ücretsiz kargo|hızlı incele).*$", "", s, flags=re.I)
     s = re.sub(r"\s+\d[.,]\d\s*(?:yıldız|yildiz|puan).*$", "", s, flags=re.I)
+    s = re.sub(r"\s*\(\s*\d+\s*(?:değerlendirme|degerlendirme|yorum)?\s*\)\s*$", "", s, flags=re.I)
     return metin_temizle(s, 170)
 
 
@@ -746,7 +786,6 @@ class KampanyaKartParser(HTMLParser):
         if len(ham_metin) < 10:
             return
 
-        # Başlık öncelik sırası: data-* -> h1-h4 / başlık sınıfı -> ürün linki -> img alt -> metin -> slug
         en_iyi_baslik = k["data_ad"]
         if not en_iyi_baslik and k["basliklar"]:
             adaylar = [b for b in k["basliklar"] if len(b) >= 6 and not NOISE_TEXT_RE.match(b)]
@@ -824,7 +863,6 @@ class KampanyaKartParser(HTMLParser):
                 self._stack.append((t, gurultu, False))
             return
 
-        # Kart içindeyiz
         if t not in VOID_TAGS:
             self._kart_derinlik += 1
 
@@ -911,7 +949,7 @@ def jsonld_urunleri_cikar(bloklar: List[str], hedef: Dict[str, str], simdi_str: 
             if isinstance(offers, dict):
                 yeni_f = tr_fiyat_coz(offers.get("price") or offers.get("lowPrice"))
                 eski_f = tr_fiyat_coz(offers.get("highPrice"))
-            if ad and len(ad) >= 6:
+            if ad and len(ad) >= 6 and not yorum_veya_cop_mu(ad, ad):
                 kayit = {
                     "kaynak": hedef["kaynak"],
                     "kategori": hedef["kategori"],
@@ -927,7 +965,9 @@ def jsonld_urunleri_cikar(bloklar: List[str], hedef: Dict[str, str], simdi_str: 
                     "tarih": simdi_str,
                     "taranma_zamani": simdi_str,
                 }
-                sonuclar.append(kayit_zenginlestir(kayit))
+                kayit = kayit_zenginlestir(kayit)
+                if gecerli_fiyat_veya_kupon_var_mi(kayit):
+                    sonuclar.append(kayit)
             return
         for val in obj.values():
             if isinstance(val, (dict, list)):
@@ -949,10 +989,11 @@ def kartlari_kayda_donustur(
 ) -> Tuple[List[Dict[str, Any]], int]:
     aktif: List[Dict[str, Any]] = []
     elenen = 0
-    for kart in kartlar[:SITE_KART_LIMITI * 2]:
+    for kart in kartlar[:SITE_KART_LIMITI * 3]:
         baslik = baslik_temizle(kart.get("baslik", ""))
         metin = metin_temizle(kart.get("metin", ""), 900)
-        if not baslik or len(baslik) < 6 or NOISE_TEXT_RE.match(baslik):
+        if yorum_veya_cop_mu(baslik, metin):
+            elenen += 1
             continue
         ef, yf, oran = fiyat_ve_oran_cikar(metin)
         kodlar = kodlari_cikar(metin)
@@ -976,6 +1017,9 @@ def kartlari_kayda_donustur(
             "tarih": simdi_str,
             "taranma_zamani": simdi_str,
         }
+        if not gecerli_fiyat_veya_kupon_var_mi(kayit):
+            elenen += 1
+            continue
         aktif.append(kayit)
         if len(aktif) >= SITE_KART_LIMITI:
             break
@@ -1023,7 +1067,6 @@ def web_sitesi_tara(
         j_sonuc = jsonld_urunleri_cikar(parser.jsonld_bloklari, hedef, simdi_str)
         sonuclar = tekillestir(sonuclar + j_sonuc)
 
-    # Liste sayfasında çok az sonuç çıktıysa bir kez Playwright dene
     if len(sonuclar) < 2 and yontem != "playwright" and tarayici is not None:
         p_html, p_kod, p_yontem = tarayici.html_getir(url)
         if p_yontem == "playwright" and not waf_engeli_mi(p_html, p_kod):
@@ -1045,7 +1088,7 @@ def web_sitesi_tara(
         baslik_tag = html_basligi_cikar(icerik)
         print(f"[i] [{ad}] Teşhis: HTTP {http_kodu} | Yöntem: {yontem} | Ham kart: {len(parser.kartlar)} | Title: {baslik_tag}")
 
-    print(f"[+] [{ad}]: {len(sonuclar)} aktif fırsat (eski/bitmiş elenen: {elenen})")
+    print(f"[+] [{ad}]: {len(sonuclar)} aktif fırsat (elenen: {elenen})")
     return sonuclar, ("ok" if sonuclar else "bos")
 
 
@@ -1082,7 +1125,6 @@ def tekillestir(liste: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 
 
 def _icerik_imzasi(k: Dict[str, Any]) -> Tuple[Any, ...]:
-    """Değişmeyen tekrar taramalarında taranma_zamani ve git diff şişmesini önlemek için içerik özeti üretir."""
     return (
         str(k.get("baslik") or "").strip(),
         tuple(k.get("olasi_kodlar") or []),
@@ -1101,8 +1143,12 @@ def arsiv_ile_birlestir(
     yeni_liste: List[Dict[str, Any]],
     bugun_key: str,
 ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
-    """(birlesik_aktif_liste, gercekten_yeni_eklenenler) döndürür."""
-    aktif_eski = [k for k in eski_liste if not kayit_suresi_doldu_mu(k, bugun_key)]
+    aktif_eski = [
+        k for k in eski_liste
+        if not kayit_suresi_doldu_mu(k, bugun_key)
+        and gecerli_fiyat_veya_kupon_var_mi(k)
+        and not yorum_veya_cop_mu(str(k.get("baslik") or ""), str(k.get("sart") or ""))
+    ]
     for k in aktif_eski:
         kayit_zenginlestir(k)
 
@@ -1137,7 +1183,12 @@ def arsiv_ile_birlestir(
             gercekten_yeni.append(yeni)
 
     birlesik = tekillestir(yeni_liste + aktif_eski)
-    birlesik = [k for k in birlesik if not kayit_suresi_doldu_mu(k, bugun_key)]
+    birlesik = [
+        k for k in birlesik
+        if not kayit_suresi_doldu_mu(k, bugun_key)
+        and gecerli_fiyat_veya_kupon_var_mi(k)
+        and not yorum_veya_cop_mu(str(k.get("baslik") or ""), str(k.get("sart") or ""))
+    ]
     birlesik.sort(
         key=lambda x: (
             _tarih_obj_coz(x.get("tarih") or x.get("taranma_zamani")) or datetime(2000, 1, 1, tzinfo=timezone.utc),
@@ -1162,11 +1213,9 @@ def suresi_dolanlari_temizle(dosya: str, bugun_key: str) -> Tuple[int, int]:
 
 
 def ai_editor_ile_iyilestir(kayitlar: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """AI API anahtarı tanımlıysa başlık temizliği ve geçerlilik filtresi uygular; hata olursa ham listeyi korur."""
     saglayici = aktif_ai_saglayicisi()
     if not saglayici or not kayitlar:
         return kayitlar
-    # Şimdilik güvenli geçiş: AI hata/kota durumunda Regex verisi bozulmaz.
     return kayitlar
 
 
