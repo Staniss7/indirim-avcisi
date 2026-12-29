@@ -2,18 +2,17 @@ name: İndirim Avcısı Bot Otomasyonu
 
 on:
   schedule:
-    # Her gün 12:00 TSİ (09:00 UTC) -> Tam tarama (AI veya Regex) ve günlük Telegram özeti
+    # Her gün 12:00 TSİ (09:00 UTC) tam tarama + Telegram özeti
     - cron: '0 9 * * *'
-    # Her gün 00:00 TSİ (21:00 UTC) -> Yalnızca süresi dolan kayıtları temizle
+    # Her gün 00:00 TSİ (21:00 UTC) yalnızca süresi dolanları temizle
     - cron: '0 21 * * *'
-    # 6 saatte bir (06:00 ve 18:00 TSİ -> 03:00 ve 15:00 UTC) -> Yalnızca AI kapalıysa Regex taraması
+    # AI kapalıysa 6 saatte bir (06:00 ve 18:00 TSİ) otomatik Regex taraması
     - cron: '0 3,15 * * *'
 
-  # GitHub Actions sekmesinden elle çalıştırma seçenekleri
   workflow_dispatch:
     inputs:
       mod:
-        description: 'Çalıştırma modu'
+        description: 'Çalışma modu'
         required: true
         default: 'tara'
         type: choice
@@ -22,7 +21,7 @@ on:
           - temizle
           - test
       site:
-        description: 'Sadece tek site (isteğe bağlı, ör: n11, boyner, teknosa)'
+        description: 'Sadece belirli bir siteyi tara (ör. n11, vatan — boş bırakırsan tümü)'
         required: false
         default: ''
         type: string
@@ -35,131 +34,123 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  bot_calistir:
+  calistir:
     runs-on: ubuntu-latest
     timeout-minutes: 25
-
+    env:
+      RUN_MOD: ${{ inputs.mod }}
+      SITE_FILTRE: ${{ inputs.site }}
     steps:
-      # 1. Çalışma modunu belirle (AI açıksa 6 saatlik Regex turunu atla)
+      # 1. Zamanlama ve AI durumu kontrolü
       - name: Çalışma modunu belirle
+        id: mod_kontrol
         env:
-          EVENT_SCHEDULE: ${{ github.event.schedule }}
-          RUN_MOD: ${{ inputs.mod }}
-          SITE_FILTRE: ${{ inputs.site }}
           AI_API_KEY: ${{ secrets.AI_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          TELEGRAM_6SAAT_OZET: ${{ secrets.TELEGRAM_6SAAT_OZET || 'false' }}
+          TELEGRAM_6SAAT_OZET: ${{ secrets.TELEGRAM_6SAAT_OZET }}
         run: |
-          AI_AKTIF=0
-          if [ -n "$GEMINI_API_KEY" ] || [ -n "$AI_API_KEY" ]; then
-            AI_AKTIF=1
-          fi
+          SKIP_RUN="0"
+          IS_REGEX_6SAAT="0"
+          TELEGRAM_AKTIF="true"
 
-          IS_CLEANUP=0
-          IS_REGEX_6SAAT=0
-          SKIP_RUN=0
-          TELEGRAM_AKTIF=true
-
-          if [ "$EVENT_SCHEDULE" = "0 21 * * *" ] || [ "$RUN_MOD" = "temizle" ]; then
-            IS_CLEANUP=1
-          elif [ "$EVENT_SCHEDULE" = "0 3,15 * * *" ]; then
-            IS_REGEX_6SAAT=1
-            if [ "$AI_AKTIF" = "1" ]; then
-              SKIP_RUN=1
-              echo "[i] AI modu aktif olduğu için 6 saatlik Regex taraması atlandı."
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            if [ "${{ github.event.schedule }}" = "0 21 * * *" ]; then
+              echo "RUN_MOD=temizle" >> "$GITHUB_ENV"
+              TELEGRAM_AKTIF="false"
+            elif [ "${{ github.event.schedule }}" = "0 3,15 * * *" ]; then
+              if [ -n "$AI_API_KEY" ] || [ -n "$GEMINI_API_KEY" ]; then
+                echo "AI anahtarı tanımlı; 6 saatlik Regex turu atlandı."
+                SKIP_RUN="1"
+              else
+                echo "RUN_MOD=tara" >> "$GITHUB_ENV"
+                IS_REGEX_6SAAT="1"
+                if [ "$TELEGRAM_6SAAT_OZET" != "true" ]; then
+                  TELEGRAM_AKTIF="false"
+                fi
+              fi
             else
-              echo "[i] AI modu kapalı; 6 saatlik Regex taraması başlatılıyor."
-              # Telegram spam olmaması için 6 saatlik turlarda özet varsayılan olarak kapalıdır
-              case "$(printf '%s' "$TELEGRAM_6SAAT_OZET" | tr '[:upper:]' '[:lower:]')" in
-                1|true|evet|yes) TELEGRAM_AKTIF=true ;;
-                *) TELEGRAM_AKTIF=false ;;
-              esac
+              echo "RUN_MOD=tara" >> "$GITHUB_ENV"
             fi
           fi
 
-          {
-            echo "AI_AKTIF=$AI_AKTIF"
-            echo "IS_CLEANUP=$IS_CLEANUP"
-            echo "IS_REGEX_6SAAT=$IS_REGEX_6SAAT"
-            echo "SKIP_RUN=$SKIP_RUN"
-            echo "TELEGRAM_AKTIF=$TELEGRAM_AKTIF"
-          } >> "$GITHUB_ENV"
+          echo "SKIP_RUN=$SKIP_RUN" >> "$GITHUB_ENV"
+          echo "IS_REGEX_6SAAT=$IS_REGEX_6SAAT" >> "$GITHUB_ENV"
+          echo "TELEGRAM_AKTIF=$TELEGRAM_AKTIF" >> "$GITHUB_ENV"
 
       # 2. Depoyu indir
       - name: Depoyu indir
         if: env.SKIP_RUN != '1'
         uses: actions/checkout@v4
 
-      # 3. Python 3.12 ortamını kur
+      # 3. Python 3.12 kur
       - name: Python 3.12 kur
         if: env.SKIP_RUN != '1'
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      # 4. Opsiyonel curl_cffi kur (bot/TLS korumalı siteler için)
+      # 4. İsteğe bağlı curl_cffi kur (TLS/WAF duvarlarına karşı)
       - name: Opsiyonel curl_cffi kur
-        if: env.SKIP_RUN != '1' && env.IS_CLEANUP != '1'
+        if: env.SKIP_RUN != '1' && env.RUN_MOD != 'temizle'
         continue-on-error: true
-        run: python -m pip install --upgrade pip && pip install curl_cffi
+        run: |
+          python -m pip install --upgrade pip
+          pip install curl_cffi
 
-      # 5. Opsiyonel Playwright (Chromium) kur (JS ağırlıklı siteler için)
+      # 5. İsteğe bağlı Playwright Chromium kur
       - name: Opsiyonel Playwright kur
-        if: env.SKIP_RUN != '1' && env.IS_CLEANUP != '1'
+        if: env.SKIP_RUN != '1' && env.RUN_MOD != 'temizle'
         continue-on-error: true
-        run: pip install playwright && playwright install chromium
+        run: |
+          pip install playwright
+          python -m playwright install chromium
 
       # 6. İndirim botunu çalıştır
       - name: İndirim botunu çalıştır
         if: env.SKIP_RUN != '1'
         env:
-          RUN_MOD: ${{ inputs.mod }}
-          SITE_FILTRE: ${{ inputs.site }}
           AI_API_KEY: ${{ secrets.AI_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          AI_BASE_URL: ${{ secrets.AI_BASE_URL }}
+          AI_MODEL: ${{ secrets.AI_MODEL }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_AKTIF: ${{ env.TELEGRAM_AKTIF }}
         run: |
-          if [ "${IS_CLEANUP:-0}" = "1" ]; then
-            python -u indirim_botu.py --temizle
+          ARGS=""
+          if [ "$RUN_MOD" = "temizle" ]; then
+            ARGS="--temizle"
           elif [ "$RUN_MOD" = "test" ]; then
-            if [ -n "$SITE_FILTRE" ]; then
-              python -u indirim_botu.py --test --site "$SITE_FILTRE"
-            else
-              python -u indirim_botu.py --test
-            fi
-          elif [ "${IS_REGEX_6SAAT:-0}" = "1" ]; then
-            if [ -n "$SITE_FILTRE" ]; then
-              python -u indirim_botu.py --no-ai --site "$SITE_FILTRE"
-            else
-              python -u indirim_botu.py --no-ai
-            fi
-          else
-            if [ -n "$SITE_FILTRE" ]; then
-              python -u indirim_botu.py --site "$SITE_FILTRE"
-            else
-              python -u indirim_botu.py
-            fi
+            ARGS="--test"
           fi
 
+          if [ "$IS_REGEX_6SAAT" = "1" ]; then
+            ARGS="$ARGS --no-ai"
+          fi
+
+          if [ -n "$SITE_FILTRE" ]; then
+            ARGS="$ARGS --site $SITE_FILTRE"
+          fi
+
+          echo "Çalıştırılıyor: python indirim_botu.py $ARGS"
+          python indirim_botu.py $ARGS
+
       # 7. Değişiklik varsa GitHub'a kaydet
-      - name: Sonuçları GitHub'a kaydet
-        if: env.SKIP_RUN != '1' && inputs.mod != 'test'
+      - name: Yeni sonuçları GitHub'a kaydet
+        if: env.SKIP_RUN != '1' && env.RUN_MOD != 'test'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          [ -f bulunan_kuponlar.json ] && git add bulunan_kuponlar.json || true
-          [ -f ai_elenenler.json ] && git add ai_elenenler.json || true
-          [ -f topluluk_kuponlar.json ] && git add topluluk_kuponlar.json || true
+          git add bulunan_kuponlar.json topluluk_kuponlar.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
-            if [ "${IS_CLEANUP:-0}" = "1" ]; then
-              git commit -m "Gece temizliği: süresi dolan fırsatlar silindi"
-            elif [ "${IS_REGEX_6SAAT:-0}" = "1" ]; then
-              git commit -m "6 saatlik Regex taraması: fırsatlar güncellendi"
+            if [ "$RUN_MOD" = "temizle" ]; then
+              MSG="Gece temizliği: süresi dolan fırsatlar silindi"
+            elif [ "$IS_REGEX_6SAAT" = "1" ]; then
+              MSG="6 saatlik Regex taraması: fırsatlar güncellendi"
             else
-              git commit -m "Günlük fırsat taraması güncellendi"
+              MSG="İndirim taraması: fırsatlar güncellendi"
             fi
+            git commit -m "$MSG"
             BRANCH="${GITHUB_REF_NAME:-main}"
             git pull --rebase --autostash origin "$BRANCH" || true
             git push origin "HEAD:$BRANCH"
