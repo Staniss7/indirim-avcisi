@@ -132,6 +132,32 @@ SURESI_DOLAN_BOLUM_ISARETLERI = (
     "geçmiş kampanyalar",
 )
 
+# Türkçe tarih ayrıştırmada kullanılan ay adları ve kısaltmaları
+TURKCE_AYLAR: Dict[str, int] = {
+    "ocak": 1, "oca": 1,
+    "şubat": 2, "subat": 2, "şub": 2, "sub": 2,
+    "mart": 3, "mar": 3,
+    "nisan": 4, "nis": 4,
+    "mayıs": 5, "mayis": 5, "may": 5,
+    "haziran": 6, "haz": 6,
+    "temmuz": 7, "tem": 7,
+    "ağustos": 8, "agustos": 8, "ağu": 8, "agu": 8,
+    "eylül": 9, "eylul": 9, "eyl": 9,
+    "ekim": 10, "eki": 10,
+    "kasım": 11, "kasim": 11, "kas": 11,
+    "aralık": 12, "aralik": 12, "ara": 12,
+}
+
+# Kampanya / kupon / indirim kartlarını ayırt eden anahtar kelimeler
+KAMPANYA_ANAHTARLARI: Tuple[str, ...] = (
+    "indirim", "kupon", "kampanya", "fırsat", "firsat", "sepette",
+    "indirim kodu", "kupon kodu", "promosyon", "hediye", "hediye çeki",
+    "bedava", "ücretsiz kargo", "ucretsiz kargo", "outlet", "web'e özel",
+    "webe özel", "webe ozel", "ilk alışveriş", "ilk sipariş", "süper fırsat",
+    "super firsat", "cashback", "nakit iade", "ekstra %", "sepette ek",
+    "tl değerinde", "tl indirim", "net indirim", "en düşük fiyat", "%",
+)
+
 # ==============================================================================
 # TARİH, METİN VE TEKİLLEŞTİRME YARDIMCILARI
 # ==============================================================================
@@ -834,8 +860,9 @@ def json_ld_firsatlari_cikar(
             if ham_fiyat:
                 fiyat_etiketi = f"Fiyat: {ham_fiyat} TL"
 
+            birlesik_alt = birlesik.replace("İ", "i").replace("I", "ı").lower()
             kosul_ok = (sayfa_tipi == "outlet" and bool(fiyat_etiketi)) or any(
-                k in birlesik.lower() for k in KAMPANYA_ANAHTARLARI
+                k in birlesik_alt for k in KAMPANYA_ANAHTARLARI
             )
             if 12 <= len(ad) <= 180 and kosul_ok:
                 bitis_ham_str = str(
@@ -1532,7 +1559,8 @@ def detay_sayfasi_tara(sayfa_html: str, kaynak_adi: str, url: str, kategori: str
         " ", hedef_html, flags=re.IGNORECASE | re.DOTALL
     )
     govde = tekrarli_metin_temizle(html_temizle(temiz_html))[:6500]
-    if len(baslik) < 12 or not any(k in f"{baslik} {govde}".lower() for k in KAMPANYA_ANAHTARLARI):
+    birlesik_alt = f"{baslik} {govde}".replace("İ", "i").replace("I", "ı").lower()
+    if len(baslik) < 12 or not any(k in birlesik_alt for k in KAMPANYA_ANAHTARLARI):
         return []
 
     suresi_doldu, yayin_dt, bitis_dt = turkce_tarih_ve_durum_analizi(f"{baslik} {govde}")
@@ -1661,12 +1689,6 @@ def web_sitesi_tara(
                     break
 
         return cikan
-
-    ai_sonuc = ai_sayfadan_firsatlari_cikar(sayfa, kaynak_adi, url, kategori, sayfa_tipi)
-    if ai_sonuc is not None and len(ai_sonuc) > 0:
-        return ai_sonuc
-
-    sonuclar = _klasik_ayristir(sayfa)
 
     min_beklenen = 1 if sayfa_tipi == "detay" else 2
 
@@ -1971,6 +1993,35 @@ def ai_editor_ile_iyilestir(yeni_adaylar: List[Dict]) -> List[Dict]:
             orj_kodlar = orj.get("olasi_kodlar") if isinstance(orj.get("olasi_kodlar"), list) else []
             izinli_havuz = f"{orj.get('baslik', '')} {orj.get('sart', '')} {' '.join(str(x) for x in orj_kodlar)}".upper()
             temiz_kodlar: List[str] = []
+            aday_kodlar = karar.get("kodlar") if isinstance(karar.get("kodlar"), list) else []
+            for k in aday_kodlar:
+                ku = str(k).replace("İ", "I").replace("ı", "I").strip().upper()
+                if _kod_gecerli_mi(ku) and ku in izinli_havuz and ku not in temiz_kodlar:
+                    temiz_kodlar.append(ku)
+            guncel["olasi_kodlar"] = temiz_kodlar[:4]
+            if temiz_kodlar:
+                guncel["tur"] = "kupon"
+
+            ai_sart = html_temizle(str(karar.get("sart") or ""))[:140]
+            if ai_sart:
+                guncel["sart"] = ai_sart
+
+            guncel["ai_dogrulandi"] = True
+            temizlenen_sayac += 1
+            sonuclar.append(guncel)
+
+    if elenen_sayac > 0:
+        ai_elenenleri_kaydet(elenen_liste)
+    if kalan:
+        sonuclar.extend(kalan)
+
+    print(
+        f"[✓] AI Editör özeti -> Onaylanan/Temizlenen: {temizlenen_sayac} | "
+        f"Elenen çöp/eski: {elenen_sayac} | Sonraki tura kalan (AI'sız eklenen): {len(kalan)}"
+    )
+    return sonuclar
+
+
 def sonuclari_kaydet(taranan_veriler: List[Dict], dosya_adi: str = DOSYA_ADI, dry_run: bool = False):
     izinli_kaynaklar = {metin_norm(ad) for ad, *_ in WEB_SITELERI}
     ana_sayfa_linkleri = {link_norm(url) for _, url, *_ in WEB_SITELERI}
