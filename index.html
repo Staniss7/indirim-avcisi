@@ -2,8 +2,19 @@
 <html lang="tr" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>FırsatRadar • Günlük İndirim &amp; Kupon Rehberi</title>
+    <!-- PWA ve Mobil Ana Ekrana Ekle Meta Etiketleri -->
+    <meta name="description" content="Türkiye'nin favori mağazalarındaki güncel indirimler, outlet fırsatları ve kupon kodları tek yerde.">
+    <meta name="theme-color" content="#ec4899">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="FırsatRadar">
+    <link id="pwa-favicon" rel="icon" type="image/svg+xml" href="">
+    <link id="pwa-apple-icon" rel="apple-touch-icon" href="">
+    <link id="pwa-manifest-link" rel="manifest" href="">
+
     <!-- Modern, yumuşak ve okunaklı tipografi: Plus Jakarta Sans + JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -84,15 +95,24 @@
             background-size: 840px 100%;
             animation: shimmer 1.35s infinite linear;
         }
+
+        /* Mağaza grubu açılış animasyonu */
+        @keyframes panelOpen {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .store-panel-open {
+            animation: panelOpen 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
     </style>
 </head>
 <body class="radiant-bg text-slate-800 dark:text-pink-50 font-sans antialiased overflow-x-hidden min-h-screen transition-colors duration-300">
 
     <!-- Sade & Şık Sabit Üst Bar -->
     <header class="sticky top-0 z-40 bg-white/80 dark:bg-[#1C0D1D]/80 backdrop-blur-xl border-b border-pink-100/90 dark:border-pink-900/40">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-2.5">
             <!-- Marka Logosu -->
-            <div class="flex items-center gap-3 min-w-0">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
                 <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-pink-500 via-rose-500 to-fuchsia-600 text-white flex items-center justify-center shadow-candy shrink-0">
                     <span id="brand-icon" class="w-5 h-5 flex items-center justify-center"></span>
                 </div>
@@ -109,7 +129,11 @@
             </div>
 
             <!-- Sağ Aksiyon Butonları -->
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button id="install-pwa-btn" type="button" title="Telefona Uygulama Olarak Ekle" aria-label="Uygulama olarak ekle" class="h-10 px-2.5 sm:px-3.5 rounded-full bg-white dark:bg-white/10 hover:bg-pink-50 dark:hover:bg-pink-500/20 border border-pink-200/80 dark:border-pink-400/20 inline-flex items-center gap-1.5 text-pink-600 dark:text-pink-200 text-xs font-bold shadow-sm transition active:scale-95">
+                    <span id="install-pwa-icon" class="w-4 h-4 flex items-center justify-center"></span>
+                    <span class="hidden md:inline">Yükle</span>
+                </button>
                 <button id="refresh-btn" type="button" title="Yenile" aria-label="Fırsatları yenile" class="w-10 h-10 rounded-full bg-white dark:bg-white/10 hover:bg-pink-50 dark:hover:bg-pink-500/20 border border-pink-200/80 dark:border-pink-400/20 flex items-center justify-center text-pink-600 dark:text-pink-200 shadow-sm transition active:scale-95">
                     <span id="refresh-icon" class="w-4 h-4 flex items-center justify-center"></span>
                 </button>
@@ -136,7 +160,7 @@
             <div class="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div class="space-y-1.5 max-w-lg">
                     <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">Keyifli alışverişin en parlak fırsatları ✨</h2>
-                    <p class="text-xs sm:text-sm text-pink-50/95 font-medium">Favori markalarındaki güncel indirimleri ve kupon kodlarını tek dokunuşla yakala.</p>
+                    <p class="text-xs sm:text-sm text-pink-50/95 font-medium">Favori mağazalarını sabitle, günün en yüksek indirimlerini ve kuponlarını tek dokunuşla paylaş.</p>
                 </div>
 
                 <!-- Sade ve Canlı Özet Rozetleri -->
@@ -177,8 +201,8 @@
 
         <!-- Kolay Arama ve Filtreleme Çubuğu -->
         <section class="rounded-[26px] bg-white/90 dark:bg-[#241126]/85 border border-pink-100 dark:border-pink-800/35 p-3.5 sm:p-4 shadow-blush backdrop-blur-md space-y-3.5">
-            <!-- Büyük, Ferah Arama Kutusu -->
-            <div class="flex flex-col sm:flex-row gap-2.5">
+            <!-- Büyük, Ferah Arama Kutusu ve Hızlı Filtreler -->
+            <div class="flex flex-col md:flex-row gap-2.5">
                 <div class="relative flex-1">
                     <span id="search-icon" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-pink-400 dark:text-pink-300 pointer-events-none flex items-center justify-center"></span>
                     <input id="search-input" type="text" placeholder="Marka, ürün veya indirim kodu ara..." class="w-full h-12 pl-11 pr-10 rounded-full bg-pink-50/70 dark:bg-white/10 border border-pink-200/70 dark:border-pink-400/20 focus:border-pink-400 focus:ring-4 focus:ring-pink-200/60 dark:focus:ring-pink-500/20 focus:bg-white dark:focus:bg-[#2D1630] text-sm font-medium outline-none transition placeholder:text-rose-300 dark:placeholder:text-pink-200/45">
@@ -187,31 +211,46 @@
                     </button>
                 </div>
 
-                <div class="flex items-center gap-2 shrink-0">
-                    <button id="code-only-btn" type="button" aria-pressed="false" class="h-12 px-4 rounded-full border border-pink-200 dark:border-pink-400/25 bg-white dark:bg-white/10 text-pink-700 dark:text-pink-200 hover:bg-pink-50 dark:hover:bg-pink-500/20 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition active:scale-95">
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button id="today-only-btn" type="button" aria-pressed="false" class="h-12 px-3.5 sm:px-4 rounded-full border border-pink-200 dark:border-pink-400/25 bg-white dark:bg-white/10 text-pink-700 dark:text-pink-200 hover:bg-pink-50 dark:hover:bg-pink-500/20 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition active:scale-95">
+                        <span id="today-only-icon" class="w-4 h-4 flex items-center justify-center"></span>
+                        <span>Bugün</span>
+                        <span id="today-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold leading-none bg-pink-100 dark:bg-pink-500/25 text-pink-600 dark:text-pink-200">0</span>
+                    </button>
+                    <button id="code-only-btn" type="button" aria-pressed="false" class="h-12 px-3.5 sm:px-4 rounded-full border border-pink-200 dark:border-pink-400/25 bg-white dark:bg-white/10 text-pink-700 dark:text-pink-200 hover:bg-pink-50 dark:hover:bg-pink-500/20 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition active:scale-95">
                         <span id="code-only-icon" class="w-4 h-4 flex items-center justify-center"></span>
                         <span>Kodlu</span>
                     </button>
-                    <select id="sort-select" aria-label="Sıralama" class="h-12 px-4 rounded-full border border-pink-200 dark:border-pink-400/25 bg-white dark:bg-white/10 text-pink-700 dark:text-pink-100 text-xs sm:text-sm font-bold outline-none focus:border-pink-400 focus:ring-4 focus:ring-pink-200/60 transition cursor-pointer">
+                    <select id="sort-select" aria-label="Sıralama" class="h-12 flex-1 sm:flex-none px-4 rounded-full border border-pink-200 dark:border-pink-400/25 bg-white dark:bg-white/10 text-pink-700 dark:text-pink-100 text-xs sm:text-sm font-bold outline-none focus:border-pink-400 focus:ring-4 focus:ring-pink-200/60 transition cursor-pointer">
                         <option value="newest" class="text-slate-800">En Yeni</option>
+                        <option value="discount" class="text-slate-800">En Yüksek İndirim</option>
                         <option value="expiring" class="text-slate-800">Bitişi Yakın</option>
-                        <option value="popular" class="text-slate-800">En Sevilen</option>
+                        <option value="popular" class="text-slate-800">En Beğenilen</option>
                     </select>
                 </div>
             </div>
 
-            <!-- Renkli ve Tek Tıkla Kategori Seçimi -->
-            <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-0.5 pb-0.5"></div>
+            <!-- Kaydırılabilir Kategori Sekmeleri -->
+            <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
         </section>
 
-        <!-- Minimal Liste Sayacı -->
-        <div class="flex items-center justify-between gap-2 px-2">
-            <span id="result-count" class="text-xs sm:text-sm font-bold text-rose-700/85 dark:text-pink-200/90">Fırsatlar hazırlanıyor...</span>
-            <button id="quick-clear-btn" type="button" class="hidden text-xs font-bold text-pink-600 dark:text-pink-300 hover:underline">Filtreyi Temizle</button>
+        <!-- Minimal Liste Sayacı ve Görünüm Anahtarı -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1 sm:px-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <span id="result-count" class="text-xs sm:text-sm font-bold text-rose-700/85 dark:text-pink-200/90">Fırsatlar hazırlanıyor...</span>
+                <button id="quick-clear-btn" type="button" class="hidden text-xs font-bold text-pink-600 dark:text-pink-300 hover:underline">Filtreyi Temizle</button>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button id="toggle-all-btn" type="button" class="hidden h-8 px-3 rounded-full bg-white/90 dark:bg-white/10 hover:bg-pink-50 dark:hover:bg-pink-500/20 border border-pink-200/80 dark:border-pink-400/20 text-[11px] font-bold text-pink-700 dark:text-pink-200 transition active:scale-95">Tümünü Aç</button>
+                <div class="inline-flex items-center p-0.5 rounded-full bg-white/90 dark:bg-white/10 border border-pink-200/80 dark:border-pink-400/20 shadow-sm" role="group" aria-label="Görünüm modu">
+                    <button id="view-grouped-btn" type="button" aria-pressed="true" class="h-7 px-3 rounded-full text-[11px] font-bold inline-flex items-center gap-1 transition">Mağaza</button>
+                    <button id="view-flat-btn" type="button" aria-pressed="false" class="h-7 px-3 rounded-full text-[11px] font-bold inline-flex items-center gap-1 transition">Liste</button>
+                </div>
+            </div>
         </div>
 
-        <!-- Fırsat Kartları Izgarası -->
-        <section id="coupon-list" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5"></section>
+        <!-- Fırsat Kartları Izgarası (Mağaza grupları veya düz liste) -->
+        <section id="coupon-list" class="grid grid-cols-1 md:grid-cols-2 items-start gap-4 sm:gap-5"></section>
 
         <!-- Boş Sonuç Durumu -->
         <div id="empty-state" class="hidden rounded-[28px] bg-white/90 dark:bg-[#241126]/85 border border-pink-100 dark:border-pink-800/35 p-10 text-center shadow-blush">
@@ -232,6 +271,37 @@
         <span id="add-icon-mobile" class="w-5 h-5 flex items-center justify-center"></span>
         <span>Paylaş</span>
     </button>
+
+    <!-- Telefona Uygulama Gibi Ekleme Rehber Penceresi -->
+    <div id="install-modal" class="hidden fixed inset-0 z-50 items-end sm:items-center justify-center bg-rose-950/45 backdrop-blur-sm p-0 sm:p-4">
+        <div class="w-full sm:max-w-md rounded-t-[30px] sm:rounded-[30px] bg-white dark:bg-[#211024] border border-pink-100 dark:border-pink-800/40 shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 bg-gradient-to-r from-pink-50 via-rose-50 to-fuchsia-50 dark:from-pink-950/50 dark:to-fuchsia-950/50 border-b border-pink-100 dark:border-pink-800/40 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-500 to-fuchsia-600 text-white flex items-center justify-center shadow-sm">
+                        <span id="install-modal-icon" class="w-5 h-5 flex items-center justify-center"></span>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-800 dark:text-white">Ana Ekrana Ekle</h2>
+                        <p class="text-[11px] font-medium text-rose-500 dark:text-pink-200/75">Uygulama gibi tam ekran kullan</p>
+                    </div>
+                </div>
+                <button id="close-install-btn" type="button" aria-label="Kapat" class="w-9 h-9 rounded-full bg-white/90 dark:bg-white/10 hover:bg-pink-100 dark:hover:bg-pink-500/25 text-pink-500 dark:text-pink-200 flex items-center justify-center transition">
+                    <span id="install-close-icon" class="w-4 h-4 flex items-center justify-center"></span>
+                </button>
+            </div>
+            <div class="p-5 space-y-3.5 text-sm text-slate-600 dark:text-pink-100/90">
+                <div class="rounded-2xl bg-pink-50/75 dark:bg-white/5 border border-pink-100 dark:border-pink-400/20 p-3.5 space-y-1">
+                    <h3 class="font-extrabold text-slate-800 dark:text-white text-xs uppercase tracking-wide">iPhone (Safari)</h3>
+                    <p class="text-xs leading-relaxed">Alt menüdeki <strong>Paylaş</strong> simgesine dokun ve <strong>"Ana Ekrana Ekle"</strong> seçeneğini seç.</p>
+                </div>
+                <div class="rounded-2xl bg-pink-50/75 dark:bg-white/5 border border-pink-100 dark:border-pink-400/20 p-3.5 space-y-1">
+                    <h3 class="font-extrabold text-slate-800 dark:text-white text-xs uppercase tracking-wide">Android (Chrome)</h3>
+                    <p class="text-xs leading-relaxed">Sağ üstteki <strong>⋮</strong> menüsüne dokun ve <strong>"Ana ekrana ekle"</strong> veya <strong>"Uygulamayı yükle"</strong> seçeneğine bas.</p>
+                </div>
+                <button id="install-modal-ok" type="button" class="w-full h-11 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white text-sm font-bold shadow-candy transition active:scale-95">Anladım</button>
+            </div>
+        </div>
+    </div>
 
     <!-- Yeni Fırsat Paylaşma Penceresi -->
     <div id="add-modal" class="hidden fixed inset-0 z-50 items-end sm:items-center justify-center bg-rose-950/45 backdrop-blur-sm p-0 sm:p-4">
@@ -344,11 +414,36 @@
         "use strict";
 
         // =========================================================================
-        // 1. CANLI VERİ BAĞLANTILARI
+        // 1. CANLI VERİ BAĞLANTILARI VE KATEGORİ TANIMLARI
         // =========================================================================
         const GITHUB_REPO = "Staniss7/indirim-avcisi";
         const CANLI_JSON_URL = `https://raw.githubusercontent.com/${GITHUB_REPO}/refs/heads/main/bulunan_kuponlar.json`;
         const TOPLULUK_JSON_URL = `https://raw.githubusercontent.com/${GITHUB_REPO}/refs/heads/main/topluluk_kuponlar.json`;
+
+        const CATEGORIES = [
+            { id: "hepsi", label: "Tümü", icon: "grid" },
+            { id: "outlet", label: "Outlet", icon: "flame" },
+            { id: "teknoloji", label: "Teknoloji", icon: "cpu" },
+            { id: "pazaryeri", label: "Pazaryeri", icon: "bag" },
+            { id: "giyim", label: "Giyim", icon: "shirt" },
+            { id: "spor", label: "Spor", icon: "compass" },
+            { id: "favoriler", label: "Favorilerim", icon: "heart" },
+        ];
+
+        const TR_MONTHS = {
+            "ocak": 1, "oca": 1,
+            "subat": 2, "sub": 2,
+            "mart": 3, "mar": 3,
+            "nisan": 4, "nis": 4,
+            "mayis": 5, "may": 5,
+            "haziran": 6, "haz": 6,
+            "temmuz": 7, "tem": 7,
+            "agustos": 8, "agu": 8,
+            "eylul": 9, "eyl": 9,
+            "ekim": 10, "eki": 10,
+            "kasim": 11, "kas": 11,
+            "aralik": 12, "ara": 12,
+        };
 
         // =========================================================================
         // 2. GÖMÜLÜ MODERN SVG İKON SETİ (Harici ikon dosyası gerektirmez)
@@ -373,6 +468,8 @@
             compass: svgIcon('<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>'),
             heart: svgIcon('<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>'),
             heartFill: '<svg class="w-full h-full" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+            star: svgIcon('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'),
+            starFill: '<svg class="w-full h-full" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
             ticket: svgIcon('<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/>'),
             tag: svgIcon('<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>'),
             gift: svgIcon('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>'),
@@ -384,21 +481,25 @@
             thumbsUp: svgIcon('<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>'),
             thumbsDown: svgIcon('<path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/>'),
             clock: svgIcon('<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'),
-            calendar: svgIcon('<path d="M8 2v4M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>'),
             store: svgIcon('<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/>'),
-            package: svgIcon('<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>'),
             zap: svgIcon('<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>'),
             info: svgIcon('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>'),
             alert: svgIcon('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>'),
+            chevronDown: svgIcon('<path d="m6 9 6 6 6-6"/>'),
+            share: svgIcon('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>'),
+            whatsapp: '<svg class="w-full h-full" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>',
+            smartphone: svgIcon('<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>'),
+            percent: svgIcon('<line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>'),
         };
 
         // =========================================================================
-        // 3. GÜVENLİ DEPOLAMA VE METİN YARDIMCILARI
+        // 3. GÜVENLİ DEPOLAMA, METİN, LİNK VE KOPYALAMA YARDIMCILARI
         // =========================================================================
         function safeStorageGet(key, fallback) {
             try {
-                const raw = window.localStorage.getItem(key);
-                return raw === null ? fallback : JSON.parse(raw);
+                const raw = localStorage.getItem(key);
+                if (!raw) return fallback;
+                return JSON.parse(raw);
             } catch (_) {
                 return fallback;
             }
@@ -406,13 +507,13 @@
 
         function safeStorageSet(key, value) {
             try {
-                window.localStorage.setItem(key, JSON.stringify(value));
+                localStorage.setItem(key, JSON.stringify(value));
             } catch (_) {}
         }
 
-        function safeStorageGetText(key, fallback = "") {
+        function safeStorageGetText(key, fallback) {
             try {
-                const val = window.localStorage.getItem(key);
+                const val = localStorage.getItem(key);
                 return val === null ? fallback : val;
             } catch (_) {
                 return fallback;
@@ -421,12 +522,12 @@
 
         function safeStorageSetText(key, value) {
             try {
-                window.localStorage.setItem(key, String(value));
+                localStorage.setItem(key, String(value));
             } catch (_) {}
         }
 
-        function escapeHtml(str) {
-            return String(str == null ? "" : str)
+        function escapeHtml(value) {
+            return String(value == null ? "" : value)
                 .replace(/&/g, "&amp;")
                 .replace(/</g, "&lt;")
                 .replace(/>/g, "&gt;")
@@ -435,9 +536,15 @@
         }
 
         function safeHttpUrl(url) {
-            if (!url) return "";
-            const trimmed = String(url).trim();
-            return /^https?:\/\//i.test(trimmed) ? trimmed : "";
+            const s = String(url || "").trim();
+            if (!s) return "";
+            try {
+                const parsed = new URL(s);
+                if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+                    return parsed.href;
+                }
+            } catch (_) {}
+            return "";
         }
 
         function normalizeTR(text) {
@@ -455,25 +562,24 @@
                 .trim();
         }
 
-        function normalizeKey(source, title) {
-            return `${normalizeTR(source)}||${normalizeTR(title)}`;
-        }
-
         function simpleHash(str) {
-            let h = 2166136261;
-            for (let i = 0; i < str.length; i++) {
-                h ^= str.charCodeAt(i);
-                h = Math.imul(h, 16777619);
+            let h = 5381;
+            const s = String(str || "");
+            for (let i = 0; i < s.length; i++) {
+                h = ((h << 5) + h) ^ s.charCodeAt(i);
             }
             return (h >>> 0).toString(36);
         }
 
-        function getCouponId(item) {
-            if (item && item.id) return String(item.id);
-            return "c_" + simpleHash(normalizeKey(item && item.kaynak, item && item.baslik));
+        function normalizeKey(source, title) {
+            return `${normalizeTR(source)}|${normalizeTR(title)}`;
         }
 
-        // iFrame uyumlu güvenli pano kopyalama
+        function getCouponId(item) {
+            if (item && item.id) return String(item.id);
+            return "c_" + simpleHash(normalizeKey(item ? item.kaynak : "", item ? item.baslik : ""));
+        }
+
         function copyToClipboard(text) {
             const str = String(text || "");
             if (!str) return false;
@@ -484,284 +590,387 @@
                 ta.style.position = "fixed";
                 ta.style.top = "-9999px";
                 ta.style.left = "-9999px";
-                ta.style.opacity = "0";
                 document.body.appendChild(ta);
                 ta.select();
                 ta.setSelectionRange(0, str.length);
                 const ok = document.execCommand("copy");
                 document.body.removeChild(ta);
-                return ok;
-            } catch (_) {
-                return false;
-            }
-        }
-
-        // =========================================================================
-        // 4. TARİH VE GEÇERLİLİK KONTROLLERİ (Süresi dolanlar otomatik gizlenir)
-        // =========================================================================
-        const TR_MONTHS = {
-            ocak: 1, oca: 1,
-            "şubat": 2, subat: 2, "şub": 2, sub: 2,
-            mart: 3, mar: 3,
-            nisan: 4, nis: 4,
-            "mayıs": 5, mayis: 5, may: 5,
-            haziran: 6, haz: 6,
-            temmuz: 7, tem: 7,
-            "ağustos": 8, agustos: 8, "ağu": 8, agu: 8,
-            "eylül": 9, eylul: 9, eyl: 9,
-            ekim: 10, eki: 10,
-            "kasım": 11, kasim: 11, kas: 11,
-            "aralık": 12, aralik: 12, ara: 12
-        };
-
-        function formatDateKeyTR(dateObj) {
+                if (ok) return true;
+            } catch (_) {}
             try {
-                const parts = new Intl.DateTimeFormat("en-US", {
-                    timeZone: "Europe/Istanbul",
-                    year: "numeric",
-                    month: "2-digit",
-                    day: "2-digit"
-                }).formatToParts(dateObj);
-                const map = {};
-                for (let i = 0; i < parts.length; i++) {
-                    map[parts[i].type] = parts[i].value;
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+                    navigator.clipboard.writeText(str).catch(() => {});
+                    return true;
                 }
-                return `${map.year}-${map.month}-${map.day}`;
-            } catch (_) {
-                const d = new Date(dateObj.getTime() + 3 * 3600 * 1000);
-                return d.toISOString().slice(0, 10);
-            }
+            } catch (_) {}
+            return false;
         }
 
+        // =========================================================================
+        // 4. TARİH, SÜRE, "BUGÜN EKLENENLER" VE YAPISAL FİYAT ANALİZİ
+        // =========================================================================
         function getTodayTR() {
-            return formatDateKeyTR(new Date());
+            const now = new Date();
+            const trTime = new Date(now.getTime() + (3 * 60 * 60 * 1000));
+            return trTime.toISOString().slice(0, 10);
         }
 
-        function addDaysToKey(baseKey, days) {
-            const ms = Date.parse(`${baseKey}T00:00:00Z`) + days * 24 * 60 * 60 * 1000;
-            return new Date(ms).toISOString().slice(0, 10);
+        function addDaysToKey(dateKey, days) {
+            const parts = String(dateKey || getTodayTR()).split("-").map(Number);
+            const d = new Date(Date.UTC(parts[0], (parts[1] || 1) - 1, (parts[2] || 1) + days));
+            return d.toISOString().slice(0, 10);
         }
 
-        function parseDateSafe(dateStr) {
-            if (!dateStr) return null;
-            let s = String(dateStr).trim();
+        function parseDateSafe(raw) {
+            if (!raw) return null;
+            const s = String(raw).trim();
             if (!s) return null;
-            if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(s)) {
-                s = s.replace(" ", "T") + "Z";
+
+            // Python botunun ürettiği UTC biçimi: "YYYY-MM-DD HH:MM:SS"
+            let m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/);
+            if (m) {
+                const isoUtc = `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6] || "00"}Z`;
+                const dt = new Date(isoUtc);
+                return Number.isNaN(dt.getTime()) ? null : dt;
             }
-            const parsed = new Date(s);
-            return isNaN(parsed.getTime()) ? null : parsed;
+            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+                const dt = new Date(`${s}T00:00:00Z`);
+                return Number.isNaN(dt.getTime()) ? null : dt;
+            }
+            m = s.match(/^(\d{1,2})[./](\d{1,2})[./](20\d{2})$/);
+            if (m) {
+                const dd = m[1].padStart(2, "0");
+                const mm = m[2].padStart(2, "0");
+                const dt = new Date(`${m[3]}-${mm}-${dd}T00:00:00Z`);
+                return Number.isNaN(dt.getTime()) ? null : dt;
+            }
+            const dt = new Date(s);
+            return Number.isNaN(dt.getTime()) ? null : dt;
         }
 
-        function toValidDateKey(year, month, day) {
-            const y = Number(year), m = Number(month), d = Number(day);
-            if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) return "";
-            if (y < 2020 || y > 2035 || m < 1 || m > 12 || d < 1 || d > 31) return "";
-            const dt = new Date(Date.UTC(y, m - 1, d));
-            if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return "";
-            return `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        function buildValidDateKey(day, month, year) {
+            if (year < 2020 || year > 2035 || month < 1 || month > 12 || day < 1 || day > 31) return "";
+            const d = new Date(Date.UTC(year, month - 1, day));
+            if (d.getUTCFullYear() !== year || d.getUTCMonth() + 1 !== month || d.getUTCDate() !== day) return "";
+            return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
         }
 
-        function inferYearTR(month) {
-            const parts = getTodayTR().split("-").map(Number);
-            const curY = parts[0], curM = parts[1];
-            if (month < curM - 6) return curY + 1;
-            if (month > curM + 6) return curY - 1;
-            return curY;
+        function guessYearForMonth(month, refDateKey) {
+            const parts = String(refDateKey || getTodayTR()).split("-").map(Number);
+            const refYear = parts[0];
+            const refMonth = parts[1];
+            if (month < refMonth - 6) return refYear + 1;
+            if (month > refMonth + 6) return refYear - 1;
+            return refYear;
         }
 
-        function extractEndDateFromText(text) {
-            if (!text) return "";
-            const lower = String(text).replace(/İ/g, "i").replace(/I/g, "ı").toLowerCase();
-            if (/(süresi doldu|suresi doldu|sona erdi|kampanya bitti|geçerliliği doldu|artık geçerli değil|son günü geçti)/.test(lower) ||
-                /son\s+günü\s+.{3,25}\s+idi/.test(lower)) {
+        function extractEndDateFromText(text, refDateKey) {
+            const norm = normalizeTR(text);
+            if (!norm) return "";
+            if (/\b(suresi doldu|sona erdi|kampanya bitti|gecerliligi doldu|artik gecerli degil|son gunu gecti)\b/.test(norm)) {
                 return "EXPIRED";
             }
 
-            let best = "";
-            const keepLatest = (key) => {
-                if (key && (!best || key > best)) best = key;
-            };
+            const raw = String(text || "").replace(/İ/g, "i").replace(/I/g, "ı").toLowerCase();
+            let m = raw.match(/(?:son\s*gün|son\s*tarih|bitiş|bitis|geçerlilik\s*sonu)\s*[:\-]?\s*(20\d{2})-(\d{1,2})-(\d{1,2})/);
+            if (m) return buildValidDateKey(Number(m[3]), Number(m[2]), Number(m[1]));
 
-            let m;
-            const isoRe = /(?:son\s*gün|son\s*tarih|bitiş|bitis|geçerlilik\s*sonu)\s*[:\-]?\s*(20\d{2})-(\d{1,2})-(\d{1,2})/g;
-            while ((m = isoRe.exec(lower)) !== null) keepLatest(toValidDateKey(m[1], m[2], m[3]));
+            m = raw.match(/(?:son\s*gün|son\s*tarih|bitiş|bitis|geçerlilik\s*sonu)\s*[:\-]?\s*(\d{1,2})[./](\d{1,2})[./](20\d{2})/);
+            if (m) return buildValidDateKey(Number(m[1]), Number(m[2]), Number(m[3]));
 
-            const rangeRe = /\d{1,2}[./]\d{1,2}[./]20\d{2}\s*[-–]\s*(\d{1,2})[./](\d{1,2})[./](20\d{2})/g;
-            while ((m = rangeRe.exec(lower)) !== null) keepLatest(toValidDateKey(m[3], m[2], m[1]));
-
-            const numRe = /(?:son\s*gün|son\s*tarih|bitiş|bitis|geçerlilik\s*sonu)\s*[:\-]?\s*(\d{1,2})[./](\d{1,2})[./](20\d{2})/g;
-            while ((m = numRe.exec(lower)) !== null) keepLatest(toValidDateKey(m[3], m[2], m[1]));
-
-            const untilNumRe = /(\d{1,2})[./](\d{1,2})[./](20\d{2})(?:\s+(?:saat\s+)?\d{1,2}[.:]\d{2})?\s*(?:tarihine\s*kadar|['’]?(?:y?[ae]|n?[ae])\s*kadar|bitiş|bitis)/g;
-            while ((m = untilNumRe.exec(lower)) !== null) keepLatest(toValidDateKey(m[3], m[2], m[1]));
-
-            const monthNames = Object.keys(TR_MONTHS).sort((a, b) => b.length - a.length).join("|");
-            // "01 Aralık - 31 Aralık 2026" ve "15 Kasım 2026 - 31 Aralık 2026" aralıkları
-            const trFullRangeRe = new RegExp(`\\b\\d{1,2}\\s+(?:${monthNames})\\s*(?:20\\d{2})?\\s*[-–]\\s*(\\d{1,2})\\s+(${monthNames})\\s*(20\\d{2})?\\b`, "g");
-            while ((m = trFullRangeRe.exec(lower)) !== null) {
-                const mo = TR_MONTHS[m[2]];
-                keepLatest(toValidDateKey(m[3] ? Number(m[3]) : inferYearTR(mo), mo, m[1]));
+            const ayKeys = Object.keys(TR_MONTHS).sort((a, b) => b.length - a.length).join("|");
+            // Türkçe tarih aralığı: "01 Aralık - 31 Aralık 2026"
+            let mr = norm.match(new RegExp(`\\b\\d{1,2}\\s+(?:${ayKeys})\\s*(?:20\\d{2})?\\s+(\\d{1,2})\\s+(${ayKeys})\\s*(20\\d{2})?\\b`));
+            if (mr) {
+                const mo = TR_MONTHS[mr[2]] || 0;
+                const yr = mr[3] ? Number(mr[3]) : guessYearForMonth(mo, refDateKey);
+                return buildValidDateKey(Number(mr[1]), mo, yr);
             }
 
-            // "1 - 15 Ocak 2027" kısa tarih aralıkları
-            const trShortRangeRe = new RegExp(`\\b\\d{1,2}\\s*[-–]\\s*(\\d{1,2})\\s+(${monthNames})\\s*(20\\d{2})?\\b`, "g");
-            while ((m = trShortRangeRe.exec(lower)) !== null) {
-                const mo = TR_MONTHS[m[2]];
-                keepLatest(toValidDateKey(m[3] ? Number(m[3]) : inferYearTR(mo), mo, m[1]));
+            mr = raw.match(new RegExp(`(?:son\\s*gün|son\\s*tarih|bitiş|bitis)\\s*[:\\-]?\\s*(\\d{1,2})\\s+(${ayKeys})\\s*(20\\d{2})?`));
+            if (mr) {
+                const mo = TR_MONTHS[normalizeTR(mr[2])] || 0;
+                const yr = mr[3] ? Number(mr[3]) : guessYearForMonth(mo, refDateKey);
+                return buildValidDateKey(Number(mr[1]), mo, yr);
             }
 
-            const trKeyRe = new RegExp(`(?:son\\s*gün|son\\s*tarih|bitiş|bitis|geçerlilik\\s*sonu)\\s*[:\\-]?\\s*(\\d{1,2})\\s+(${monthNames})\\s*(20\\d{2})?`, "g");
-            while ((m = trKeyRe.exec(lower)) !== null) {
-                const mo = TR_MONTHS[m[2]];
-                keepLatest(toValidDateKey(m[3] ? Number(m[3]) : inferYearTR(mo), mo, m[1]));
+            if (/\b(bugun bitiyor|bugun son gun|son gun bugun|bu gece bitiyor)\b/.test(norm)) {
+                return refDateKey || getTodayTR();
             }
-
-            const trUntilRe = new RegExp(`(\\d{1,2})\\s+(${monthNames})\\s*(20\\d{2})?(?:\\s+(?:saat\\s+)?\\d{1,2}[.:]\\d{2})?\\s*(?:tarihine\\s*kadar|['’]?(?:y?[ae]|n?[ae])\\s*kadar|['’]?d[ae]\\s*sona\\s*er)`, "g");
-            while ((m = trUntilRe.exec(lower)) !== null) {
-                const mo = TR_MONTHS[m[2]];
-                keepLatest(toValidDateKey(m[3] ? Number(m[3]) : inferYearTR(mo), mo, m[1]));
+            if (/\b(yarin bitiyor|yarin son gun)\b/.test(norm)) {
+                return addDaysToKey(refDateKey || getTodayTR(), 1);
             }
-            return best;
+            const rel = norm.match(/\bson\s+(\d{1,3})\s+gun\b|\b(\d{1,3})\s+gun\s+kaldi\b/);
+            if (rel) {
+                const n = Number(rel[1] || rel[2]);
+                if (n >= 0 && n <= 365) return addDaysToKey(refDateKey || getTodayTR(), n);
+            }
+            return "";
         }
 
         function getEffectiveEndDate(item) {
-            if (!item) return "";
-            const direct = String(item.son_tarih || "").trim();
-            if (direct) {
-                const isoM = direct.match(/^(20\d{2})-(\d{1,2})-(\d{1,2})/);
-                if (isoM) return toValidDateKey(isoM[1], isoM[2], isoM[3]);
-                const trM = direct.match(/^(\d{1,2})[./](\d{1,2})[./](20\d{2})/);
-                if (trM) return toValidDateKey(trM[3], trM[2], trM[1]);
-                const parsed = parseDateSafe(direct);
-                if (parsed) return formatDateKeyTR(parsed);
-            }
-            return extractEndDateFromText(`${item.baslik || ""} ${item.sart || ""}`);
-        }
-
-        function isWithinLast30Days(dateStr) {
-            const parsed = parseDateSafe(dateStr);
-            if (!parsed) return true;
-            return parsed.getTime() >= Date.now() - (30 * 24 * 60 * 60 * 1000);
-        }
-
-        function isItemActive(item) {
-            if (!item) return false;
-            const endKey = getEffectiveEndDate(item);
-            if (endKey === "EXPIRED") return false;
-            if (endKey) return endKey >= getTodayTR();
-            return isWithinLast30Days(item.tarih || item.taranma_zamani);
+            if (!item || typeof item !== "object") return "EXPIRED";
+            const rawEnd = String(item.son_tarih || "").trim();
+            if (/^20\d{2}-\d{2}-\d{2}$/.test(rawEnd)) return rawEnd;
+            const parsedRef = parseDateSafe(item.tarih || item.taranma_zamani);
+            const refKey = parsedRef ? parsedRef.toISOString().slice(0, 10) : getTodayTR();
+            return extractEndDateFromText(`${item.baslik || ""} ${item.sart || ""}`, refKey);
         }
 
         function getDaysLeft(endKey) {
-            if (!endKey || endKey === "EXPIRED") return null;
-            const t0 = Date.parse(`${getTodayTR()}T00:00:00Z`);
-            const t1 = Date.parse(`${endKey}T00:00:00Z`);
-            if (isNaN(t0) || isNaN(t1)) return null;
-            return Math.round((t1 - t0) / (24 * 60 * 60 * 1000));
+            if (!endKey || endKey === "EXPIRED" || !/^20\d{2}-\d{2}-\d{2}$/.test(endKey)) return null;
+            const t = getTodayTR().split("-").map(Number);
+            const e = endKey.split("-").map(Number);
+            const tUtc = Date.UTC(t[0], t[1] - 1, t[2]);
+            const eUtc = Date.UTC(e[0], e[1] - 1, e[2]);
+            return Math.round((eUtc - tUtc) / 86400000);
+        }
+
+        function isItemActive(item) {
+            if (!item || typeof item !== "object") return false;
+            const endKey = getEffectiveEndDate(item);
+            if (endKey === "EXPIRED") return false;
+            if (endKey) return endKey >= getTodayTR();
+            const dt = parseDateSafe(item.tarih || item.taranma_zamani);
+            if (!dt) return true;
+            return (Date.now() - dt.getTime()) <= (30 * 86400000);
+        }
+
+        function isAddedToday(item) {
+            if (!item) return false;
+            const dt = parseDateSafe(item.taranma_zamani || item.tarih);
+            if (!dt) return false;
+            const diffMs = Date.now() - dt.getTime();
+            return diffMs >= -3600000 && diffMs <= 86400000;
         }
 
         function formatRelativeDate(dateStr) {
-            const parsed = parseDateSafe(dateStr);
-            if (!parsed) return "Yeni";
-            const diffMin = Math.floor((Date.now() - parsed.getTime()) / 60000);
+            const dt = parseDateSafe(dateStr);
+            if (!dt) return "Güncel";
+            const diffMin = Math.floor((Date.now() - dt.getTime()) / 60000);
             if (diffMin < 1) return "Az önce";
             if (diffMin < 60) return `${diffMin} dk önce`;
-            const diffHr = Math.floor(diffMin / 60);
-            if (diffHr < 24) return `${diffHr} sa önce`;
-            const diffDay = Math.floor(diffHr / 24);
-            if (diffDay < 30) return `${diffDay} gün önce`;
-            return `${String(parsed.getDate()).padStart(2, "0")}.${String(parsed.getMonth() + 1).padStart(2, "0")}.${parsed.getFullYear()}`;
+            const diffHour = Math.floor(diffMin / 60);
+            if (diffHour < 24) return `${diffHour} sa önce`;
+            const diffDay = Math.floor(diffHour / 24);
+            if (diffDay === 1) return "Dün";
+            return `${diffDay} gün önce`;
         }
 
         function renderEndDateBadge(endKey) {
-            const daysLeft = getDaysLeft(endKey);
-            if (daysLeft === null || daysLeft < 0) return "";
+            const left = getDaysLeft(endKey);
+            if (left === null || left < 0) return "";
+            if (left === 0) {
+                return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500 text-white shadow-sm"><span class="w-3 h-3 flex items-center justify-center">${ICONS.clock}</span>Bugün son gün!</span>`;
+            }
+            if (left === 1) {
+                return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-orange-100 dark:bg-orange-500/25 text-orange-700 dark:text-orange-200"><span class="w-3 h-3 flex items-center justify-center">${ICONS.clock}</span>Yarın son</span>`;
+            }
+            if (left <= 3) {
+                return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-500/25 text-amber-700 dark:text-amber-200"><span class="w-3 h-3 flex items-center justify-center">${ICONS.clock}</span>Son ${left} gün</span>`;
+            }
             const parts = endKey.split("-");
-            const y = parts[0], m = parts[1], d = parts[2];
+            return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-pink-50 dark:bg-white/10 text-rose-500/90 dark:text-pink-200/80">${parts[2]}.${parts[1]}'e kadar</span>`;
+        }
 
-            if (daysLeft === 0) {
-                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 dark:bg-rose-500/25 text-rose-600 dark:text-rose-200"><span class="w-3 h-3 flex items-center justify-center">${ICONS.clock}</span>Bugün son gün</span>`;
+        // Türkçe fiyat metnini güvenli sayıya çevirir
+        function parseTRPrice(raw) {
+            if (raw === null || raw === undefined || typeof raw === "boolean") return null;
+            if (typeof raw === "number") return raw > 0 && raw <= 500000 ? raw : null;
+            let s = String(raw).replace(/TL|₺/gi, "").trim();
+            if (!s) return null;
+            if (/^\d{1,3}(?:\.\d{3})*,\d{1,2}$/.test(s)) {
+                s = s.replace(/\./g, "").replace(",", ".");
+            } else if (/^\d{1,3}(?:\.\d{3})+$/.test(s)) {
+                s = s.replace(/\./g, "");
+            } else if (/^\d+,\d{1,2}$/.test(s)) {
+                s = s.replace(",", ".");
+            } else if (!/^\d+(?:\.\d{1,2})?$/.test(s)) {
+                return null;
             }
-            if (daysLeft === 1) {
-                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-100 dark:bg-orange-500/25 text-orange-600 dark:text-orange-200"><span class="w-3 h-3 flex items-center justify-center">${ICONS.clock}</span>Yarın bitiyor</span>`;
+            const n = Number(s);
+            return Number.isFinite(n) && n > 0 && n <= 500000 ? n : null;
+        }
+
+        function formatTL(num) {
+            if (!Number.isFinite(num) || num <= 0) return "";
+            const isWhole = Math.abs(num - Math.round(num)) < 0.005;
+            return num.toLocaleString("tr-TR", {
+                minimumFractionDigits: isWhole ? 0 : 2,
+                maximumFractionDigits: isWhole ? 0 : 2,
+            }) + " TL";
+        }
+
+        // Bot JSON'undaki yapısal alanları okur; eski kayıtlar için metinden yedek çıkarım yapar
+        function getStructuredPrices(item) {
+            let oldPrice = parseTRPrice(item ? item.eski_fiyat : null);
+            let newPrice = parseTRPrice(item ? item.yeni_fiyat : null);
+            let discountRate = null;
+            if (item && typeof item.indirim_orani === "number" && item.indirim_orani >= 1 && item.indirim_orani <= 95) {
+                discountRate = Math.round(item.indirim_orani);
             }
-            if (daysLeft <= 7) {
-                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-200"><span class="w-3 h-3 flex items-center justify-center">${ICONS.calendar}</span>Son ${daysLeft} gün</span>`;
+
+            const text = `${(item && item.baslik) || ""} ${(item && item.sart) || ""}`
+                .replace(/(TL|₺)(?=%|\d|sepette|indirim|hediye)/gi, "$1 ")
+                .replace(/([İiIı]ndirim|Sepette)(?=[İiIı]ndirim|Sepette|\d)/gi, "$1 ");
+
+            if (discountRate === null) {
+                const cleanedPct = text.replace(/%\s*100\s*(organik|pamuk\w*|deri|yün|yun|keten|polyester|viskon|ipek|orijinal|yerli|doğal|dogal|su\s*geçirmez)/gi, " ");
+                const pctMatches = cleanedPct.matchAll(/%\s*(\d{1,2})\s*(?:'?(?:y[ae]|e|a)\s*varan)?\s*(?:net\s+|ek\s+|ekstra\s+)?indirim|(?:TL|₺)\s*%\s*(\d{1,2})\b|%\s*(\d{1,2})\s*(?:net\b|sepet|fırsat|firsat)/gi);
+                let best = 0;
+                for (const m of pctMatches) {
+                    const val = Number(m[1] || m[2] || m[3]);
+                    if (val >= 1 && val <= 95 && val > best) best = val;
+                }
+                if (best > 0) discountRate = best;
             }
-            return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-pink-50 dark:bg-white/10 text-pink-700/80 dark:text-pink-200/80"><span class="w-3 h-3 flex items-center justify-center">${ICONS.calendar}</span>${d}.${m}.${y}</span>`;
+
+            if (oldPrice === null && newPrice === null) {
+                const prices = [];
+                const re = /(?<![\d.,])(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?|\d+(?:,\d{1,2})?)\s*(?:TL|₺)(?![A-Za-zÇĞİÖŞÜçğıöşü])/g;
+                const afterBad = /^\s*(ve\s*üzeri|ve\s*uzeri|üzeri|uzeri|indirim|kupon|hediye|değerinde|degerinde|puan|iade|cashback|taksit|kargo)/i;
+                const beforeBad = /(\bmin\.?|\ben\s*az|\bekstra|\+)\s*$/i;
+                let m;
+                while ((m = re.exec(text)) !== null) {
+                    const before = text.slice(Math.max(0, m.index - 16), m.index);
+                    const after = text.slice(m.index + m[0].length, m.index + m[0].length + 22);
+                    if (afterBad.test(after) || beforeBad.test(before)) continue;
+                    const val = parseTRPrice(m[1]);
+                    if (val !== null && val >= 5 && !prices.includes(val)) prices.push(val);
+                }
+                if (prices.length >= 2) {
+                    const low = Math.min(...prices);
+                    const high = Math.max(...prices);
+                    if (high > low && low >= high * 0.05) {
+                        oldPrice = high;
+                        newPrice = low;
+                    } else {
+                        newPrice = prices[0];
+                    }
+                } else if (prices.length === 1) {
+                    newPrice = prices[0];
+                }
+            }
+
+            if (oldPrice !== null && newPrice !== null && oldPrice <= newPrice) {
+                oldPrice = null;
+            }
+            if (discountRate === null && oldPrice !== null && newPrice !== null && oldPrice > newPrice) {
+                const calc = Math.round((1 - (newPrice / oldPrice)) * 100);
+                if (calc >= 1 && calc <= 95) discountRate = calc;
+            }
+            return { oldPrice, newPrice, discountRate };
         }
 
         // =========================================================================
-        // 5. KATEGORİLER, CANLI MAĞAZA RENKLERİ VE ÖRNEK VERİ
+        // 5. MAĞAZA STİLLERİ, GRUPLAMA, PAYLAŞIM METNİ VE ÖRNEK VERİ
         // =========================================================================
-        const CATEGORIES = [
-            { id: "hepsi", label: "Tümü", icon: "grid" },
-            { id: "outlet", label: "Outlet", icon: "flame" },
-            { id: "giyim", label: "Giyim", icon: "shirt" },
-            { id: "pazaryeri", label: "Pazaryeri", icon: "bag" },
-            { id: "spor", label: "Spor", icon: "compass" },
-            { id: "teknoloji", label: "Teknoloji", icon: "cpu" },
-            { id: "favoriler", label: "Favorilerim", icon: "heart" },
-        ];
+        function isOutletItem(item) {
+            if (!item) return false;
+            const hay = normalizeTR(`${item.tur || ""} ${item.kaynak || ""} ${item.baslik || ""}`);
+            return hay.includes("outlet") || hay.includes("depo") || hay.includes("webe ozel");
+        }
 
         function detectCategory(item) {
-            const cat = normalizeTR(item && item.kategori);
-            if (cat === "teknoloji" || cat === "pazaryeri" || cat === "giyim" || cat === "spor") {
-                return cat;
+            const rawCat = normalizeTR(item ? item.kategori : "");
+            if (rawCat === "teknoloji" || rawCat === "pazaryeri" || rawCat === "giyim" || rawCat === "spor") {
+                return rawCat;
             }
-            const pool = normalizeTR(`${(item && item.kaynak) || ""} ${(item && item.baslik) || ""}`);
-            if (/teknosa|vatan|laptop|telefon|tablet|kulaklik|monitor/.test(pool)) return "teknoloji";
-            if (/decathlon|spor|outdoor|kamp|kosu/.test(pool)) return "spor";
-            if (/boyner|columbia|mont|ayakkabi|giyim|sweatshirt/.test(pool)) return "giyim";
+            const hay = normalizeTR(`${(item && item.kaynak) || ""} ${(item && item.baslik) || ""}`);
+            if (/teknosa|vatan|telefon|laptop|bilgisayar|kulaklik|tablet|elektronik/.test(hay)) return "teknoloji";
+            if (/decathlon|spor|kosu|outdoor|kamp|bisiklet/.test(hay)) return "spor";
+            if (/boyner|columbia|giyim|elbise|ayakkabi|mont|canta|kozmetik/.test(hay)) return "giyim";
             return "pazaryeri";
         }
 
-        function isOutletItem(item) {
-            if (!item) return false;
-            if (item.tur === "outlet") return true;
-            const pool = normalizeTR(`${item.kaynak || ""} ${item.baslik || ""}`);
-            return /outlet|depo|warehouse|webe ozel|web e ozel/.test(pool);
+        function getStoreStyle(source, cat) {
+            const norm = normalizeTR(source);
+            if (norm.includes("teknosa")) return { bg: "from-orange-500 to-amber-500", icon: ICONS.zap, text: "text-orange-600 dark:text-orange-300" };
+            if (norm.includes("vatan")) return { bg: "from-sky-500 to-blue-600", icon: ICONS.cpu, text: "text-sky-600 dark:text-sky-300" };
+            if (norm.includes("amazon")) return { bg: "from-amber-400 to-orange-500", icon: ICONS.bag, text: "text-amber-600 dark:text-amber-300" };
+            if (norm.includes("hepsiburada")) return { bg: "from-orange-500 to-rose-500", icon: ICONS.bag, text: "text-orange-600 dark:text-orange-300" };
+            if (norm.includes("n11")) return { bg: "from-violet-500 to-purple-600", icon: ICONS.tag, text: "text-violet-600 dark:text-violet-300" };
+            if (norm.includes("pazarama")) return { bg: "from-pink-500 to-rose-500", icon: ICONS.gift, text: "text-pink-600 dark:text-pink-300" };
+            if (norm.includes("decathlon")) return { bg: "from-cyan-500 to-blue-500", icon: ICONS.compass, text: "text-cyan-600 dark:text-cyan-300" };
+            if (norm.includes("boyner")) return { bg: "from-fuchsia-500 to-pink-600", icon: ICONS.shirt, text: "text-fuchsia-600 dark:text-fuchsia-300" };
+            if (norm.includes("columbia")) return { bg: "from-teal-500 to-emerald-600", icon: ICONS.compass, text: "text-teal-600 dark:text-teal-300" };
+            if (cat === "teknoloji") return { bg: "from-blue-500 to-indigo-500", icon: ICONS.cpu, text: "text-blue-600 dark:text-blue-300" };
+            if (cat === "spor") return { bg: "from-emerald-500 to-teal-500", icon: ICONS.compass, text: "text-emerald-600 dark:text-emerald-300" };
+            if (cat === "giyim") return { bg: "from-rose-500 to-pink-500", icon: ICONS.shirt, text: "text-rose-600 dark:text-rose-300" };
+            return { bg: "from-pink-500 to-fuchsia-500", icon: ICONS.store, text: "text-pink-600 dark:text-pink-300" };
         }
 
-        function getStoreStyle(source, category) {
-            const s = normalizeTR(source);
-            if (s.includes("boyner")) {
-                return { bg: "from-pink-500 to-fuchsia-600", icon: ICONS.shirt, text: "text-fuchsia-600 dark:text-fuchsia-300" };
+        function getStoreGroupInfo(source) {
+            const raw = String(source || "").trim() || "Diğer Mağazalar";
+            const norm = normalizeTR(raw);
+            const knownBrands = [
+                { re: /\bteknosa\b/, key: "teknosa", name: "Teknosa" },
+                { re: /\bvatan\b/, key: "vatan", name: "Vatan Bilgisayar" },
+                { re: /\bamazon\b/, key: "amazon", name: "Amazon TR" },
+                { re: /\bhepsiburada\b/, key: "hepsiburada", name: "Hepsiburada" },
+                { re: /\bn11\b/, key: "n11", name: "N11" },
+                { re: /\bpazarama\b/, key: "pazarama", name: "Pazarama" },
+                { re: /\bdecathlon\b/, key: "decathlon", name: "Decathlon" },
+                { re: /\bboyner\b/, key: "boyner", name: "Boyner" },
+                { re: /\bcolumbia\b/, key: "columbia", name: "Columbia" },
+                { re: /\btrendyol\b/, key: "trendyol", name: "Trendyol" },
+            ];
+            for (let i = 0; i < knownBrands.length; i++) {
+                if (knownBrands[i].re.test(norm)) {
+                    return { key: knownBrands[i].key, name: knownBrands[i].name };
+                }
             }
-            if (s.includes("columbia")) {
-                return { bg: "from-cyan-400 to-teal-500", icon: ICONS.compass, text: "text-teal-600 dark:text-teal-300" };
+            const cleaned = raw
+                .replace(/\s+(kampanyalar[ıi]?|f[ıi]rsatlar[ıi]?|indirimleri?|outlet|depo|web'?e\s*özel|süper\s*f[ıi]rsatlar|ilk\s*al[ıi]şveriş)\s*$/i, "")
+                .trim();
+            const displayName = cleaned.length >= 2 ? cleaned : raw;
+            return { key: normalizeTR(displayName) || "diger", name: displayName };
+        }
+
+        function getDealSubSourceLabel(source, groupName) {
+            const raw = String(source || "").trim();
+            if (!raw) return "";
+            const normSrc = normalizeTR(raw);
+            const normGrp = normalizeTR(groupName);
+            if (!normSrc || normSrc === normGrp) return "";
+            if (normSrc.includes("webe ozel") || normSrc.includes("web e ozel")) return "Web'e Özel";
+            if (normSrc.includes("depo")) return "Depo";
+            if (normSrc.includes("ilk alisveris") || normSrc.includes("ilk siparis")) return "İlk Alışveriş";
+            if (normSrc.includes("super firsat")) return "Süper Fırsat";
+            return "";
+        }
+
+        function buildShareText(item) {
+            const prices = getStructuredPrices(item);
+            const codes = Array.isArray(item.olasi_kodlar) ? item.olasi_kodlar.filter(Boolean) : [];
+            const lines = [];
+            const header = prices.discountRate
+                ? `🔥 %${prices.discountRate} İndirim • ${item.kaynak || "Fırsat"}`
+                : `✨ ${item.kaynak || "Fırsat"} İndirimi`;
+            lines.push(header);
+            if (item.baslik) lines.push(String(item.baslik));
+            if (prices.oldPrice && prices.newPrice) {
+                lines.push(`💸 ${formatTL(prices.oldPrice)} → ${formatTL(prices.newPrice)}`);
+            } else if (prices.newPrice) {
+                lines.push(`💸 Fiyat: ${formatTL(prices.newPrice)}`);
             }
-            if (s.includes("pazarama")) {
-                return { bg: "from-rose-500 to-pink-600", icon: ICONS.ticket, text: "text-rose-600 dark:text-rose-300" };
+            if (codes.length > 0) {
+                lines.push(`🎟️ Kupon Kodu: ${codes[0]}`);
             }
-            if (s.includes("hepsiburada")) {
-                return { bg: "from-orange-400 to-rose-500", icon: ICONS.bag, text: "text-orange-600 dark:text-orange-300" };
+            const endKey = getEffectiveEndDate(item);
+            if (endKey && endKey !== "EXPIRED" && /^20\d{2}-\d{2}-\d{2}$/.test(endKey)) {
+                const p = endKey.split("-");
+                lines.push(`⏳ Son gün: ${p[2]}.${p[1]}.${p[0]}`);
             }
-            if (s.includes("n11")) {
-                return { bg: "from-violet-500 to-fuchsia-500", icon: ICONS.tag, text: "text-violet-600 dark:text-violet-300" };
-            }
-            if (s.includes("decathlon")) {
-                return { bg: "from-sky-400 to-cyan-500", icon: ICONS.compass, text: "text-sky-600 dark:text-sky-300" };
-            }
-            if (s.includes("teknosa")) {
-                return { bg: "from-amber-400 to-orange-500", icon: ICONS.zap, text: "text-amber-600 dark:text-amber-300" };
-            }
-            if (s.includes("vatan")) {
-                return { bg: "from-indigo-400 to-violet-600", icon: ICONS.cpu, text: "text-indigo-600 dark:text-indigo-300" };
-            }
-            if (s.includes("amazon")) {
-                return { bg: "from-yellow-400 to-orange-500", icon: ICONS.package, text: "text-amber-600 dark:text-amber-300" };
-            }
-            if (category === "giyim") return { bg: "from-pink-500 to-rose-500", icon: ICONS.shirt, text: "text-pink-600 dark:text-pink-300" };
-            if (category === "spor") return { bg: "from-emerald-400 to-teal-500", icon: ICONS.compass, text: "text-teal-600 dark:text-teal-300" };
-            if (category === "teknoloji") return { bg: "from-violet-500 to-indigo-500", icon: ICONS.cpu, text: "text-violet-600 dark:text-violet-300" };
-            return { bg: "from-pink-500 to-fuchsia-500", icon: ICONS.store, text: "text-pink-600 dark:text-pink-300" };
+            const validLink = safeHttpUrl(item.link);
+            if (validLink) lines.push(`🔗 ${validLink}`);
+            return lines.join("\n");
         }
 
         function createDemoData() {
             const today = getTodayTR();
             const nowIso = new Date().toISOString();
+            const twoDaysAgoIso = new Date(Date.now() - 48 * 3600000).toISOString();
             return [
                 {
                     id: "demo-1",
@@ -771,9 +980,27 @@
                     baslik: "Sezonun favori elbise, çanta ve ayakkabı modellerinde %50'ye varan indirim",
                     olasi_kodlar: [],
                     sart: "Stoklarla sınırlı",
+                    eski_fiyat: 3999,
+                    yeni_fiyat: 1999,
+                    indirim_orani: 50,
                     son_tarih: addDaysToKey(today, 9),
                     link: "https://www.boyner.com.tr/outlet-x-c3357225",
                     tarih: nowIso
+                },
+                {
+                    id: "demo-1b",
+                    kaynak: "Boyner Outlet",
+                    kategori: "giyim",
+                    tur: "outlet",
+                    baslik: "Seçili parfüm ve kozmetik setlerinde sepette ekstra %15 fırsat",
+                    olasi_kodlar: ["BOYNER15"],
+                    sart: "Min. 1.000 TL",
+                    eski_fiyat: null,
+                    yeni_fiyat: null,
+                    indirim_orani: 15,
+                    son_tarih: addDaysToKey(today, 2),
+                    link: "https://www.boyner.com.tr/outlet-x-c3357225",
+                    tarih: twoDaysAgoIso
                 },
                 {
                     id: "demo-2",
@@ -783,6 +1010,9 @@
                     baslik: "İlk alışverişinde 500 TL ve üzeri sepete anında 200 TL indirim kuponu",
                     olasi_kodlar: ["SELAM200"],
                     sart: "İlk siparişe özel • Min. 500 TL",
+                    eski_fiyat: 500,
+                    yeni_fiyat: 300,
+                    indirim_orani: 40,
                     son_tarih: addDaysToKey(today, 2),
                     link: "https://www.pazarama.com/kampanya/ilk-alisverise-kupon",
                     tarih: nowIso
@@ -795,9 +1025,12 @@
                     baslik: "Seçili outdoor mont, polar ve yürüyüş ayakkabılarında ekstra sezon indirimi",
                     olasi_kodlar: [],
                     sart: "Sepette avantajlı fiyatlar",
+                    eski_fiyat: 7999,
+                    yeni_fiyat: 3199,
+                    indirim_orani: 60,
                     son_tarih: addDaysToKey(today, 12),
                     link: "https://www.columbia.com.tr/indirim",
-                    tarih: nowIso
+                    tarih: twoDaysAgoIso
                 },
                 {
                     id: "demo-4",
@@ -807,9 +1040,27 @@
                     baslik: "Seçili kahve makinesi ve saç şekillendiricilerde sepette sürpriz indirimler",
                     olasi_kodlar: [],
                     sart: "Sepette otomatik uygulanır",
+                    eski_fiyat: 4599,
+                    yeni_fiyat: 3449,
+                    indirim_orani: 25,
                     son_tarih: addDaysToKey(today, 1),
                     link: "https://www.teknosa.com/kampanyalar",
                     tarih: nowIso
+                },
+                {
+                    id: "demo-4b",
+                    kaynak: "Teknosa Outlet",
+                    kategori: "teknoloji",
+                    tur: "outlet",
+                    baslik: "Outlet küçük ev aletleri ve bluetooth kulaklıklarda net %35'e varan indirim",
+                    olasi_kodlar: [],
+                    sart: "Teşhir / stoklarla sınırlı",
+                    eski_fiyat: 2499,
+                    yeni_fiyat: 1624,
+                    indirim_orani: 35,
+                    son_tarih: addDaysToKey(today, 6),
+                    link: "https://www.teknosa.com/outlet?sort=bestSellerPoint-desc",
+                    tarih: twoDaysAgoIso
                 }
             ];
         }
@@ -818,14 +1069,17 @@
         // 6. UYGULAMA DURUMU (STATE)
         // =========================================================================
         let allCoupons = [];
+        let itemLookup = new Map();
         let userCoupons = safeStorageGet("userCoupons", []);
         if (!Array.isArray(userCoupons)) userCoupons = [];
         let favorites = new Set(safeStorageGet("favoriteCoupons", []));
+        let pinnedStores = new Set(safeStorageGet("pinnedStores", []));
         let votes = safeStorageGet("couponVotes", {});
         if (!votes || typeof votes !== "object") votes = {};
 
         let activeCategory = "hepsi";
         let onlyWithCode = false;
+        let onlyToday = false;
         let sortMode = "newest";
         let searchQuery = "";
         let isLiveLoaded = false;
@@ -833,14 +1087,22 @@
         let lastIssueUrl = "";
         let toastTimer = null;
         let poppingFavId = "";
+        let viewMode = safeStorageGetText("viewMode", "grouped") === "flat" ? "flat" : "grouped";
+        let expandedStores = new Set();
+        let collapsedInAutoExpand = new Set();
+        let lastAutoExpandKey = "";
+        let currentVisibleGroupKeys = [];
+        let deferredInstallPrompt = null;
 
         // =========================================================================
-        // 7. TEMA (Varsayılan: Canlı ve Parlak Aydınlık Görünüm)
+        // 7. TEMA VE TEK DOSYA PWA KURULUMU
         // =========================================================================
         function applyTheme(dark) {
             document.documentElement.classList.toggle("dark", dark);
             const iconEl = document.getElementById("theme-icon");
             if (iconEl) iconEl.innerHTML = dark ? ICONS.sun : ICONS.moon;
+            const metaTheme = document.querySelector('meta[name="theme-color"]');
+            if (metaTheme) metaTheme.setAttribute("content", dark ? "#1C0D1D" : "#ec4899");
         }
 
         function initTheme() {
@@ -848,9 +1110,90 @@
             applyTheme(saved === "dark");
         }
 
+        function isStandaloneMode() {
+            return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+        }
+
+        function initPwa() {
+            // Tek dosya için gömülü SVG uygulama ikonu ve dinamik Web App Manifest
+            const appIconSvg =
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">' +
+                '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+                '<stop offset="0%" stop-color="#ec4899"/><stop offset="50%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#c026d3"/>' +
+                '</linearGradient></defs>' +
+                '<rect width="192" height="192" rx="44" fill="url(#g)"/>' +
+                '<g fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">' +
+                '<rect x="44" y="80" width="104" height="24" rx="6"/>' +
+                '<path d="M96 80v68"/>' +
+                '<path d="M136 104v38a10 10 0 0 1-10 10H66a10 10 0 0 1-10-10v-38"/>' +
+                '<path d="M96 80c0-18-26-26-28-10s16 10 28 10z"/>' +
+                '<path d="M96 80c0-18 26-26 28-10s-16 10-28 10z"/>' +
+                '</g></svg>';
+            const iconUri = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(appIconSvg);
+
+            const favLink = document.getElementById("pwa-favicon");
+            const appleLink = document.getElementById("pwa-apple-icon");
+            const manifestLink = document.getElementById("pwa-manifest-link");
+            if (favLink) favLink.setAttribute("href", iconUri);
+            if (appleLink) appleLink.setAttribute("href", iconUri);
+
+            const manifestObj = {
+                name: "FırsatRadar • Günlük İndirim & Kupon",
+                short_name: "FırsatRadar",
+                description: "Favori mağazalardaki güncel indirim, outlet ve kupon kodları.",
+                start_url: ".",
+                display: "standalone",
+                background_color: "#FFF7FA",
+                theme_color: "#ec4899",
+                icons: [
+                    { src: iconUri, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+                    { src: iconUri, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+                ]
+            };
+            if (manifestLink) {
+                manifestLink.setAttribute(
+                    "href",
+                    "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj))
+                );
+            }
+
+            const installBtn = document.getElementById("install-pwa-btn");
+            if (installBtn && isStandaloneMode()) {
+                installBtn.classList.add("hidden");
+            }
+
+            window.addEventListener("beforeinstallprompt", (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+            });
+
+            window.addEventListener("appinstalled", () => {
+                deferredInstallPrompt = null;
+                if (installBtn) installBtn.classList.add("hidden");
+                showToast("FırsatRadar ana ekrana eklendi!", "success");
+            });
+        }
+
+        function openInstallModal() {
+            const modal = document.getElementById("install-modal");
+            if (!modal) return;
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeInstallModal() {
+            const modal = document.getElementById("install-modal");
+            if (!modal) return;
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
         function injectStaticIcons() {
             const map = {
                 "brand-icon": ICONS.gift,
+                "install-pwa-icon": ICONS.smartphone,
+                "install-modal-icon": ICONS.smartphone,
+                "install-close-icon": ICONS.x,
                 "refresh-icon": ICONS.refresh,
                 "add-icon-desktop": ICONS.plus,
                 "add-icon-mobile": ICONS.plus,
@@ -860,6 +1203,7 @@
                 "banner-info-icon": ICONS.alert,
                 "search-icon": ICONS.search,
                 "search-clear-icon": ICONS.x,
+                "today-only-icon": ICONS.zap,
                 "code-only-icon": ICONS.ticket,
                 "empty-icon": ICONS.sparkles,
                 "modal-header-icon": ICONS.gift,
@@ -990,7 +1334,6 @@
                         .filter(item => isItemActive(item))
                         .map(item => ({ ...item, topluluk_onayli: true }));
 
-                    // Onaylanan veya süresi dolan yerel önerileri temizle
                     const approvedKeys = new Set(freshCommunity.map(it => normalizeKey(it.kaynak, it.baslik)));
                     const remainingPending = userCoupons.filter(it =>
                         isItemActive(it) && !approvedKeys.has(normalizeKey(it.kaynak, it.baslik))
@@ -1000,7 +1343,6 @@
                         safeStorageSet("userCoupons", userCoupons);
                     }
 
-                    // Tekilleştirerek birleştir
                     const seenKeys = new Set();
                     const merged = [];
                     const sources = [...userCoupons, ...freshCommunity, ...freshBot];
@@ -1046,7 +1388,7 @@
         }
 
         // =========================================================================
-        // 10. SAYAÇLAR, KATEGORİ SEKMELERİ VE FERAH FIRSAT KARTLARI
+        // 10. SAYAÇLAR, KATEGORİ SEKMELERİ VE FERAH MAĞAZA / FIRSAT KARTLARI
         // =========================================================================
         function getActiveItems() {
             return allCoupons.filter(item => isItemActive(item));
@@ -1061,6 +1403,7 @@
 
         function renderStats(activeItems) {
             const codeCount = activeItems.filter(it => Array.isArray(it.olasi_kodlar) && it.olasi_kodlar.length > 0).length;
+            const todayCount = activeItems.filter(it => isAddedToday(it)).length;
             const soonCount = activeItems.filter(it => {
                 const left = getDaysLeft(getEffectiveEndDate(it));
                 return left !== null && left >= 0 && left <= 3;
@@ -1069,9 +1412,11 @@
             const elTotal = document.getElementById("stat-total");
             const elCodes = document.getElementById("stat-codes");
             const elSoon = document.getElementById("stat-soon");
+            const elToday = document.getElementById("today-count");
             if (elTotal) elTotal.textContent = String(activeItems.length);
             if (elCodes) elCodes.textContent = String(codeCount);
             if (elSoon) elSoon.textContent = String(soonCount);
+            if (elToday) elToday.textContent = String(todayCount);
         }
 
         function renderCategoryTabs(activeItems) {
@@ -1092,12 +1437,308 @@
 
                 html += `
                 <button type="button" data-cat="${cat.id}" class="shrink-0 h-10 px-4 rounded-full border text-xs sm:text-[13px] font-bold inline-flex items-center gap-1.5 transition active:scale-95 ${btnCls}">
-                    <span class="w-3.5 h-3.5 flex items-center justify-center">${ICONS[cat.icon] || ICONS.tag}</span>
-                    <span>${escapeHtml(cat.label)}</span>
-                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold leading-none ${countCls}">${count}</span>
+                    <span class="w-3.5 h-3.5 flex items-center justify-center pointer-events-none">${ICONS[cat.icon] || ICONS.tag}</span>
+                    <span class="pointer-events-none">${escapeHtml(cat.label)}</span>
+                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold leading-none pointer-events-none ${countCls}">${count}</span>
                 </button>`;
             }
             container.innerHTML = html;
+        }
+
+        function isAutoExpandActive(normalizedQuery) {
+            return Boolean(normalizedQuery) || activeCategory === "favoriler";
+        }
+
+        function isGroupOpen(groupKey, autoExpand) {
+            return autoExpand ? !collapsedInAutoExpand.has(groupKey) : expandedStores.has(groupKey);
+        }
+
+        function syncQuickFilterButtons() {
+            const todayBtn = document.getElementById("today-only-btn");
+            const todayBadge = document.getElementById("today-count");
+            if (todayBtn) {
+                todayBtn.setAttribute("aria-pressed", String(onlyToday));
+                todayBtn.className = onlyToday
+                    ? "h-12 px-3.5 sm:px-4 rounded-full border border-transparent bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition active:scale-95 shadow-sm"
+                    : "h-12 px-3.5 sm:px-4 rounded-full border border-pink-200 dark:border-pink-400/25 bg-white dark:bg-white/10 text-pink-700 dark:text-pink-200 hover:bg-pink-50 dark:hover:bg-pink-500/20 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition active:scale-95";
+            }
+            if (todayBadge) {
+                todayBadge.className = onlyToday
+                    ? "px-1.5 py-0.5 rounded-full text-[10px] font-extrabold leading-none bg-white/25 text-white"
+                    : "px-1.5 py-0.5 rounded-full text-[10px] font-extrabold leading-none bg-pink-100 dark:bg-pink-500/25 text-pink-600 dark:text-pink-200";
+            }
+
+            const codeBtn = document.getElementById("code-only-btn");
+            if (codeBtn) {
+                codeBtn.setAttribute("aria-pressed", String(onlyWithCode));
+                codeBtn.className = onlyWithCode
+                    ? "h-12 px-3.5 sm:px-4 rounded-full border border-transparent bg-gradient-to-r from-fuchsia-500 to-pink-500 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition active:scale-95 shadow-candy"
+                    : "h-12 px-3.5 sm:px-4 rounded-full border border-pink-200 dark:border-pink-400/25 bg-white dark:bg-white/10 text-pink-700 dark:text-pink-200 hover:bg-pink-50 dark:hover:bg-pink-500/20 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition active:scale-95";
+            }
+        }
+
+        function syncViewControls(groupCount, allOpen) {
+            const groupedBtn = document.getElementById("view-grouped-btn");
+            const flatBtn = document.getElementById("view-flat-btn");
+            const toggleAllBtn = document.getElementById("toggle-all-btn");
+
+            const activeCls = "h-7 px-3 rounded-full text-[11px] font-bold inline-flex items-center gap-1 transition bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-sm";
+            const idleCls = "h-7 px-3 rounded-full text-[11px] font-bold inline-flex items-center gap-1 transition text-rose-600/80 dark:text-pink-200/80 hover:text-pink-700 dark:hover:text-white";
+
+            if (groupedBtn) {
+                groupedBtn.className = viewMode === "grouped" ? activeCls : idleCls;
+                groupedBtn.setAttribute("aria-pressed", String(viewMode === "grouped"));
+            }
+            if (flatBtn) {
+                flatBtn.className = viewMode === "flat" ? activeCls : idleCls;
+                flatBtn.setAttribute("aria-pressed", String(viewMode === "flat"));
+            }
+            if (toggleAllBtn) {
+                const shouldShow = viewMode === "grouped" && groupCount > 1;
+                toggleAllBtn.classList.toggle("hidden", !shouldShow);
+                if (shouldShow) {
+                    toggleAllBtn.textContent = allOpen ? "Tümünü Kapat" : "Tümünü Aç";
+                }
+            }
+        }
+
+        function renderDealMarkup(item, id, style, groupName, isNested, prices) {
+            const isFav = favorites.has(id);
+            const v = votes[id] || { up: 0, down: 0, user: null };
+            const codes = Array.isArray(item.olasi_kodlar) ? item.olasi_kodlar.filter(Boolean).slice(0, 2) : [];
+            const validLink = safeHttpUrl(item.link);
+            const endKey = getEffectiveEndDate(item);
+            const relTime = formatRelativeDate(item.tarih || item.taranma_zamani);
+            const subLabel = getDealSubSourceLabel(item.kaynak, groupName);
+            const addedToday = isAddedToday(item);
+
+            let badges = "";
+            if (prices && prices.discountRate >= 5) {
+                badges += `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-gradient-to-r from-rose-500 to-orange-500 text-white shadow-sm">-%${prices.discountRate}</span>`;
+            }
+            if (addedToday && !item.pending) {
+                badges += `<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-500/25 text-amber-700 dark:text-amber-200"><span class="w-3 h-3 flex items-center justify-center">${ICONS.zap}</span>Yeni</span>`;
+            }
+            if (item.topluluk_onayli) {
+                badges += `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100/90 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-200"><span class="w-3 h-3 flex items-center justify-center">${ICONS.badgeCheck}</span>Topluluk</span>`;
+            }
+            if (item.pending) {
+                badges += `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-200"><span class="w-3 h-3 flex items-center justify-center">${ICONS.clock}</span>Onay Bekliyor</span>`;
+            }
+            if (isOutletItem(item)) {
+                badges += `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-gradient-to-r from-orange-100 to-rose-100 dark:from-orange-500/25 dark:to-rose-500/25 text-rose-600 dark:text-orange-200"><span class="w-3 h-3 flex items-center justify-center">${ICONS.flame}</span>Outlet</span>`;
+            }
+            if (subLabel) {
+                badges += `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/90 dark:bg-white/10 text-pink-700 dark:text-pink-200 border border-pink-200/70 dark:border-pink-400/20">${escapeHtml(subLabel)}</span>`;
+            }
+
+            // Yapısal Fiyat Şeridi (Üzeri çizili eski fiyat + vurgulu yeni fiyat)
+            let priceRow = "";
+            if (prices && (prices.oldPrice || prices.newPrice)) {
+                if (prices.oldPrice && prices.newPrice) {
+                    priceRow = `
+                    <div class="inline-flex items-baseline flex-wrap gap-2 px-3 py-1.5 rounded-2xl bg-white/90 dark:bg-white/10 border border-pink-200/70 dark:border-pink-400/20">
+                        <span class="text-xs font-semibold text-slate-400 dark:text-pink-200/50 line-through">${escapeHtml(formatTL(prices.oldPrice))}</span>
+                        <span class="text-base font-extrabold text-rose-600 dark:text-pink-200">${escapeHtml(formatTL(prices.newPrice))}</span>
+                    </div>`;
+                } else if (prices.newPrice) {
+                    priceRow = `
+                    <div class="inline-flex items-baseline px-3 py-1.5 rounded-2xl bg-white/90 dark:bg-white/10 border border-pink-200/70 dark:border-pink-400/20">
+                        <span class="text-base font-extrabold text-rose-600 dark:text-pink-200">${escapeHtml(formatTL(prices.newPrice))}</span>
+                    </div>`;
+                }
+            }
+
+            let codeBlocks = "";
+            for (let c = 0; c < codes.length; c++) {
+                const codeText = String(codes[c]).trim();
+                codeBlocks += `
+                <div class="ticket-strip flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl border-2 border-dashed border-pink-300 dark:border-pink-400/45">
+                    <button type="button" data-copy="${escapeHtml(codeText)}" title="Kodu kopyala" class="flex items-center gap-2 min-w-0 text-left">
+                        <span class="w-4 h-4 text-pink-500 dark:text-pink-300 shrink-0 flex items-center justify-center pointer-events-none">${ICONS.ticket}</span>
+                        <span class="font-mono font-bold text-sm sm:text-[15px] tracking-wider text-rose-700 dark:text-pink-100 truncate select-all pointer-events-none">${escapeHtml(codeText)}</span>
+                    </button>
+                    <button type="button" data-copy="${escapeHtml(codeText)}" class="shrink-0 h-8 px-3.5 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition active:scale-95">
+                        <span class="w-3.5 h-3.5 flex items-center justify-center pointer-events-none">${ICONS.copy}</span>
+                        <span class="pointer-events-none">Kopyala</span>
+                    </button>
+                </div>`;
+            }
+
+            const upActive = v.user === "up"
+                ? "bg-emerald-100 dark:bg-emerald-500/25 text-emerald-700 dark:text-emerald-200 border-emerald-300 dark:border-emerald-400/40"
+                : "bg-pink-50/70 dark:bg-white/10 text-rose-500/85 dark:text-pink-200/80 border-pink-100 dark:border-pink-400/15 hover:bg-emerald-50 hover:text-emerald-600";
+            const downActive = v.user === "down"
+                ? "bg-rose-100 dark:bg-rose-500/25 text-rose-700 dark:text-rose-200 border-rose-300 dark:border-rose-400/40"
+                : "bg-pink-50/70 dark:bg-white/10 text-rose-500/85 dark:text-pink-200/80 border-pink-100 dark:border-pink-400/15 hover:bg-rose-100/70 hover:text-rose-600";
+            const favCls = isFav
+                ? "bg-gradient-to-br from-pink-500 to-rose-500 text-white border-transparent shadow-sm"
+                : "bg-pink-50/90 dark:bg-white/10 text-pink-400 dark:text-pink-300 border-pink-200/70 dark:border-pink-400/20 hover:bg-pink-100 hover:text-pink-600";
+            const popCls = poppingFavId === id ? " heart-pop" : "";
+
+            const wrapperCls = isNested
+                ? "flex flex-col justify-between rounded-2xl bg-pink-50/50 dark:bg-white/[0.04] border border-pink-100/90 dark:border-pink-400/15 hover:border-pink-300 dark:hover:border-pink-400/40 p-4 transition-colors"
+                : "group flex flex-col justify-between rounded-[26px] bg-white/95 dark:bg-[#241126]/85 border border-pink-100/90 dark:border-pink-800/35 hover:border-pink-300 dark:hover:border-pink-500/50 p-5 shadow-blush hover:shadow-blush-lg hover:-translate-y-0.5 transition-all duration-200 backdrop-blur-sm";
+
+            const headerHtml = isNested
+                ? `
+                <div class="flex items-start justify-between gap-2.5">
+                    <div class="flex items-center flex-wrap gap-1.5 min-w-0">
+                        ${badges}
+                        ${renderEndDateBadge(endKey)}
+                        <span class="text-[11px] font-medium text-slate-400 dark:text-pink-200/50">${escapeHtml(relTime)}</span>
+                    </div>
+                    <button type="button" data-fav="${escapeHtml(id)}" aria-label="${isFav ? "Favorilerden çıkar" : "Favorilere ekle"}" class="w-9 h-9 rounded-full border shrink-0 flex items-center justify-center transition active:scale-90 ${favCls}${popCls}">
+                        <span class="w-4 h-4 flex items-center justify-center pointer-events-none">${isFav ? ICONS.heartFill : ICONS.heart}</span>
+                    </button>
+                </div>`
+                : `
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${style.bg} text-white flex items-center justify-center shrink-0 shadow-md">
+                            <span class="w-5 h-5 flex items-center justify-center">${style.icon}</span>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-[13px] font-extrabold ${style.text} truncate">${escapeHtml(item.kaynak || "Mağaza")}</span>
+                                <span class="text-[11px] font-medium text-slate-400 dark:text-pink-200/50">• ${escapeHtml(relTime)}</span>
+                            </div>
+                            <div class="flex items-center flex-wrap gap-1.5 mt-1">
+                                ${badges}
+                                ${renderEndDateBadge(endKey)}
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" data-fav="${escapeHtml(id)}" aria-label="${isFav ? "Favorilerden çıkar" : "Favorilere ekle"}" class="w-10 h-10 rounded-full border shrink-0 flex items-center justify-center transition active:scale-90 ${favCls}${popCls}">
+                        <span class="w-[18px] h-[18px] flex items-center justify-center pointer-events-none">${isFav ? ICONS.heartFill : ICONS.heart}</span>
+                    </button>
+                </div>`;
+
+            const waHref = `https://wa.me/?text=${encodeURIComponent(buildShareText(item))}`;
+            const tagName = isNested ? "div" : "article";
+            return `
+            <${tagName} class="${wrapperCls}">
+                <div class="space-y-3">
+                    ${headerHtml}
+                    <h3 class="${isNested ? "text-sm sm:text-[15px]" : "text-[15px] sm:text-base"} font-bold leading-snug text-slate-800 dark:text-white line-clamp-3">${escapeHtml(item.baslik || "")}</h3>
+                    ${(priceRow || item.sart) ? `
+                    <div class="flex items-center flex-wrap gap-2">
+                        ${priceRow}
+                        ${item.sart ? `<p class="text-xs font-semibold text-fuchsia-700 dark:text-fuchsia-200 bg-fuchsia-50/90 dark:bg-fuchsia-500/15 px-3 py-1.5 rounded-full inline-flex items-center gap-1.5 max-w-full border border-fuchsia-100 dark:border-fuchsia-400/20"><span class="w-3.5 h-3.5 text-fuchsia-500 dark:text-fuchsia-300 shrink-0 flex items-center justify-center">${ICONS.info}</span><span class="truncate">${escapeHtml(item.sart)}</span></p>` : ""}
+                    </div>` : ""}
+                    ${codeBlocks ? `<div class="space-y-2 pt-0.5">${codeBlocks}</div>` : ""}
+                </div>
+                <div class="mt-3.5 pt-3 border-t border-pink-100/80 dark:border-pink-800/35 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" data-vote-id="${escapeHtml(id)}" data-vote-type="up" title="Çalıştı" class="h-9 px-2.5 sm:px-3 rounded-full border text-xs font-bold inline-flex items-center gap-1 transition active:scale-95 ${upActive}">
+                            <span class="w-3.5 h-3.5 flex items-center justify-center pointer-events-none">${ICONS.thumbsUp}</span>
+                            <span class="pointer-events-none">${v.up || 0}</span>
+                        </button>
+                        <button type="button" data-vote-id="${escapeHtml(id)}" data-vote-type="down" title="Çalışmadı" class="h-9 px-2.5 sm:px-3 rounded-full border text-xs font-bold inline-flex items-center gap-1 transition active:scale-95 ${downActive}">
+                            <span class="w-3.5 h-3.5 flex items-center justify-center pointer-events-none">${ICONS.thumbsDown}</span>
+                            <span class="pointer-events-none">${v.down || 0}</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <a href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer" title="WhatsApp ile paylaş" aria-label="WhatsApp ile paylaş" class="w-9 h-9 rounded-full bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 border border-emerald-200/80 dark:border-emerald-400/30 text-emerald-600 dark:text-emerald-300 flex items-center justify-center transition active:scale-90">
+                            <span class="w-4 h-4 flex items-center justify-center">${ICONS.whatsapp}</span>
+                        </a>
+                        <button type="button" data-share-id="${escapeHtml(id)}" title="Fırsatı paylaş / linki kopyala" aria-label="Fırsatı paylaş" class="w-9 h-9 rounded-full bg-pink-50/90 dark:bg-white/10 hover:bg-pink-100 dark:hover:bg-pink-500/25 border border-pink-200/80 dark:border-pink-400/20 text-pink-600 dark:text-pink-200 flex items-center justify-center transition active:scale-90">
+                            <span class="w-4 h-4 flex items-center justify-center pointer-events-none">${ICONS.share}</span>
+                        </button>
+                        ${validLink ? `
+                        <a href="${escapeHtml(validLink)}" target="_blank" rel="noopener noreferrer" class="h-9 px-3.5 sm:px-4 rounded-full bg-gradient-to-r from-pink-500 via-rose-500 to-fuchsia-500 hover:from-pink-400 hover:via-rose-400 hover:to-fuchsia-400 text-white text-xs sm:text-[13px] font-bold inline-flex items-center gap-1 shadow-sm hover:shadow-candy transition active:scale-95 whitespace-nowrap">
+                            <span>Fırsata Git</span>
+                            <span class="w-3.5 h-3.5 flex items-center justify-center">${ICONS.arrowUpRight}</span>
+                        </a>` : ""}
+                    </div>
+                </div>
+            </${tagName}>`;
+        }
+
+        function renderStoreGroupCard(group, isOpen) {
+            const panelDomId = `panel-${simpleHash(group.key)}`;
+            const isPinned = pinnedStores.has(group.key);
+            const summaryBadges = [];
+            if (isPinned) {
+                summaryBadges.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-500/25 text-amber-700 dark:text-amber-200"><span class="w-3 h-3 flex items-center justify-center">${ICONS.starFill}</span>Sabit</span>`);
+            }
+            if (group.maxDiscount >= 5) {
+                summaryBadges.push(`<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-gradient-to-r from-rose-500 to-orange-500 text-white">%${group.maxDiscount}'e varan</span>`);
+            }
+            if (group.hasPending) {
+                summaryBadges.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-200"><span class="w-3 h-3 flex items-center justify-center">${ICONS.clock}</span>Onay Bekliyor</span>`);
+            }
+            if (group.codeCount > 0) {
+                summaryBadges.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100/90 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-200"><span class="w-3 h-3 flex items-center justify-center">${ICONS.ticket}</span>${group.codeCount} kodlu</span>`);
+            }
+            if (group.todayCount > 0 && summaryBadges.length < 4) {
+                summaryBadges.push(`<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-200 border border-amber-200/70 dark:border-amber-400/25"><span class="w-2.5 h-2.5 flex items-center justify-center">${ICONS.zap}</span>${group.todayCount} yeni</span>`);
+            }
+            if (group.soonCount > 0 && summaryBadges.length < 4) {
+                summaryBadges.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 dark:bg-rose-500/25 text-rose-600 dark:text-rose-200"><span class="w-3 h-3 flex items-center justify-center">${ICONS.clock}</span>${group.soonCount} son günler</span>`);
+            }
+            if (group.favCount > 0 && summaryBadges.length < 4) {
+                summaryBadges.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-pink-100 dark:bg-pink-500/25 text-pink-600 dark:text-pink-200"><span class="w-3 h-3 flex items-center justify-center">${ICONS.heartFill}</span>${group.favCount} favori</span>`);
+            }
+
+            const borderStyle = isOpen
+                ? "border-2 border-pink-300 dark:border-pink-500/60 shadow-blush-lg"
+                : (isPinned
+                    ? "border-2 border-amber-300/90 dark:border-amber-500/50 shadow-blush hover:shadow-blush-lg hover:-translate-y-0.5"
+                    : "border border-pink-100/90 dark:border-pink-800/35 hover:border-pink-300 dark:hover:border-pink-500/50 shadow-blush hover:shadow-blush-lg hover:-translate-y-0.5");
+
+            const cardCls = `${isOpen ? "md:col-span-2 bg-white/95 dark:bg-[#241126]/90" : "bg-white/95 dark:bg-[#241126]/85"} rounded-[26px] ${borderStyle} overflow-hidden transition-all duration-200 backdrop-blur-sm`;
+
+            const pinCls = isPinned
+                ? "bg-gradient-to-br from-amber-400 to-orange-500 text-white border-transparent shadow-sm"
+                : "bg-pink-50/90 dark:bg-white/10 text-amber-400 dark:text-amber-200/80 border-pink-200/70 dark:border-pink-400/20 hover:bg-amber-50 hover:text-amber-500";
+
+            const chevronWrapCls = isOpen
+                ? "w-9 h-9 rounded-full bg-gradient-to-br from-pink-500 to-rose-500 text-white flex items-center justify-center shrink-0 shadow-sm transition-transform duration-200 rotate-180"
+                : "w-9 h-9 rounded-full bg-pink-50 dark:bg-white/10 text-pink-500 dark:text-pink-200 flex items-center justify-center shrink-0 transition-transform duration-200 hover:bg-pink-100 dark:hover:bg-pink-500/25";
+
+            const previewTitle = group.items.length > 0 ? String(group.items[0].item.baslik || "") : "";
+            let innerHtml = "";
+            if (isOpen) {
+                let itemsHtml = "";
+                for (let j = 0; j < group.items.length; j++) {
+                    const entry = group.items[j];
+                    itemsHtml += renderDealMarkup(entry.item, entry.id, group.style, group.name, true, entry.prices);
+                }
+                innerHtml = `
+                <div id="${panelDomId}" class="store-panel-open px-4 sm:px-5 pb-4 sm:pb-5 pt-3.5 border-t border-pink-100/90 dark:border-pink-800/35">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">${itemsHtml}</div>
+                </div>`;
+            }
+
+            return `
+            <article class="${cardCls}">
+                <div class="w-full p-4 sm:p-5 flex items-center justify-between gap-2.5 hover:bg-pink-50/40 dark:hover:bg-white/[0.03] transition">
+                    <button type="button" data-toggle-store="${escapeHtml(group.key)}" aria-expanded="${isOpen ? "true" : "false"}" aria-controls="${panelDomId}" class="flex items-center gap-3.5 min-w-0 flex-1 text-left focus:outline-none">
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br ${group.style.bg} text-white flex items-center justify-center shrink-0 shadow-md">
+                            <span class="w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center pointer-events-none">${group.style.icon}</span>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h3 class="text-base sm:text-lg font-extrabold text-slate-800 dark:text-white truncate">${escapeHtml(group.name)}</h3>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-pink-100/90 dark:bg-pink-500/20 ${group.style.text} shrink-0">${group.items.length} fırsat</span>
+                            </div>
+                            ${summaryBadges.length ? `<div class="flex items-center flex-wrap gap-1.5 mt-1.5">${summaryBadges.join("")}</div>` : ""}
+                            ${!isOpen && previewTitle ? `<p class="text-xs font-medium text-slate-500 dark:text-pink-200/70 truncate mt-1.5">${escapeHtml(previewTitle)}</p>` : ""}
+                        </div>
+                    </button>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" data-pin-store="${escapeHtml(group.key)}" data-pin-name="${escapeHtml(group.name)}" title="${isPinned ? "Sabitlemeyi kaldır" : "Mağazayı en üste sabitle"}" aria-label="${isPinned ? `${group.name} sabitlemesini kaldır` : `${group.name} mağazasını en üste sabitle`}" aria-pressed="${isPinned ? "true" : "false"}" class="w-9 h-9 rounded-full border shrink-0 flex items-center justify-center transition active:scale-90 ${pinCls}">
+                            <span class="w-4 h-4 flex items-center justify-center pointer-events-none">${isPinned ? ICONS.starFill : ICONS.star}</span>
+                        </button>
+                        <button type="button" data-toggle-store="${escapeHtml(group.key)}" aria-expanded="${isOpen ? "true" : "false"}" aria-controls="${panelDomId}" aria-label="${isOpen ? `${group.name} panelini kapat` : `${group.name} fırsatlarını aç`}" class="${chevronWrapCls}">
+                            <span class="w-4 h-4 flex items-center justify-center pointer-events-none">${ICONS.chevronDown}</span>
+                        </button>
+                    </div>
+                </div>
+                ${innerHtml}
+            </article>`;
         }
 
         function renderCoupons() {
@@ -1108,20 +1749,26 @@
             if (!listEl || !emptyEl || !countEl) return;
 
             const activeItems = getActiveItems();
+            itemLookup = new Map();
             const q = normalizeTR(searchQuery);
-            const hasFilter = activeCategory !== "hepsi" || onlyWithCode || Boolean(q);
+            const hasFilter = activeCategory !== "hepsi" || onlyWithCode || onlyToday || Boolean(q);
             if (quickClearEl) {
                 quickClearEl.classList.toggle("hidden", !hasFilter);
             }
 
             let filtered = activeItems
-                .map(item => ({ item, id: getCouponId(item) }))
+                .map(item => {
+                    const id = getCouponId(item);
+                    itemLookup.set(id, item);
+                    return { item, id, prices: getStructuredPrices(item) };
+                })
                 .filter(({ item, id }) => {
                     if (activeCategory === "outlet" && !isOutletItem(item)) return false;
                     if (activeCategory === "favoriler" && !favorites.has(id)) return false;
                     if (activeCategory !== "hepsi" && activeCategory !== "outlet" && activeCategory !== "favoriler") {
                         if (detectCategory(item) !== activeCategory) return false;
                     }
+                    if (onlyToday && !isAddedToday(item)) return false;
                     const codes = Array.isArray(item.olasi_kodlar) ? item.olasi_kodlar : [];
                     if (onlyWithCode && codes.length === 0) return false;
 
@@ -1132,9 +1779,15 @@
                     return true;
                 });
 
-            // Sıralama
             filtered = [...filtered].sort((a, b) => {
-                if (sortMode === "expiring") {
+                if (Boolean(a.item.pending) !== Boolean(b.item.pending)) {
+                    return a.item.pending ? -1 : 1;
+                }
+                if (sortMode === "discount") {
+                    const da = a.prices.discountRate || 0;
+                    const db = b.prices.discountRate || 0;
+                    if (db !== da) return db - da;
+                } else if (sortMode === "expiring") {
                     const ea = getEffectiveEndDate(a.item) || "9999-12-31";
                     const eb = getEffectiveEndDate(b.item) || "9999-12-31";
                     if (ea !== eb) return ea.localeCompare(eb);
@@ -1143,130 +1796,117 @@
                     const vb = votes[b.id] ? (votes[b.id].up || 0) - (votes[b.id].down || 0) : 0;
                     if (vb !== va) return vb - va;
                 }
-                if (Boolean(a.item.pending) !== Boolean(b.item.pending)) {
-                    return a.item.pending ? -1 : 1;
-                }
-                const da = parseDateSafe(a.item.tarih || a.item.taranma_zamani);
-                const db = parseDateSafe(b.item.tarih || b.item.taranma_zamani);
-                return (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
+                const dtA = parseDateSafe(a.item.tarih || a.item.taranma_zamani);
+                const dtB = parseDateSafe(b.item.tarih || b.item.taranma_zamani);
+                return (dtB ? dtB.getTime() : 0) - (dtA ? dtA.getTime() : 0);
             });
 
-            countEl.textContent = `${filtered.length} fırsat listeleniyor`;
-
             if (filtered.length === 0) {
+                currentVisibleGroupKeys = [];
+                syncViewControls(0, false);
+                countEl.textContent = "0 fırsat listeleniyor";
                 listEl.innerHTML = "";
                 emptyEl.classList.remove("hidden");
                 return;
             }
             emptyEl.classList.add("hidden");
 
-            let html = "";
+            if (viewMode === "flat") {
+                currentVisibleGroupKeys = [];
+                syncViewControls(0, false);
+                countEl.textContent = `${filtered.length} fırsat listeleniyor`;
+                let flatHtml = "";
+                for (let i = 0; i < filtered.length; i++) {
+                    const { item, id, prices } = filtered[i];
+                    const cat = detectCategory(item);
+                    const style = getStoreStyle(item.kaynak, cat);
+                    flatHtml += renderDealMarkup(item, id, style, item.kaynak, false, prices);
+                }
+                listEl.innerHTML = flatHtml;
+                return;
+            }
+
+            // Mağaza bazlı gruplama
+            const groupMap = new Map();
             for (let i = 0; i < filtered.length; i++) {
-                const { item, id } = filtered[i];
+                const entry = filtered[i];
+                const { item, id, prices } = entry;
+                const info = getStoreGroupInfo(item.kaynak);
                 const cat = detectCategory(item);
-                const style = getStoreStyle(item.kaynak, cat);
-                const isFav = favorites.has(id);
-                const v = votes[id] || { up: 0, down: 0, user: null };
-                const codes = Array.isArray(item.olasi_kodlar) ? item.olasi_kodlar.filter(Boolean).slice(0, 2) : [];
-                const validLink = safeHttpUrl(item.link);
+                let g = groupMap.get(info.key);
+                if (!g) {
+                    g = {
+                        key: info.key,
+                        name: info.name,
+                        style: getStoreStyle(info.name, cat),
+                        items: [],
+                        codeCount: 0,
+                        todayCount: 0,
+                        soonCount: 0,
+                        favCount: 0,
+                        maxDiscount: 0,
+                        hasPending: false,
+                        newestTime: 0,
+                        earliestEnd: "9999-12-31",
+                        totalScore: 0,
+                    };
+                    groupMap.set(info.key, g);
+                }
+                g.items.push(entry);
+                if (Array.isArray(item.olasi_kodlar) && item.olasi_kodlar.length > 0) g.codeCount += 1;
+                if (isAddedToday(item)) g.todayCount += 1;
+                if (prices && prices.discountRate && prices.discountRate > g.maxDiscount) {
+                    g.maxDiscount = prices.discountRate;
+                }
                 const endKey = getEffectiveEndDate(item);
-                const relTime = formatRelativeDate(item.tarih || item.taranma_zamani);
-
-                // Kart rozetleri sade tutuldu
-                let badges = "";
-                if (item.topluluk_onayli) {
-                    badges += `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100/90 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-200"><span class="w-3 h-3 flex items-center justify-center">${ICONS.badgeCheck}</span>Topluluk</span>`;
+                if (endKey && endKey !== "EXPIRED") {
+                    if (endKey < g.earliestEnd) g.earliestEnd = endKey;
+                    const left = getDaysLeft(endKey);
+                    if (left !== null && left >= 0 && left <= 3) g.soonCount += 1;
                 }
-                if (item.pending) {
-                    badges += `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-200"><span class="w-3 h-3 flex items-center justify-center">${ICONS.clock}</span>Onay Bekliyor</span>`;
+                if (favorites.has(id)) g.favCount += 1;
+                if (item.pending) g.hasPending = true;
+                const d = parseDateSafe(item.tarih || item.taranma_zamani);
+                const ts = d ? d.getTime() : 0;
+                if (ts > g.newestTime) g.newestTime = ts;
+                const v = votes[id];
+                if (v) g.totalScore += (v.up || 0) - (v.down || 0);
+            }
+
+            const groups = Array.from(groupMap.values()).sort((a, b) => {
+                if (a.hasPending !== b.hasPending) return a.hasPending ? -1 : 1;
+                const aPin = pinnedStores.has(a.key);
+                const bPin = pinnedStores.has(b.key);
+                if (aPin !== bPin) return aPin ? -1 : 1;
+                if (sortMode === "discount" && b.maxDiscount !== a.maxDiscount) {
+                    return b.maxDiscount - a.maxDiscount;
                 }
-                if (isOutletItem(item)) {
-                    badges += `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-gradient-to-r from-orange-100 to-rose-100 dark:from-orange-500/25 dark:to-rose-500/25 text-rose-600 dark:text-orange-200"><span class="w-3 h-3 flex items-center justify-center">${ICONS.flame}</span>Outlet</span>`;
+                if (sortMode === "expiring" && a.earliestEnd !== b.earliestEnd) {
+                    return a.earliestEnd.localeCompare(b.earliestEnd);
                 }
-
-                let codeBlocks = "";
-                for (let c = 0; c < codes.length; c++) {
-                    const codeText = String(codes[c]).trim();
-                    codeBlocks += `
-                    <div class="ticket-strip flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl border-2 border-dashed border-pink-300 dark:border-pink-400/45">
-                        <button type="button" data-copy="${escapeHtml(codeText)}" title="Kodu kopyala" class="flex items-center gap-2 min-w-0 text-left group/code">
-                            <span class="w-4 h-4 text-pink-500 dark:text-pink-300 shrink-0 flex items-center justify-center pointer-events-none">${ICONS.ticket}</span>
-                            <span class="font-mono font-bold text-sm sm:text-[15px] tracking-wider text-rose-700 dark:text-pink-100 truncate select-all pointer-events-none">${escapeHtml(codeText)}</span>
-                        </button>
-                        <button type="button" data-copy="${escapeHtml(codeText)}" class="shrink-0 h-8 px-3.5 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition active:scale-95">
-                            <span class="w-3.5 h-3.5 flex items-center justify-center pointer-events-none">${ICONS.copy}</span>
-                            <span class="pointer-events-none">Kopyala</span>
-                        </button>
-                    </div>`;
+                if (sortMode === "popular" && b.totalScore !== a.totalScore) {
+                    return b.totalScore - a.totalScore;
                 }
+                if (b.newestTime !== a.newestTime) return b.newestTime - a.newestTime;
+                if (b.items.length !== a.items.length) return b.items.length - a.items.length;
+                return a.name.localeCompare(b.name, "tr");
+            });
 
-                const upActive = v.user === "up"
-                    ? "bg-emerald-100 dark:bg-emerald-500/25 text-emerald-700 dark:text-emerald-200 border-emerald-300 dark:border-emerald-400/40"
-                    : "bg-pink-50/70 dark:bg-white/10 text-rose-500/85 dark:text-pink-200/80 border-pink-100 dark:border-pink-400/15 hover:bg-emerald-50 hover:text-emerald-600";
-                const downActive = v.user === "down"
-                    ? "bg-rose-100 dark:bg-rose-500/25 text-rose-700 dark:text-rose-200 border-rose-300 dark:border-rose-400/40"
-                    : "bg-pink-50/70 dark:bg-white/10 text-rose-500/85 dark:text-pink-200/80 border-pink-100 dark:border-pink-400/15 hover:bg-rose-100/70 hover:text-rose-600";
-                const favCls = isFav
-                    ? "bg-gradient-to-br from-pink-500 to-rose-500 text-white border-transparent shadow-sm"
-                    : "bg-pink-50/90 dark:bg-white/10 text-pink-400 dark:text-pink-300 border-pink-200/70 dark:border-pink-400/20 hover:bg-pink-100 hover:text-pink-600";
-                const popCls = poppingFavId === id ? " heart-pop" : "";
+            const autoExpand = isAutoExpandActive(q);
+            const autoExpandKey = q ? `q:${q}` : (activeCategory === "favoriler" ? "cat:favoriler" : "");
+            if (autoExpandKey !== lastAutoExpandKey) {
+                collapsedInAutoExpand.clear();
+                lastAutoExpandKey = autoExpandKey;
+            }
 
-                html += `
-                <article class="group flex flex-col justify-between rounded-[26px] bg-white/95 dark:bg-[#241126]/85 border border-pink-100/90 dark:border-pink-800/35 hover:border-pink-300 dark:hover:border-pink-500/50 p-5 shadow-blush hover:shadow-blush-lg hover:-translate-y-0.5 transition-all duration-200 backdrop-blur-sm">
-                    <div class="space-y-3.5">
-                        <!-- Mağaza Başlığı & Favori Kalp -->
-                        <div class="flex items-start justify-between gap-3">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${style.bg} text-white flex items-center justify-center shrink-0 shadow-md">
-                                    <span class="w-5 h-5 flex items-center justify-center">${style.icon}</span>
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-2 flex-wrap">
-                                        <span class="text-[13px] font-extrabold ${style.text} truncate">${escapeHtml(item.kaynak || "Mağaza")}</span>
-                                        <span class="text-[11px] font-medium text-slate-400 dark:text-pink-200/50">• ${escapeHtml(relTime)}</span>
-                                    </div>
-                                    <div class="flex items-center flex-wrap gap-1.5 mt-1">
-                                        ${badges}
-                                        ${renderEndDateBadge(endKey)}
-                                    </div>
-                                </div>
-                            </div>
+            currentVisibleGroupKeys = groups.map(g => g.key);
+            const allOpen = currentVisibleGroupKeys.length > 0 && currentVisibleGroupKeys.every(k => isGroupOpen(k, autoExpand));
+            syncViewControls(groups.length, allOpen);
+            countEl.textContent = `${groups.length} mağazada ${filtered.length} fırsat`;
 
-                            <button type="button" data-fav="${escapeHtml(id)}" aria-label="${isFav ? "Favorilerden çıkar" : "Favorilere ekle"}" class="w-10 h-10 rounded-full border shrink-0 flex items-center justify-center transition active:scale-90 ${favCls}${popCls}">
-                                <span class="w-[18px] h-[18px] flex items-center justify-center pointer-events-none">${isFav ? ICONS.heartFill : ICONS.heart}</span>
-                            </button>
-                        </div>
-
-                        <!-- Kampanya Başlığı -->
-                        <h3 class="text-[15px] sm:text-base font-bold leading-snug text-slate-800 dark:text-white line-clamp-3">${escapeHtml(item.baslik || "")}</h3>
-
-                        <!-- Kısa Fiyat / Şart Notu -->
-                        ${item.sart ? `<p class="text-xs font-semibold text-fuchsia-700 dark:text-fuchsia-200 bg-fuchsia-50/90 dark:bg-fuchsia-500/15 px-3 py-1.5 rounded-full inline-flex items-center gap-1.5 max-w-full border border-fuchsia-100 dark:border-fuchsia-400/20"><span class="w-3.5 h-3.5 text-fuchsia-500 dark:text-fuchsia-300 shrink-0 flex items-center justify-center">${ICONS.info}</span><span class="truncate">${escapeHtml(item.sart)}</span></p>` : ""}
-
-                        <!-- Kupon Kodları -->
-                        ${codeBlocks ? `<div class="space-y-2 pt-0.5">${codeBlocks}</div>` : ""}
-                    </div>
-
-                    <!-- Alt Aksiyon Satırı -->
-                    <div class="mt-4 pt-3.5 border-t border-pink-100/80 dark:border-pink-800/35 flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-1.5">
-                            <button type="button" data-vote-id="${escapeHtml(id)}" data-vote-type="up" title="Çalıştı" class="h-9 px-3 rounded-full border text-xs font-bold inline-flex items-center gap-1.5 transition active:scale-95 ${upActive}">
-                                <span class="w-3.5 h-3.5 flex items-center justify-center pointer-events-none">${ICONS.thumbsUp}</span>
-                                <span class="pointer-events-none">${v.up || 0}</span>
-                            </button>
-                            <button type="button" data-vote-id="${escapeHtml(id)}" data-vote-type="down" title="Çalışmadı" class="h-9 px-3 rounded-full border text-xs font-bold inline-flex items-center gap-1.5 transition active:scale-95 ${downActive}">
-                                <span class="w-3.5 h-3.5 flex items-center justify-center pointer-events-none">${ICONS.thumbsDown}</span>
-                                <span class="pointer-events-none">${v.down || 0}</span>
-                            </button>
-                        </div>
-
-                        ${validLink ? `
-                        <a href="${escapeHtml(validLink)}" target="_blank" rel="noopener noreferrer" class="h-10 px-5 rounded-full bg-gradient-to-r from-pink-500 via-rose-500 to-fuchsia-500 hover:from-pink-400 hover:via-rose-400 hover:to-fuchsia-400 text-white text-xs sm:text-[13px] font-bold inline-flex items-center gap-1.5 shadow-sm hover:shadow-candy transition active:scale-95 shrink-0">
-                            <span>Fırsata Git</span>
-                            <span class="w-3.5 h-3.5 flex items-center justify-center">${ICONS.arrowUpRight}</span>
-                        </a>` : ""}
-                    </div>
-                </article>`;
+            let html = "";
+            for (let i = 0; i < groups.length; i++) {
+                html += renderStoreGroupCard(groups[i], isGroupOpen(groups[i].key, autoExpand));
             }
             listEl.innerHTML = html;
         }
@@ -1275,11 +1915,12 @@
             const activeItems = getActiveItems();
             renderStats(activeItems);
             renderCategoryTabs(activeItems);
+            syncQuickFilterButtons();
             renderCoupons();
         }
 
         // =========================================================================
-        // 11. ETKİLEŞİMLER VE PAYLAŞIM PENCERESİ
+        // 11. ETKİLEŞİMLER, SABİTLEME, PAYLAŞIM VE FORM PENCERESİ
         // =========================================================================
         function toggleFavorite(id) {
             if (favorites.has(id)) {
@@ -1296,6 +1937,41 @@
             }
             safeStorageSet("favoriteCoupons", Array.from(favorites));
             renderAll();
+        }
+
+        function togglePinStore(storeKey, storeName) {
+            if (pinnedStores.has(storeKey)) {
+                pinnedStores.delete(storeKey);
+                showToast(`${storeName} sabitlemesi kaldırıldı`);
+            } else {
+                pinnedStores.add(storeKey);
+                showToast(`${storeName} en üste sabitlendi!`, "success");
+            }
+            safeStorageSet("pinnedStores", Array.from(pinnedStores));
+            renderCoupons();
+        }
+
+        function shareDeal(id) {
+            const item = itemLookup.get(id);
+            if (!item) return;
+            const shareText = buildShareText(item);
+            if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+                navigator.share({
+                    title: `${item.kaynak || "FırsatRadar"} Fırsatı`,
+                    text: shareText,
+                }).catch(() => {
+                    // Kullanıcı iptal ettiyse veya destek yoksa panoya kopyala
+                    if (copyToClipboard(shareText)) {
+                        showToast("Fırsat bilgisi kopyalandı!", "success");
+                    }
+                });
+                return;
+            }
+            if (copyToClipboard(shareText)) {
+                showToast("Fırsat metni ve linki kopyalandı!", "success");
+            } else {
+                showToast("Paylaşım metni kopyalanamadı.", "error");
+            }
         }
 
         function handleVote(id, type) {
@@ -1376,23 +2052,17 @@
         function resetFilters() {
             activeCategory = "hepsi";
             onlyWithCode = false;
+            onlyToday = false;
             searchQuery = "";
             sortMode = "newest";
+            expandedStores.clear();
+            collapsedInAutoExpand.clear();
+            lastAutoExpandKey = "";
             document.getElementById("search-input").value = "";
             document.getElementById("search-clear").classList.add("hidden");
             document.getElementById("search-clear").classList.remove("flex");
             document.getElementById("sort-select").value = "newest";
-            syncCodeOnlyButton();
             renderAll();
-        }
-
-        function syncCodeOnlyButton() {
-            const btn = document.getElementById("code-only-btn");
-            if (!btn) return;
-            btn.setAttribute("aria-pressed", String(onlyWithCode));
-            btn.className = onlyWithCode
-                ? "h-12 px-4 rounded-full border border-transparent bg-gradient-to-r from-fuchsia-500 to-pink-500 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition active:scale-95 shadow-candy"
-                : "h-12 px-4 rounded-full border border-pink-200 dark:border-pink-400/25 bg-white dark:bg-white/10 text-pink-700 dark:text-pink-200 hover:bg-pink-50 dark:hover:bg-pink-500/20 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition active:scale-95";
         }
 
         // =========================================================================
@@ -1403,6 +2073,23 @@
                 const nextDark = !document.documentElement.classList.contains("dark");
                 applyTheme(nextDark);
                 safeStorageSetText("theme", nextDark ? "dark" : "light");
+            });
+
+            document.getElementById("install-pwa-btn").addEventListener("click", async () => {
+                if (deferredInstallPrompt) {
+                    try {
+                        deferredInstallPrompt.prompt();
+                        await deferredInstallPrompt.userChoice;
+                    } catch (_) {}
+                    deferredInstallPrompt = null;
+                    return;
+                }
+                openInstallModal();
+            });
+            document.getElementById("close-install-btn").addEventListener("click", closeInstallModal);
+            document.getElementById("install-modal-ok").addEventListener("click", closeInstallModal);
+            document.getElementById("install-modal").addEventListener("click", (e) => {
+                if (e.target.id === "install-modal") closeInstallModal();
             });
 
             document.getElementById("refresh-btn").addEventListener("click", () => loadLiveCoupons(true));
@@ -1419,7 +2106,10 @@
             });
 
             document.addEventListener("keydown", (e) => {
-                if (e.key === "Escape") closeAddModal();
+                if (e.key === "Escape") {
+                    closeAddModal();
+                    closeInstallModal();
+                }
             });
 
             const searchInput = document.getElementById("search-input");
@@ -1444,9 +2134,15 @@
                 searchInput.focus();
             });
 
+            document.getElementById("today-only-btn").addEventListener("click", () => {
+                onlyToday = !onlyToday;
+                syncQuickFilterButtons();
+                renderCoupons();
+            });
+
             document.getElementById("code-only-btn").addEventListener("click", () => {
                 onlyWithCode = !onlyWithCode;
-                syncCodeOnlyButton();
+                syncQuickFilterButtons();
                 renderCoupons();
             });
 
@@ -1455,16 +2151,78 @@
                 renderCoupons();
             });
 
-            // Kategori seçimi
+            document.getElementById("view-grouped-btn").addEventListener("click", () => {
+                if (viewMode === "grouped") return;
+                viewMode = "grouped";
+                safeStorageSetText("viewMode", "grouped");
+                renderCoupons();
+            });
+
+            document.getElementById("view-flat-btn").addEventListener("click", () => {
+                if (viewMode === "flat") return;
+                viewMode = "flat";
+                safeStorageSetText("viewMode", "flat");
+                renderCoupons();
+            });
+
+            document.getElementById("toggle-all-btn").addEventListener("click", () => {
+                const autoExpand = isAutoExpandActive(normalizeTR(searchQuery));
+                const allOpen = currentVisibleGroupKeys.length > 0 && currentVisibleGroupKeys.every(k => isGroupOpen(k, autoExpand));
+                for (let i = 0; i < currentVisibleGroupKeys.length; i++) {
+                    const k = currentVisibleGroupKeys[i];
+                    if (autoExpand) {
+                        if (allOpen) collapsedInAutoExpand.add(k);
+                        else collapsedInAutoExpand.delete(k);
+                    } else {
+                        if (allOpen) expandedStores.delete(k);
+                        else expandedStores.add(k);
+                    }
+                }
+                renderCoupons();
+            });
+
+            // Kategori sekmeleri seçimi
             document.getElementById("category-tabs").addEventListener("click", (e) => {
                 const btn = e.target.closest("button[data-cat]");
                 if (!btn) return;
-                activeCategory = btn.getAttribute("data-cat") || "hepsi";
-                renderAll();
+                const cat = btn.getAttribute("data-cat");
+                if (cat && cat !== activeCategory) {
+                    activeCategory = cat;
+                    renderAll();
+                }
             });
 
-            // Kart butonları (kopyalama, favori, oylama)
+            // Kart içi etkileşimler (sabitleme, mağaza aç/kapa, kopyalama, paylaşım, favori, oylama)
             document.getElementById("coupon-list").addEventListener("click", (e) => {
+                const pinBtn = e.target.closest("button[data-pin-store]");
+                if (pinBtn) {
+                    togglePinStore(pinBtn.getAttribute("data-pin-store"), pinBtn.getAttribute("data-pin-name") || "Mağaza");
+                    return;
+                }
+
+                const toggleStoreBtn = e.target.closest("button[data-toggle-store]");
+                if (toggleStoreBtn) {
+                    const storeKey = toggleStoreBtn.getAttribute("data-toggle-store");
+                    if (storeKey) {
+                        const autoExpand = isAutoExpandActive(normalizeTR(searchQuery));
+                        if (autoExpand) {
+                            if (collapsedInAutoExpand.has(storeKey)) collapsedInAutoExpand.delete(storeKey);
+                            else collapsedInAutoExpand.add(storeKey);
+                        } else {
+                            if (expandedStores.has(storeKey)) expandedStores.delete(storeKey);
+                            else expandedStores.add(storeKey);
+                        }
+                        renderCoupons();
+                    }
+                    return;
+                }
+
+                const shareBtn = e.target.closest("button[data-share-id]");
+                if (shareBtn) {
+                    shareDeal(shareBtn.getAttribute("data-share-id"));
+                    return;
+                }
+
                 const copyBtn = e.target.closest("button[data-copy]");
                 if (copyBtn) {
                     const code = copyBtn.getAttribute("data-copy");
@@ -1567,6 +2325,7 @@
                 userCoupons = [pendingItem, ...userCoupons];
                 safeStorageSet("userCoupons", userCoupons);
                 allCoupons = [pendingItem, ...allCoupons];
+                expandedStores.add(getStoreGroupInfo(source).key);
                 renderAll();
 
                 document.getElementById("add-coupon-form").reset();
@@ -1578,6 +2337,7 @@
         function initApp() {
             try {
                 initTheme();
+                initPwa();
                 injectStaticIcons();
                 bindEvents();
                 loadLiveCoupons(false);
