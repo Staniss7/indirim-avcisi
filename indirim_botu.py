@@ -43,8 +43,18 @@ USE_PLAYWRIGHT = os.environ.get("USE_PLAYWRIGHT", "auto").strip().lower()
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 AI_API_KEY = os.environ.get("AI_API_KEY", "").strip()
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.0-flash").strip()
-AI_BASE_URL = os.environ.get("AI_BASE_URL", "https://api.openai.com/v1").strip().rstrip("/")
-AI_MODEL = os.environ.get("AI_MODEL", "gpt-4o-mini").strip()
+AI_BASE_URL = os.environ.get("AI_BASE_URL", "").strip().rstrip("/")
+AI_MODEL = os.environ.get("AI_MODEL", "").strip()
+
+# OpenRouter anahtarı (sk-or-...) algılanırsa otomatik olarak OpenRouter uç noktasını kullan
+if AI_API_KEY.startswith("sk-or-") and not AI_BASE_URL:
+    AI_BASE_URL = "https://openrouter.ai/api/v1"
+    if not AI_MODEL:
+        AI_MODEL = "google/gemini-2.0-flash-exp:free"
+elif not AI_BASE_URL:
+    AI_BASE_URL = "https://api.openai.com/v1"
+    if not AI_MODEL:
+        AI_MODEL = "gpt-4o-mini"
 
 TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
@@ -559,7 +569,7 @@ def aktif_ai_saglayicisi() -> str:
     if GEMINI_API_KEY:
         return "gemini"
     if AI_API_KEY:
-        return "openai"
+        return "openrouter" if "openrouter.ai" in AI_BASE_URL else "openai"
     return ""
 
 
@@ -1215,6 +1225,80 @@ def suresi_dolanlari_temizle(dosya: str, bugun_key: str) -> Tuple[int, int]:
 def ai_editor_ile_iyilestir(kayitlar: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     saglayici = aktif_ai_saglayicisi()
     if not saglayici or not kayitlar:
+        return kayitlar
+
+    # Token tasarrufu için yalnızca ilk 60 kaydı toplu olarak doğrula ve başlıklarını temizle
+    islem_listesi = kayitlar[:60]
+    kalan_liste = kayitlar[60:]
+    ozet_girdi = [
+        {
+            "i": idx,
+            "kaynak": k.get("kaynak", ""),
+            "baslik": k.get("baslik", ""),
+            "eski_fiyat": k.get("eski_fiyat"),
+            "yeni_fiyat": k.get("yeni_fiyat"),
+            "indirim_orani": k.get("indirim_orani"),
+            "kodlar": k.get("olasi_kodlar") or [],
+        }
+        for idx, k in enumerate(islem_listesi)
+    ]
+
+    sistem_mesaji = (
+        "Sen bir Türkiye e-ticaret fırsat editörüsün. Sana JSON dizisi olarak ürün/kampanya kayıtları verilecek. "
+        "Her kayıt için yalnızca gerçekten indirim, fırsat veya kupon içerenleri 'gecerli': true olarak işaretle; "
+        "yorum, reklam, alakasız veya çöp metinleri 'gecerli': false yap. "
+        "Geçerli kayıtların 'baslik' alanını temiz, kısa ve anlaşılır Türkçe ürün/kampanya adı yap. "
+        "SADECE JSON dizisi döndür: [{\"i\":0,\"gecerli\":true,\"baslik\":\"...\"}]"
+    )
+
+    try:
+        if saglayici in ("openrouter", "openai"):
+            payload = json.dumps({
+                "model": AI_MODEL,
+                "messages": [
+                    {"role": "system", "content": sistem_mesaji},
+                    {"role": "user", "content": json.dumps(ozet_girdi, ensure_ascii=False)},
+                ],
+                "temperature": 0.1,
+            }).encode("utf-8")
+            headers = {
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {AI_API_KEY}",
+            }
+            if saglayici == "openrouter":
+                headers["HTTP-Referer"] = "https://github.com/Staniss7/indirim-avcisi"
+                headers["X-Title"] = "Indirim Avcisi"
+            req = urllib.request.Request(
+                f"{AI_BASE_URL}/chat/completions",
+                data=payload,
+                headers=headers,
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=45) as resp:
+                veri = json.loads(resp.read().decode("utf-8", errors="ignore"))
+            ham_yanit = str(((veri.get("choices") or [{}])[0].get("message") or {}).get("content") or "")
+        else:
+            return kayitlar
+
+        eslesme = re.search(r"\[.*\]", ham_yanit, re.S)
+        if not eslesme:
+            print("[!] AI yanıtı JSON dizisi içermiyor; ham kayıtlar korundu.")
+            return kayitlar
+        duzenlemeler = json.loads(eslesme.group(0))
+        harita = {int(d["i"]): d for d in duzenlemeler if isinstance(d, dict) and "i" in d}
+
+        sonuc: List[Dict[str, Any]] = []
+        for idx, k in enumerate(islem_listesi):
+            karar = harita.get(idx)
+            if karar and karar.get("gecerli") is False:
+                continue
+            yeni_baslik = metin_temizle(karar.get("baslik", ""), 170) if karar else ""
+            if yeni_baslik and len(yeni_baslik) >= 6:
+                k["baslik"] = yeni_baslik
+            sonuc.append(k)
+        return sonuc + kalan_liste
+    except Exception as exc:
+        print(f"[!] AI editör çağrısı başarısız ({saglayici}): {str(exc)[:140]} — Regex çıktısı kullanılıyor.")
         return kayitlar
     return kayitlar
 
