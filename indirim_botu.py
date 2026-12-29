@@ -1227,80 +1227,108 @@ def ai_editor_ile_iyilestir(kayitlar: List[Dict[str, Any]]) -> List[Dict[str, An
     if not saglayici or not kayitlar:
         return kayitlar
 
-    # Token tasarrufu için yalnızca ilk 60 kaydı toplu olarak doğrula ve başlıklarını temizle
-    islem_listesi = kayitlar[:60]
-    kalan_liste = kayitlar[60:]
-    ozet_girdi = [
-        {
-            "i": idx,
-            "kaynak": k.get("kaynak", ""),
-            "baslik": k.get("baslik", ""),
-            "eski_fiyat": k.get("eski_fiyat"),
-            "yeni_fiyat": k.get("yeni_fiyat"),
-            "indirim_orani": k.get("indirim_orani"),
-            "kodlar": k.get("olasi_kodlar") or [],
-        }
-        for idx, k in enumerate(islem_listesi)
-    ]
+    # OpenRouter ücretsiz model yoğunluk/429 verirse sırayla yedek ücretsiz modellere geç
+    denenecek_modeller: List[str] = [AI_MODEL]
+    if saglayici == "openrouter":
+        for yedek in (
+            "google/gemini-2.0-flash-exp:free",
+            "meta-llama/llama-3.3-70b-instruct:free",
+            "qwen/qwen-2.5-72b-instruct:free",
+        ):
+            if yedek not in denenecek_modeller:
+                denenecek_modeller.append(yedek)
 
     sistem_mesaji = (
         "Sen bir Türkiye e-ticaret fırsat editörüsün. Sana JSON dizisi olarak ürün/kampanya kayıtları verilecek. "
         "Her kayıt için yalnızca gerçekten indirim, fırsat veya kupon içerenleri 'gecerli': true olarak işaretle; "
-        "yorum, reklam, alakasız veya çöp metinleri 'gecerli': false yap. "
-        "Geçerli kayıtların 'baslik' alanını temiz, kısa ve anlaşılır Türkçe ürün/kampanya adı yap. "
+        "yorum, değerlendirme, reklam, menü parçası, alakasız veya çöp metinleri 'gecerli': false yap. "
+        "Geçerli kayıtların 'baslik' alanını gereksiz kelimelerden arındırıp kısa, net ve anlaşılır Türkçe ürün/kampanya adı yap (en fazla 100 karakter). "
         "SADECE JSON dizisi döndür: [{\"i\":0,\"gecerli\":true,\"baslik\":\"...\"}]"
     )
 
-    try:
-        if saglayici in ("openrouter", "openai"):
-            payload = json.dumps({
-                "model": AI_MODEL,
-                "messages": [
-                    {"role": "system", "content": sistem_mesaji},
-                    {"role": "user", "content": json.dumps(ozet_girdi, ensure_ascii=False)},
-                ],
-                "temperature": 0.1,
-            }).encode("utf-8")
-            headers = {
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {AI_API_KEY}",
+    paket_boyutu = 40
+    sonuc: List[Dict[str, Any]] = []
+    toplam_elenen = 0
+    toplam_duzenlenen = 0
+
+    for bas in range(0, len(kayitlar), paket_boyutu):
+        paket = kayitlar[bas:bas + paket_boyutu]
+        ozet_girdi = [
+            {
+                "i": idx,
+                "kaynak": k.get("kaynak", ""),
+                "baslik": k.get("baslik", ""),
+                "eski_fiyat": k.get("eski_fiyat"),
+                "yeni_fiyat": k.get("yeni_fiyat"),
+                "indirim_orani": k.get("indirim_orani"),
+                "kodlar": k.get("olasi_kodlar") or [],
             }
-            if saglayici == "openrouter":
-                headers["HTTP-Referer"] = "https://github.com/Staniss7/indirim-avcisi"
-                headers["X-Title"] = "Indirim Avcisi"
-            req = urllib.request.Request(
-                f"{AI_BASE_URL}/chat/completions",
-                data=payload,
-                headers=headers,
-                method="POST",
-            )
-            with urllib.request.urlopen(req, timeout=45) as resp:
-                veri = json.loads(resp.read().decode("utf-8", errors="ignore"))
-            ham_yanit = str(((veri.get("choices") or [{}])[0].get("message") or {}).get("content") or "")
-        else:
-            return kayitlar
+            for idx, k in enumerate(paket)
+        ]
 
-        eslesme = re.search(r"\[.*\]", ham_yanit, re.S)
-        if not eslesme:
-            print("[!] AI yanıtı JSON dizisi içermiyor; ham kayıtlar korundu.")
-            return kayitlar
-        duzenlemeler = json.loads(eslesme.group(0))
-        harita = {int(d["i"]): d for d in duzenlemeler if isinstance(d, dict) and "i" in d}
+        basarili = False
+        for model_adi in denenecek_modeller:
+            try:
+                if saglayici not in ("openrouter", "openai"):
+                    return kayitlar
 
-        sonuc: List[Dict[str, Any]] = []
-        for idx, k in enumerate(islem_listesi):
-            karar = harita.get(idx)
-            if karar and karar.get("gecerli") is False:
-                continue
-            yeni_baslik = metin_temizle(karar.get("baslik", ""), 170) if karar else ""
-            if yeni_baslik and len(yeni_baslik) >= 6:
-                k["baslik"] = yeni_baslik
-            sonuc.append(k)
-        return sonuc + kalan_liste
-    except Exception as exc:
-        print(f"[!] AI editör çağrısı başarısız ({saglayici}): {str(exc)[:140]} — Regex çıktısı kullanılıyor.")
-        return kayitlar
-    return kayitlar
+                payload = json.dumps({
+                    "model": model_adi,
+                    "messages": [
+                        {"role": "system", "content": sistem_mesaji},
+                        {"role": "user", "content": json.dumps(ozet_girdi, ensure_ascii=False)},
+                    ],
+                    "temperature": 0.1,
+                }).encode("utf-8")
+                headers = {
+                    "Content-Type": "application/json",
+                    "Authorization": f"Bearer {AI_API_KEY}",
+                }
+                if saglayici == "openrouter":
+                    headers["HTTP-Referer"] = "https://github.com/Staniss7/indirim-avcisi"
+                    headers["X-Title"] = "Indirim Avcisi"
+
+                req = urllib.request.Request(
+                    f"{AI_BASE_URL}/chat/completions",
+                    data=payload,
+                    headers=headers,
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=45) as resp:
+                    veri = json.loads(resp.read().decode("utf-8", errors="ignore"))
+                ham_yanit = str(((veri.get("choices") or [{}])[0].get("message") or {}).get("content") or "")
+
+                eslesme = re.search(r"\[.*\]", ham_yanit, re.S)
+                if not eslesme:
+                    print(f"[!] AI yanıtı JSON dizisi içermiyor ({model_adi}); sıradaki model deneniyor...")
+                    continue
+
+                duzenlemeler = json.loads(eslesme.group(0))
+                harita = {int(d["i"]): d for d in duzenlemeler if isinstance(d, dict) and "i" in d}
+
+                for idx, k in enumerate(paket):
+                    karar = harita.get(idx)
+                    if karar and karar.get("gecerli") is False:
+                        toplam_elenen += 1
+                        continue
+                    eski_baslik = str(k.get("baslik") or "")
+                    yeni_baslik = metin_temizle(karar.get("baslik", ""), 170) if karar else ""
+                    if yeni_baslik and len(yeni_baslik) >= 6:
+                        if yeni_baslik != eski_baslik:
+                            toplam_duzenlenen += 1
+                        k["baslik"] = yeni_baslik
+                    sonuc.append(k)
+
+                basarili = True
+                break
+            except Exception as exc:
+                print(f"[!] AI çağrısı başarısız ({model_adi}): {str(exc)[:120]}")
+
+        if not basarili:
+            sonuc.extend(paket)
+
+    print(f"[i] AI editör özeti: {toplam_duzenlenen} başlık sadeleştirildi, {toplam_elenen} alakasız kayıt elendi.")
+    return sonuc
 
 
 def _tg_kacis(val: Any) -> str:
