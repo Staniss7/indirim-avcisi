@@ -19,12 +19,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Depoyu indir
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Python kur
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
-          python-version: '3.11'
+          python-version: '3.12'
 
       - name: Onaylanan fırsatı topluluk_kuponlar.json dosyasına işle
         env:
@@ -295,8 +295,9 @@ jobs:
           [ -f topluluk_kuponlar.json ] && git add topluluk_kuponlar.json || true
           if ! git diff --cached --quiet; then
             git commit -m "Topluluk fırsatları güncellendi"
-            git pull --rebase --autostash origin main || true
-            git push
+            BRANCH="${GITHUB_REF_NAME:-main}"
+            git pull --rebase --autostash origin "$BRANCH" || true
+            git push origin "HEAD:$BRANCH"
           else
             echo "Değişiklik yok."
           fi
