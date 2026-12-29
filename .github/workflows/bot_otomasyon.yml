@@ -1,134 +1,168 @@
-name: İndirim Avcısı Günlük Tarama ve Temizlik
+name: İndirim Avcısı Bot Otomasyonu
 
 on:
   schedule:
-    # Her gün 12:00 TSİ (09:00 UTC) -> Seçili 12 siteyi tara ve Telegram özeti gönder
+    # Her gün 12:00 TSİ (09:00 UTC) -> Tam tarama (AI veya Regex) ve günlük Telegram özeti
     - cron: '0 9 * * *'
     # Her gün 00:00 TSİ (21:00 UTC) -> Yalnızca süresi dolan kayıtları temizle
     - cron: '0 21 * * *'
+    # 6 saatte bir (06:00 ve 18:00 TSİ -> 03:00 ve 15:00 UTC) -> Yalnızca AI kapalıysa Regex taraması
+    - cron: '0 3,15 * * *'
 
   # GitHub Actions sekmesinden elle çalıştırma seçenekleri
   workflow_dispatch:
     inputs:
       mod:
         description: 'Çalıştırma modu'
-        required: false
-        type: choice
+        required: true
         default: 'tara'
+        type: choice
         options:
           - tara
           - temizle
           - test
       site:
-        description: 'İsteğe bağlı: sadece adı eşleşen siteyi tara (ör. n11, vatan)'
+        description: 'Sadece tek site (isteğe bağlı, ör: n11, boyner, teknosa)'
         required: false
-        type: string
         default: ''
+        type: string
 
-# Botun JSON dosyalarını depoya geri yazabilmesi için gerekli izin
 permissions:
   contents: write
 
-# Zamanlanmış ve manuel çalıştırmaların aynı anda push çakışması yapmasını önle
 concurrency:
   group: indirim-bot-otomasyon
   cancel-in-progress: false
 
 jobs:
-  tarama_ve_temizlik:
+  bot_calistir:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
 
     steps:
-      # 1. Depoyu indir
-      - name: Depoyu indir
-        uses: actions/checkout@v7
-
-      # 2. Python 3.12 ortamını kur
-      - name: Python 3.12 kur
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.12'
-
-      # 3. Bot/TLS duvarları için opsiyonel curl_cffi (Playwright'tan önce denenir)
-      - name: curl_cffi kur (opsiyonel TLS desteği)
-        if: github.event.schedule != '0 21 * * *' && inputs.mod != 'temizle'
-        continue-on-error: true
-        run: |
-          python -m pip install --upgrade pip
-          pip install curl_cffi
-
-      # 4. JS ile yüklenen e-ticaret sayfaları için Playwright ve Chromium (sadece taramada)
-      - name: Playwright ve Chromium kur (opsiyonel JS desteği)
-        if: github.event.schedule != '0 21 * * *' && inputs.mod != 'temizle'
-        continue-on-error: true
-        run: |
-          python -m pip install --upgrade pip
-          pip install playwright
-          python -m playwright install --with-deps chromium
-
-      # 5. Botu seçili moda göre çalıştır
-      - name: İndirim botunu çalıştır
+      # 1. Çalışma modunu belirle (AI açıksa 6 saatlik Regex turunu atla)
+      - name: Çalışma modunu belirle
         env:
-          PYTHONUNBUFFERED: '1'
-          USE_PLAYWRIGHT: 'auto'
-          USE_CURL_CFFI: 'auto'
           EVENT_SCHEDULE: ${{ github.event.schedule }}
           RUN_MOD: ${{ inputs.mod }}
           SITE_FILTRE: ${{ inputs.site }}
           AI_API_KEY: ${{ secrets.AI_API_KEY }}
-          AI_BASE_URL: ${{ secrets.AI_BASE_URL || 'https://api.openai.com/v1' }}
-          AI_MODEL: ${{ secrets.AI_MODEL || 'gpt-4o-mini' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL || 'gemini-2.0-flash' }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          TELEGRAM_BOS_OZET: ${{ secrets.TELEGRAM_BOS_OZET || 'false' }}
+          TELEGRAM_6SAAT_OZET: ${{ secrets.TELEGRAM_6SAAT_OZET || 'false' }}
         run: |
-          set -e
+          AI_AKTIF=0
+          if [ -n "$GEMINI_API_KEY" ] || [ -n "$AI_API_KEY" ]; then
+            AI_AKTIF=1
+          fi
+
+          IS_CLEANUP=0
+          IS_REGEX_6SAAT=0
+          SKIP_RUN=0
+          TELEGRAM_AKTIF=true
+
           if [ "$EVENT_SCHEDULE" = "0 21 * * *" ] || [ "$RUN_MOD" = "temizle" ]; then
-            echo "IS_CLEANUP=1" >> "$GITHUB_ENV"
-            python indirim_botu.py --temizle
-          elif [ "$RUN_MOD" = "test" ]; then
-            if [ -n "$SITE_FILTRE" ]; then
-              python indirim_botu.py --test --site "$SITE_FILTRE"
+            IS_CLEANUP=1
+          elif [ "$EVENT_SCHEDULE" = "0 3,15 * * *" ]; then
+            IS_REGEX_6SAAT=1
+            if [ "$AI_AKTIF" = "1" ]; then
+              SKIP_RUN=1
+              echo "[i] AI modu aktif olduğu için 6 saatlik Regex taraması atlandı."
             else
-              python indirim_botu.py --test
-            fi
-          else
-            if [ -n "$SITE_FILTRE" ]; then
-              python indirim_botu.py --site "$SITE_FILTRE"
-            else
-              python indirim_botu.py
+              echo "[i] AI modu kapalı; 6 saatlik Regex taraması başlatılıyor."
+              # Telegram spam olmaması için 6 saatlik turlarda özet varsayılan olarak kapalıdır
+              case "$(printf '%s' "$TELEGRAM_6SAAT_OZET" | tr '[:upper:]' '[:lower:]')" in
+                1|true|evet|yes) TELEGRAM_AKTIF=true ;;
+                *) TELEGRAM_AKTIF=false ;;
+              esac
             fi
           fi
 
-      # 6. Güncellenen JSON dosyalarını GitHub'a kaydet (test modunda çalışmaz)
-      - name: Yeni sonuçları GitHub'a kaydet
-        if: inputs.mod != 'test'
+          {
+            echo "AI_AKTIF=$AI_AKTIF"
+            echo "IS_CLEANUP=$IS_CLEANUP"
+            echo "IS_REGEX_6SAAT=$IS_REGEX_6SAAT"
+            echo "SKIP_RUN=$SKIP_RUN"
+            echo "TELEGRAM_AKTIF=$TELEGRAM_AKTIF"
+          } >> "$GITHUB_ENV"
+
+      # 2. Depoyu indir
+      - name: Depoyu indir
+        if: env.SKIP_RUN != '1'
+        uses: actions/checkout@v4
+
+      # 3. Python 3.12 ortamını kur
+      - name: Python 3.12 kur
+        if: env.SKIP_RUN != '1'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # 4. Opsiyonel curl_cffi kur (bot/TLS korumalı siteler için)
+      - name: Opsiyonel curl_cffi kur
+        if: env.SKIP_RUN != '1' && env.IS_CLEANUP != '1'
+        continue-on-error: true
+        run: python -m pip install --upgrade pip && pip install curl_cffi
+
+      # 5. Opsiyonel Playwright (Chromium) kur (JS ağırlıklı siteler için)
+      - name: Opsiyonel Playwright kur
+        if: env.SKIP_RUN != '1' && env.IS_CLEANUP != '1'
+        continue-on-error: true
+        run: pip install playwright && playwright install chromium
+
+      # 6. İndirim botunu çalıştır
+      - name: İndirim botunu çalıştır
+        if: env.SKIP_RUN != '1'
+        env:
+          RUN_MOD: ${{ inputs.mod }}
+          SITE_FILTRE: ${{ inputs.site }}
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_AKTIF: ${{ env.TELEGRAM_AKTIF }}
+        run: |
+          if [ "${IS_CLEANUP:-0}" = "1" ]; then
+            python -u indirim_botu.py --temizle
+          elif [ "$RUN_MOD" = "test" ]; then
+            if [ -n "$SITE_FILTRE" ]; then
+              python -u indirim_botu.py --test --site "$SITE_FILTRE"
+            else
+              python -u indirim_botu.py --test
+            fi
+          elif [ "${IS_REGEX_6SAAT:-0}" = "1" ]; then
+            if [ -n "$SITE_FILTRE" ]; then
+              python -u indirim_botu.py --no-ai --site "$SITE_FILTRE"
+            else
+              python -u indirim_botu.py --no-ai
+            fi
+          else
+            if [ -n "$SITE_FILTRE" ]; then
+              python -u indirim_botu.py --site "$SITE_FILTRE"
+            else
+              python -u indirim_botu.py
+            fi
+          fi
+
+      # 7. Değişiklik varsa GitHub'a kaydet
+      - name: Sonuçları GitHub'a kaydet
+        if: env.SKIP_RUN != '1' && inputs.mod != 'test'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-
-          for dosya in bulunan_kuponlar.json topluluk_kuponlar.json ai_elenenler.json; do
-            if [ -f "$dosya" ]; then
-              git add "$dosya"
-            fi
-          done
-
+          [ -f bulunan_kuponlar.json ] && git add bulunan_kuponlar.json || true
+          [ -f ai_elenenler.json ] && git add ai_elenenler.json || true
+          [ -f topluluk_kuponlar.json ] && git add topluluk_kuponlar.json || true
           if ! git diff --cached --quiet; then
             if [ "${IS_CLEANUP:-0}" = "1" ]; then
               git commit -m "Gece temizliği: süresi dolan fırsatlar silindi"
+            elif [ "${IS_REGEX_6SAAT:-0}" = "1" ]; then
+              git commit -m "6 saatlik Regex taraması: fırsatlar güncellendi"
             else
               git commit -m "Günlük fırsat taraması güncellendi"
             fi
             BRANCH="${GITHUB_REF_NAME:-main}"
-            if ! git pull --rebase --autostash origin "$BRANCH"; then
-              git rebase --abort || true
-              echo "[!] Rebase çakışması oluştu; push durduruldu."
-              exit 1
-            fi
+            git pull --rebase --autostash origin "$BRANCH" || true
             git push origin "HEAD:$BRANCH"
           else
-            echo "Değişiklik yok."
+            echo "Değişiklik yok, commit atlandı."
           fi
