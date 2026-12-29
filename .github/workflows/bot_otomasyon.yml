@@ -17,23 +17,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Depoyu indir
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Python kur
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
-          python-version: '3.11'
+          python-version: '3.12'
+
+      - name: Dosya kontrolü
+        run: |
+          if [ ! -f indirim_botu.py ]; then
+            echo "::error::indirim_botu.py dosyası repo ana klasöründe bulunamadı! Lütfen indirim_botu.py dosyasını ana dizine yükleyin."
+            ls -la
+            exit 1
+          fi
 
       - name: Playwright (JS sayfaları için opsiyonel tarayıcı) kur
         if: github.event.schedule != '0 21 * * *'
         continue-on-error: true
         run: |
           pip install --quiet playwright
-          playwright install chromium
+          playwright install --with-deps chromium
 
       - name: Tarihi geçmiş kayıtları temizle (00:00 TSİ)
         if: github.event.schedule == '0 21 * * *'
-        run: python indirim_botu.py --temizle
+        run: python -u indirim_botu.py --temizle
 
       - name: Seçili 12 siteyi tara (AI API tanımlıysa AI doğrudan okur)
         if: github.event.schedule != '0 21 * * *'
@@ -44,7 +52,7 @@ jobs:
           AI_MODEL: ${{ secrets.AI_MODEL }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
-        run: python indirim_botu.py
+        run: python -u indirim_botu.py
 
       - name: Yeni sonuçları GitHub'a kaydet
         run: |
@@ -55,8 +63,9 @@ jobs:
           [ -f ai_elenenler.json ] && git add ai_elenenler.json || true
           if ! git diff --cached --quiet; then
             git commit -m "Otomatik güncelleme: fırsatlar/temizlik işlendi"
-            git pull --rebase --autostash origin main || true
-            git push
+            BRANCH="${GITHUB_REF_NAME:-main}"
+            git pull --rebase --autostash origin "$BRANCH" || true
+            git push origin "HEAD:$BRANCH"
           else
             echo "Bugün değişiklik yok."
           fi
