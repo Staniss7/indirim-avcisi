@@ -599,6 +599,153 @@ def http_get_metin(url: str, timeout: int = 20) -> str:
         return raw.decode(charset, errors="ignore")
 
 
+def _tr_fiyat_float(deger) -> Optional[float]:
+    """Türkçe (15.999,96 / 7.999) veya standart (15999.96) fiyat değerini float'a çevirir."""
+    if isinstance(deger, bool) or deger is None:
+        return None
+    if isinstance(deger, (int, float)):
+        val = float(deger)
+        return round(val, 2) if 0 < val <= 500000 else None
+
+    temiz = str(deger).replace("TL", "").replace("₺", "").strip()
+    if not temiz:
+        return None
+    if re.fullmatch(r"\d{1,3}(?:\.\d{3})*,\d{1,2}", temiz):
+        temiz = temiz.replace(".", "").replace(",", ".")
+    elif re.fullmatch(r"\d{1,3}(?:\.\d{3})+", temiz):
+        temiz = temiz.replace(".", "")
+    elif re.fullmatch(r"\d+,\d{1,2}", temiz):
+        temiz = temiz.replace(",", ".")
+    elif not re.fullmatch(r"\d+(?:\.\d{1,2})?", temiz):
+        return None
+    try:
+        val = float(temiz)
+        return round(val, 2) if 0 < val <= 500000 else None
+    except ValueError:
+        return None
+
+
+def fiyat_detaylari_cikar(metin: str) -> Dict[str, Optional[float]]:
+    """
+    Metinden yapısal fiyat bilgilerini ayıklar:
+    eski_fiyat (üst fiyat), yeni_fiyat (indirimli/tek fiyat), indirim_orani (% tam sayı).
+    '500 TL ve üzeri' veya '200 TL indirim' gibi sepet eşiği ifadelerini ürün fiyatı sanmaz.
+    """
+    sonuc: Dict[str, Optional[float]] = {
+        "eski_fiyat": None,
+        "yeni_fiyat": None,
+        "indirim_orani": None,
+    }
+    if not metin:
+        return sonuc
+
+    temiz = yapisik_metin_duzelt(metin)
+    # Kumaş/malzeme yüzdelerini temizle ("%100 organik pamuk" indirim sanılmasın)
+    oran_metni = re.sub(
+        r"%\s*100\s*(?:organik|pamuk\w*|deri|yün|yun|keten|polyester|viskon|ipek|orijinal|yerli|doğal|dogal|müşteri|musteri|su\s*geçirmez)",
+        " ",
+        temiz,
+        flags=re.IGNORECASE,
+    )
+
+    en_buyuk_oran = 0
+    for m in re.finditer(
+        r"%\s*(\d{1,2})\s*(?:'?(?:y[ae]|e|a)\s*varan)?\s*(?:net\s+|ek\s+|ekstra\s+)?indirim",
+        oran_metni,
+        flags=re.IGNORECASE,
+    ):
+        oran = int(m.group(1))
+        if 1 <= oran <= 95:
+            en_buyuk_oran = max(en_buyuk_oran, oran)
+
+    if en_buyuk_oran == 0:
+        for m in re.finditer(
+            r"(?:TL|₺)\s*%\s*(\d{1,2})\b|%\s*(\d{1,2})\s*(?:net\b|indirim|sepet|fırsat|firsat|'?(?:y[ae]|e|a)\s*varan)",
+            oran_metni,
+            flags=re.IGNORECASE,
+        ):
+            oran = int(m.group(1) or m.group(2))
+            if 1 <= oran <= 95:
+                en_buyuk_oran = max(en_buyuk_oran, oran)
+
+    # Sepet eşiği veya indirim tutarı olmayan gerçek ürün fiyatlarını topla
+    urun_fiyatlari: List[float] = []
+    sonra_yasak = re.compile(
+        r"^\s*(?:ve\s*üzeri|ve\s*uzeri|üzeri|uzeri|üzerine|uzerine|altı|alti|indirim|kupon|hediye|değerinde|degerinde|puan|iade|nakit|cashback|taksit|kargo|bonus|puanlı|chip|kat)",
+        flags=re.IGNORECASE,
+    )
+    once_yasak = re.compile(
+        r"(?:\bmin\.?|\ben\s*az|\btoplam\s*indirim|\bekstra|\bher|\b\+)\s*$",
+        flags=re.IGNORECASE,
+    )
+    for m in re.finditer(
+        r"(?<![\d.,])(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?|\d+(?:,\d{1,2})?)\s*(?:TL|₺)(?![A-Za-zÇĞİÖŞÜçğıöşü])",
+        temiz,
+    ):
+        once = temiz[max(0, m.start() - 18):m.start()]
+        sonra = temiz[m.end():m.end() + 24]
+        if sonra_yasak.search(sonra) or once_yasak.search(once):
+            continue
+        val = _tr_fiyat_float(m.group(1))
+        if val is not None and val >= 5 and val not in urun_fiyatlari:
+            urun_fiyatlari.append(val)
+
+    if len(urun_fiyatlari) >= 2:
+        kucuk = min(urun_fiyatlari)
+        buyuk = max(urun_fiyatlari)
+        if buyuk > kucuk and kucuk >= buyuk * 0.05:
+            sonuc["eski_fiyat"] = buyuk
+            sonuc["yeni_fiyat"] = kucuk
+            if en_buyuk_oran == 0:
+                hesaplanan = int(round((1 - (kucuk / buyuk)) * 100))
+                if 1 <= hesaplanan <= 95:
+                    en_buyuk_oran = hesaplanan
+        else:
+            sonuc["yeni_fiyat"] = urun_fiyatlari[0]
+    elif len(urun_fiyatlari) == 1:
+        sonuc["yeni_fiyat"] = urun_fiyatlari[0]
+
+    if 1 <= en_buyuk_oran <= 95:
+        sonuc["indirim_orani"] = en_buyuk_oran
+
+    return sonuc
+
+
+def fiyat_alanlarini_uygula(kayit: Dict, kaynak_metin: str = "") -> Dict:
+    """Kayıt sözlüğüne yapısal eski_fiyat, yeni_fiyat ve indirim_orani alanlarını güvenli biçimde ekler."""
+    detay = fiyat_detaylari_cikar(
+        f"{kayit.get('baslik', '')} {kayit.get('sart', '')} {kaynak_metin}"
+    )
+    eski = _tr_fiyat_float(kayit.get("eski_fiyat"))
+    yeni = _tr_fiyat_float(kayit.get("yeni_fiyat"))
+    oran_ham = kayit.get("indirim_orani")
+    oran: Optional[int] = None
+    if isinstance(oran_ham, (int, float)) and not isinstance(oran_ham, bool):
+        o = int(round(float(oran_ham)))
+        if 1 <= o <= 95:
+            oran = o
+
+    if eski is None:
+        eski = detay["eski_fiyat"]
+    if yeni is None:
+        yeni = detay["yeni_fiyat"]
+    if eski is not None and yeni is not None and eski <= yeni:
+        eski = None
+
+    if oran is None and eski is not None and yeni is not None and eski > yeni:
+        hesap = int(round((1 - (yeni / eski)) * 100))
+        if 1 <= hesap <= 95:
+            oran = hesap
+    if oran is None:
+        oran = int(detay["indirim_orani"]) if detay["indirim_orani"] is not None else None
+
+    guncel = dict(kayit)
+    guncel["eski_fiyat"] = eski
+    guncel["yeni_fiyat"] = yeni
+    guncel["indirim_orani"] = oran
+    return guncel
+
+
 def fiyat_bilgisi_cikar(metin: str) -> str:
     """
     Outlet ve indirim ürün kartlarından oran ve fiyat özetini çıkarır.
@@ -857,6 +1004,7 @@ def json_ld_firsatlari_cikar(
             else:
                 offer_obj = {}
             ham_fiyat = offer_obj.get("price") or offer_obj.get("lowPrice") or nesne.get("price")
+            ham_eski = offer_obj.get("highPrice") or offer_obj.get("listPrice") or offer_obj.get("marketPrice")
             if ham_fiyat:
                 fiyat_etiketi = f"Fiyat: {ham_fiyat} TL"
 
@@ -884,7 +1032,7 @@ def json_ld_firsatlari_cikar(
                     son_dt = bitis_ham or bitis_dt
                     if son_dt:
                         sart_parcalari.append(f"Son gün: {son_dt.strftime('%d.%m.%Y')}")
-                    bulunanlar.append({
+                    bulunanlar.append(fiyat_alanlarini_uygula({
                         "id": kayit_id_uret(kaynak_adi, ad),
                         "kaynak": kaynak_adi,
                         "kategori": kategori,
@@ -894,10 +1042,13 @@ def json_ld_firsatlari_cikar(
                         "olasi_kodlar": kodlar,
                         "sart": " • ".join(sart_parcalari),
                         "son_tarih": son_dt.strftime("%Y-%m-%d") if son_dt else "",
+                        "eski_fiyat": _tr_fiyat_float(ham_eski),
+                        "yeni_fiyat": _tr_fiyat_float(ham_fiyat),
+                        "indirim_orani": None,
                         "link": tam_link,
                         "tarih": yayin_dt.strftime("%Y-%m-%d %H:%M:%S") if yayin_dt else simdi_utc_str(),
                         "taranma_zamani": simdi_utc_str(),
-                    })
+                    }, birlesik))
         for v in nesne.values():
             if isinstance(v, (dict, list)):
                 gez(v, derinlik + 1)
@@ -1002,7 +1153,7 @@ def gomulu_json_firsatlari_cikar(
                             sart_parca.append(f"Son gün: {bitis_dt.strftime('%d.%m.%Y')}")
                         kodlar = kod_ayikla(birlesik)
                         gorulen.add(nb)
-                        bulunanlar.append({
+                        bulunanlar.append(fiyat_alanlarini_uygula({
                             "id": kayit_id_uret(kaynak_adi, ad),
                             "kaynak": kaynak_adi,
                             "kategori": kategori,
@@ -1012,10 +1163,13 @@ def gomulu_json_firsatlari_cikar(
                             "olasi_kodlar": kodlar,
                             "sart": " • ".join(sart_parca)[:130],
                             "son_tarih": bitis_dt.strftime("%Y-%m-%d") if bitis_dt else "",
+                            "eski_fiyat": _tr_fiyat_float(eski_fiyat) if (eski_fiyat and ind_fiyat and eski_fiyat > ind_fiyat) else None,
+                            "yeni_fiyat": _tr_fiyat_float(ind_fiyat) if (ind_fiyat and ind_fiyat > 0) else None,
+                            "indirim_orani": int(round(ind_oran)) if (ind_oran and 1 <= ind_oran <= 95) else None,
                             "link": tam_link,
                             "tarih": yayin_dt.strftime("%Y-%m-%d %H:%M:%S") if yayin_dt else simdi_utc_str(),
                             "taranma_zamani": simdi_utc_str(),
-                        })
+                        }, birlesik))
 
         for v in nesne.values():
             if isinstance(v, (dict, list)):
@@ -1466,7 +1620,7 @@ def ai_sayfadan_firsatlari_cikar(
         "2) ASLA sayfada olmayan kupon kodu, fiyat veya kampanya uydurma.\n"
         "3) Menü, çerez uyarısı, footer veya süresi dolmuş kayıtları ekleme.\n"
         "4) link_id alanına satırın yanındaki [#N] etiketinden sadece sayıyı yaz (yoksa null).\n"
-        'Çıktı formatı: [{"baslik":"...","kodlar":[],"sart":"...","son_tarih":"","link_id":1}]\n\n'
+        'Çıktı formatı: [{"baslik":"...","kodlar":[],"sart":"...","son_tarih":"","eski_fiyat":null,"yeni_fiyat":null,"indirim_orani":null,"link_id":1}]\n\n'
         f"Sayfa İçeriği:\n{sayfa_metni}"
     )
 
@@ -1514,7 +1668,9 @@ def ai_sayfadan_firsatlari_cikar(
             secili_link = builder.link_indeks.get(str(lid).strip().lstrip("#"), sayfa_url)
 
         gorulen.add(nb)
-        sonuclar.append({
+        ai_oran = ham.get("indirim_orani")
+        gecerli_oran = int(round(float(ai_oran))) if isinstance(ai_oran, (int, float)) and not isinstance(ai_oran, bool) and 1 <= ai_oran <= 95 else None
+        sonuclar.append(fiyat_alanlarini_uygula({
             "id": kayit_id_uret(kaynak_adi, baslik),
             "kaynak": kaynak_adi,
             "kategori": kategori,
@@ -1524,12 +1680,15 @@ def ai_sayfadan_firsatlari_cikar(
             "olasi_kodlar": temiz_kodlar,
             "sart": sart,
             "son_tarih": son_dt.strftime("%Y-%m-%d") if son_dt else "",
+            "eski_fiyat": _tr_fiyat_float(ham.get("eski_fiyat")),
+            "yeni_fiyat": _tr_fiyat_float(ham.get("yeni_fiyat")),
+            "indirim_orani": gecerli_oran,
             "link": secili_link,
             "tarih": yayin_dt.strftime("%Y-%m-%d %H:%M:%S") if yayin_dt else simdi_utc_str(),
             "taranma_zamani": simdi_utc_str(),
             "ai_dogrulandi": True,
             "ai_cikarildi": True,
-        })
+        }, f"{baslik} {sart}"))
 
     print(f"[✓] [{kaynak_adi}] AI Tarayıcı: {len(sonuclar)} aktif fırsat çıkardı.")
     return sonuclar
@@ -1571,7 +1730,7 @@ def detay_sayfasi_tara(sayfa_html: str, kaynak_adi: str, url: str, kategori: str
     kodlar = kod_ayikla(f"{baslik} {govde}")
     sart_ozet = sart_ozeti_cikar(f"{baslik} {govde}", sayfa_tipi="kampanya", bitis_dt=bitis_dt)
 
-    return [{
+    return [fiyat_alanlarini_uygula({
         "id": kayit_id_uret(kaynak_adi, baslik),
         "kaynak": kaynak_adi,
         "kategori": kategori,
@@ -1584,7 +1743,7 @@ def detay_sayfasi_tara(sayfa_html: str, kaynak_adi: str, url: str, kategori: str
         "link": url,
         "tarih": yayin_dt.strftime("%Y-%m-%d %H:%M:%S") if yayin_dt else simdi_utc_str(),
         "taranma_zamani": simdi_utc_str(),
-    }]
+    }, f"{baslik} {govde}")]
 
 
 def web_sitesi_tara(
@@ -1640,7 +1799,7 @@ def web_sitesi_tara(
             sart_metni = sart_ozeti_cikar(birlesik, sayfa_tipi=sayfa_tipi, bitis_dt=bitis_dt)
 
             yerel_gorulen.add(norm_b)
-            cikan.append({
+            cikan.append(fiyat_alanlarini_uygula({
                 "id": kayit_id_uret(kaynak_adi, temiz_baslik),
                 "kaynak": kaynak_adi,
                 "kategori": kategori,
@@ -1653,7 +1812,7 @@ def web_sitesi_tara(
                 "link": link or url,
                 "tarih": yayin_dt.strftime("%Y-%m-%d %H:%M:%S") if yayin_dt else simdi_utc_str(),
                 "taranma_zamani": simdi_utc_str(),
-            })
+            }, birlesik))
 
         for kaynak_listesi in (
             json_ld_firsatlari_cikar(ham_html, kaynak_adi, url, kategori, sayfa_tipi=sayfa_tipi),
@@ -2021,8 +2180,7 @@ def ai_editor_ile_iyilestir(yeni_adaylar: List[Dict]) -> List[Dict]:
     )
     return sonuclar
 
-
-def sonuclari_kaydet(taranan_veriler: List[Dict], dosya_adi: str = DOSYA_ADI, dry_run: bool = False):
+def sonuclari_kaydet(taranan_veriler: List[Dict], dosya_adi: str = DOSYA_ADI, dry_run: bool = False) -> List[Dict]:
     izinli_kaynaklar = {metin_norm(ad) for ad, *_ in WEB_SITELERI}
     ana_sayfa_linkleri = {link_norm(url) for _, url, *_ in WEB_SITELERI}
     bugun = simdi_tr().replace(hour=0, minute=0, second=0, microsecond=0)
@@ -2038,10 +2196,11 @@ def sonuclari_kaydet(taranan_veriler: List[Dict], dosya_adi: str = DOSYA_ADI, dr
         doldu, bulunan_son = kayit_suresi_doldu_mu(v, bugun)
         if doldu:
             continue
+        v = dict(v)
         if bulunan_son and not v.get("son_tarih"):
-            v = dict(v)
             v["son_tarih"] = bulunan_son
-        korunan_eskiler.append(v)
+        # Eski kayıtlara da eksik yapısal fiyat/oran alanlarını ekle
+        korunan_eskiler.append(fiyat_alanlarini_uygula(v))
 
     mevcut_anahtarlar = arsiv_anahtarlarini_uret(korunan_eskiler)
     kaynak_basliklar: Dict[str, List[str]] = {}
@@ -2089,12 +2248,12 @@ def sonuclari_kaydet(taranan_veriler: List[Dict], dosya_adi: str = DOSYA_ADI, dr
         ornekler = taranan_veriler[:10]
         print("\n[TEST MODU] Dosyaya yazılmadı. Örnek çıkarılan kayıtlar:")
         print(json.dumps(ornekler, ensure_ascii=False, indent=2))
-        return
+        return []
 
     dogrudan_ai_yeniler = [x for x in sadece_yeniler if x.get("ai_cikarildi")]
     klasik_yeniler = [x for x in sadece_yeniler if not x.get("ai_cikarildi")]
     onayli_klasik = ai_editor_ile_iyilestir(klasik_yeniler) if klasik_yeniler else []
-    onayli_yeniler = dogrudan_ai_yeniler + onayli_klasik
+    onayli_yeniler = [fiyat_alanlarini_uygula(x) for x in (dogrudan_ai_yeniler + onayli_klasik)]
 
     nihai = (onayli_yeniler + korunan_eskiler)[:MAX_ARSIV_BOYUTU]
 
@@ -2107,6 +2266,8 @@ def sonuclari_kaydet(taranan_veriler: List[Dict], dosya_adi: str = DOSYA_ADI, dr
         )
     except IOError as e:
         print(f"[!] Dosya kaydetme hatası: {e}")
+
+    return onayli_yeniler
 
 
 def dosyadan_suresi_dolanlari_sil(dosya_adi: str):
@@ -2139,6 +2300,104 @@ def dosyadan_suresi_dolanlari_sil(dosya_adi: str):
             print(f"[!] Temizleme kaydetme hatası ({dosya_adi}): {e}")
     else:
         print(f"[i] {dosya_adi}: Süresi dolmuş kayıt yok ({len(kalan)} aktif).")
+
+
+def _tl_bicimle(deger: Optional[float]) -> str:
+    if deger is None:
+        return ""
+    if abs(deger - round(deger)) < 0.005:
+        return f"{int(round(deger)):,}".replace(",", ".") + " TL"
+    return f"{deger:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".") + " TL"
+
+
+def telegram_ozet_gonder(yeni_kayitlar: List[Dict], ozet_satirlar: List[Tuple[str, int, int]]):
+    """
+    TELEGRAM_BOT_TOKEN ve TELEGRAM_CHAT_ID tanımlıysa yeni bulunan kupon kodlarını
+    ve en yüksek indirimleri tek bir günlük Telegram mesajı olarak gönderir.
+    """
+    bot_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not bot_token or not chat_id:
+        print("[i] Telegram ayarları tanımlı değil; günlük özet mesajı atlandı.")
+        return
+
+    bos_ozet_gonder = os.environ.get("TELEGRAM_BOS_OZET", "").strip().lower() in ("1", "true", "evet")
+    if not yeni_kayitlar and not bos_ozet_gonder:
+        print("[i] Telegram: Bugün yeni fırsat bulunmadığı için mesaj gönderilmedi.")
+        return
+
+    yeni_kodlular = [x for x in yeni_kayitlar if x.get("olasi_kodlar")]
+    en_yuksek_indirimler = sorted(
+        [x for x in yeni_kayitlar if not x.get("olasi_kodlar") and (x.get("indirim_orani") or 0) > 0],
+        key=lambda r: r.get("indirim_orani") or 0,
+        reverse=True,
+    )[:5]
+
+    toplam_taranan = sum(adet for _, adet, _ in ozet_satirlar)
+    satirlar: List[str] = [
+        f"<b>🛍️ FırsatRadar Günlük Özet</b> ({simdi_tr().strftime('%d.%m.%Y %H:%M')})",
+        f"Toplam taranan: <b>{toplam_taranan}</b> | Yeni fırsat: <b>{len(yeni_kayitlar)}</b> | Yeni kodlu: <b>{len(yeni_kodlular)}</b>",
+    ]
+
+    if yeni_kodlular:
+        satirlar.append("\n<b>🎟️ Yeni Kupon Kodları</b>")
+        for k in yeni_kodlular[:8]:
+            kod_str = ", ".join(f"<code>{html.escape(str(c))}</code>" for c in (k.get("olasi_kodlar") or [])[:2])
+            oran_ek = f" (%{k['indirim_orani']})" if k.get("indirim_orani") else ""
+            kaynak = html.escape(str(k.get("kaynak", "")))
+            baslik = html.escape(str(k.get("baslik", ""))[:90])
+            link = html.escape(str(k.get("link", "")), quote=True)
+            satir = f"• <b>{kaynak}</b>{oran_ek}: {baslik} → {kod_str}"
+            if link.startswith(("http://", "https://")):
+                satir += f' <a href="{link}">Git</a>'
+            satirlar.append(satir)
+
+    if en_yuksek_indirimler:
+        satirlar.append("\n<b>🔥 En Yüksek İndirimler</b>")
+        for k in en_yuksek_indirimler:
+            kaynak = html.escape(str(k.get("kaynak", "")))
+            baslik = html.escape(str(k.get("baslik", ""))[:85])
+            oran = f"<b>%{k['indirim_orani']}</b>"
+            fiyat_parca = ""
+            if k.get("eski_fiyat") and k.get("yeni_fiyat"):
+                fiyat_parca = f" ({_tl_bicimle(k['eski_fiyat'])} → {_tl_bicimle(k['yeni_fiyat'])})"
+            elif k.get("yeni_fiyat"):
+                fiyat_parca = f" ({_tl_bicimle(k['yeni_fiyat'])})"
+            link = html.escape(str(k.get("link", "")), quote=True)
+            satir = f"• {oran} <b>{kaynak}</b>: {baslik}{fiyat_parca}"
+            if link.startswith(("http://", "https://")):
+                satir += f' <a href="{link}">Git</a>'
+            satirlar.append(satir)
+
+    if not yeni_kodlular and not en_yuksek_indirimler and yeni_kayitlar:
+        satirlar.append("\n<b>✨ Öne Çıkan Yeni Fırsatlar</b>")
+        for k in yeni_kayitlar[:5]:
+            kaynak = html.escape(str(k.get("kaynak", "")))
+            baslik = html.escape(str(k.get("baslik", ""))[:90])
+            satirlar.append(f"• <b>{kaynak}</b>: {baslik}")
+
+    mesaj = "\n".join(satirlar)[:3900]
+    endpoint = f"https://api.telegram.org/bot{bot_token}/sendMessage"
+    payload = {
+        "chat_id": chat_id,
+        "text": mesaj,
+        "parse_mode": "HTML",
+        "disable_web_page_preview": True,
+    }
+    try:
+        istek = urllib.request.Request(
+            endpoint,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(istek, timeout=15) as yanit:
+            if 200 <= yanit.status < 300:
+                print(f"[✓] Telegram günlük özet mesajı gönderildi ({len(yeni_kayitlar)} yeni fırsat).")
+    except urllib.error.HTTPError as e:
+        print(f"[!] Telegram HTTP hatası ({e.code}); özet gönderilemedi.")
+    except Exception as e:
+        print(f"[!] Telegram bağlantı hatası ({type(e).__name__}); özet gönderilemedi.")
 
 
 # ==============================================================================
@@ -2197,6 +2456,7 @@ if __name__ == "__main__":
     for ad, toplam, kodlu in ozet_satirlar:
         print(f"  • {ad}: {toplam} fırsat ({kodlu} kodlu)")
 
-    sonuclari_kaydet(tum_sonuclar, dry_run=dry_run)
+    eklenen_yeniler = sonuclari_kaydet(tum_sonuclar, dry_run=dry_run)
     if not dry_run:
         dosyadan_suresi_dolanlari_sil("topluluk_kuponlar.json")
+        telegram_ozet_gonder(eklenen_yeniler, ozet_satirlar)
