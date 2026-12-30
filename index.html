@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FırsatRadar — Güncel İndirim ve Kuponlar</title>
+    <meta name="theme-color" content="#f43f5e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FırsatRadar">
+    <title>FırsatRadar — Onaylı İndirim ve Kuponlar</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -12,8 +15,8 @@
                 extend: {
                     fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
                     boxShadow: {
-                        'blush': '0 10px 30px -10px rgba(244, 63, 94, 0.14)',
-                        'blush-lg': '0 18px 40px -12px rgba(244, 63, 94, 0.24)',
+                        'soft': '0 12px 32px -12px rgba(225, 29, 72, 0.12)',
+                        'glow': '0 18px 42px -14px rgba(225, 29, 72, 0.28)',
                     }
                 }
             }
@@ -24,52 +27,52 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Inter', system-ui, sans-serif; }
-        .ticket-strip {
+        .coupon-box {
             background: repeating-linear-gradient(
                 -45deg,
-                rgba(253, 242, 248, 0.9),
-                rgba(253, 242, 248, 0.9) 8px,
+                rgba(255, 241, 242, 0.9),
+                rgba(255, 241, 242, 0.9) 8px,
                 rgba(255, 255, 255, 0.9) 8px,
                 rgba(255, 255, 255, 0.9) 16px
             );
         }
-        .dark .ticket-strip {
+        .dark .coupon-box {
             background: repeating-linear-gradient(
                 -45deg,
-                rgba(244, 114, 182, 0.10),
-                rgba(244, 114, 182, 0.10) 8px,
-                rgba(255, 255, 255, 0.04) 8px,
-                rgba(255, 255, 255, 0.04) 16px
+                rgba(244, 63, 94, 0.12),
+                rgba(244, 63, 94, 0.12) 8px,
+                rgba(255, 255, 255, 0.03) 8px,
+                rgba(255, 255, 255, 0.03) 16px
             );
         }
-        @keyframes heartPop {
-            0% { transform: scale(1); }
-            45% { transform: scale(1.28); }
-            100% { transform: scale(1); }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
         }
-        .heart-pop { animation: heartPop 0.35s ease; }
+        .animate-fade-up { animation: fadeUp 0.28s ease-out both; }
     </style>
 </head>
-<body class="min-h-screen bg-gradient-to-br from-rose-50 via-pink-50/70 to-fuchsia-50/60 dark:from-[#160a18] dark:via-[#1e0d20] dark:to-[#140916] text-slate-800 dark:text-pink-50 antialiased selection:bg-pink-200 selection:text-rose-900">
+<body class="min-h-screen bg-[#faf7f8] dark:bg-[#0f0b11] text-slate-900 dark:text-slate-100 antialiased selection:bg-rose-200 selection:text-rose-900">
 
-    <!-- Üst Başlık / Navigasyon -->
-    <header class="sticky top-0 z-30 backdrop-blur-md bg-white/80 dark:bg-[#1b0c1d]/80 border-b border-pink-100 dark:border-pink-900/40">
+    <!-- Üst Menü -->
+    <header class="sticky top-0 z-30 backdrop-blur-xl bg-white/80 dark:bg-[#140e17]/80 border-b border-rose-100/80 dark:border-white/10">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-500 text-white flex items-center justify-center shadow-md shrink-0">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-500 to-fuchsia-600 text-white flex items-center justify-center shadow-md shrink-0">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
                 </div>
                 <div class="min-w-0">
-                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white truncate">FırsatRadar</h1>
-                    <p class="text-[11px] font-medium text-rose-500/80 dark:text-pink-300/70 truncate">Canlı İndirim &amp; Kupon Akışı</p>
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">FırsatRadar</h1>
+                    <p class="text-[11px] font-medium text-rose-500 dark:text-rose-300 truncate">Sadece Onaylı &amp; Gerçek Fırsatlar</p>
                 </div>
             </div>
+
             <div class="flex items-center gap-2 shrink-0">
-                <span id="statusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-200">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    Yükleniyor
-                </span>
-                <button type="button" id="themeToggle" aria-label="Temayı değiştir" class="w-9 h-9 rounded-full bg-pink-50 dark:bg-white/10 border border-pink-200/70 dark:border-pink-400/20 flex items-center justify-center text-rose-500 dark:text-pink-200 hover:bg-pink-100 dark:hover:bg-white/15 transition">
+                <button type="button" id="openAddModalBtn" class="px-4 py-2 rounded-full bg-gradient-to-r from-rose-500 to-fuchsia-600 hover:from-rose-600 hover:to-fuchsia-700 text-white text-xs sm:text-sm font-bold shadow-md active:scale-95 transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    <span>Fırsat Ekle</span>
+                </button>
+                <button type="button" id="themeToggle" aria-label="Temayı değiştir" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-200 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-white/15 transition">
                     <svg class="w-4 h-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
                     <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
                 </button>
@@ -78,79 +81,151 @@
     </header>
 
     <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-        <!-- Özet Banner -->
-        <section class="rounded-[28px] bg-gradient-to-r from-pink-500 via-rose-500 to-fuchsia-500 text-white p-5 sm:p-6 shadow-blush-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-                <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Güncel Fırsatlar</h2>
-                <p id="summaryText" class="text-sm text-pink-50/90 mt-1">Veriler GitHub üzerinden yükleniyor...</p>
-            </div>
-            <div class="flex items-center gap-2">
-                <button type="button" id="refreshBtn" class="px-4 py-2.5 rounded-full bg-white/20 hover:bg-white/30 text-white text-xs sm:text-sm font-bold backdrop-blur-sm transition active:scale-95">
-                    Yenile
-                </button>
-                <div class="bg-white/15 rounded-full p-1 flex items-center text-xs font-bold">
-                    <button type="button" id="viewGroupedBtn" class="px-3 py-1.5 rounded-full bg-white text-rose-600 shadow-sm transition">Mağaza</button>
-                    <button type="button" id="viewListBtn" class="px-3 py-1.5 rounded-full text-white hover:bg-white/10 transition">Liste</button>
+        <!-- Hero Banner -->
+        <section class="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-rose-500 via-pink-500 to-fuchsia-600 text-white p-6 sm:p-8 shadow-glow">
+            <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-1.5">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-[11px] font-bold">
+                        <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-300"></span>
+                        <span id="statusLabel">Anlık GitHub Verisi</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Topluluk Onaylı İndirimler</h2>
+                    <p id="summaryText" class="text-sm text-rose-50/95">Fırsatlar yükleniyor...</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" id="refreshBtn" class="px-4 py-2.5 rounded-full bg-white/20 hover:bg-white/30 text-white text-xs sm:text-sm font-bold backdrop-blur-sm transition active:scale-95">
+                        Yenile
+                    </button>
                 </div>
             </div>
         </section>
 
-        <!-- Arama ve Filtreler -->
+        <!-- Arama ve Kategori Filtreleri -->
         <section class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
             <div class="relative flex-1 max-w-md">
-                <svg class="w-4 h-4 text-pink-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <input id="searchInput" type="search" placeholder="Mağaza, ürün veya kupon ara..." class="w-full pl-10 pr-4 py-2.5 rounded-full bg-white/90 dark:bg-[#241126]/85 border border-pink-200/80 dark:border-pink-800/40 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400 placeholder:text-slate-400 dark:placeholder:text-pink-200/40">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input id="searchInput" type="search" placeholder="Ürün, mağaza veya kupon ara..." class="w-full pl-10 pr-4 py-2.5 rounded-full bg-white dark:bg-[#1a131e] border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400 placeholder:text-slate-400">
             </div>
             <div id="filterBar" class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
-                <button type="button" data-filter="all" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-rose-500 text-white shadow-sm shrink-0">Tümü</button>
-                <button type="button" data-filter="today" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white/90 dark:bg-white/10 text-rose-600 dark:text-pink-200 border border-pink-200/70 dark:border-pink-400/20 shrink-0">Bugün</button>
-                <button type="button" data-filter="coded" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white/90 dark:bg-white/10 text-rose-600 dark:text-pink-200 border border-pink-200/70 dark:border-pink-400/20 shrink-0">Kodlu</button>
-                <button type="button" data-filter="outlet" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white/90 dark:bg-white/10 text-rose-600 dark:text-pink-200 border border-pink-200/70 dark:border-pink-400/20 shrink-0">Outlet</button>
-                <button type="button" data-filter="fav" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white/90 dark:bg-white/10 text-rose-600 dark:text-pink-200 border border-pink-200/70 dark:border-pink-400/20 shrink-0">Favorilerim</button>
+                <button type="button" data-filter="all" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 shrink-0">Tümü</button>
+                <button type="button" data-filter="teknoloji" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1a131e] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0">Teknoloji</button>
+                <button type="button" data-filter="giyim" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1a131e] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0">Giyim</button>
+                <button type="button" data-filter="pazaryeri" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1a131e] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0">Pazaryeri</button>
+                <button type="button" data-filter="spor" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1a131e] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0">Spor</button>
+                <button type="button" data-filter="fav" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1a131e] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0">Favoriler</button>
             </div>
+            <select id="sortSelect" aria-label="Sıralama" class="px-3.5 py-2 rounded-full bg-white dark:bg-[#1a131e] border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-400 shrink-0">
+                <option value="newest">En Yeni</option>
+                <option value="price_asc">En Düşük Fiyat</option>
+                <option value="ending_soon">Yakında Biten</option>
+            </select>
         </section>
 
         <!-- Kart Izgarası -->
-        <section id="dealsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-            <div class="col-span-full text-center py-12 text-rose-500/80 dark:text-pink-200/70 font-medium">Fırsatlar yükleniyor...</div>
+        <section id="dealsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div class="col-span-full text-center py-14 text-slate-500 dark:text-slate-400 font-medium">Fırsatlar yükleniyor...</div>
         </section>
     </main>
 
-    <!-- Bildirim Kutusu (Toast) -->
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-all duration-200"></div>
+    <!-- Manuel Fırsat Ekleme Modalı -->
+    <div id="addModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-[28px] bg-white dark:bg-[#18121c] border border-slate-200 dark:border-white/10 shadow-2xl p-6 space-y-5 animate-fade-up">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h3 class="text-lg font-extrabold tracking-tight">Yeni Fırsat Ekle</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Linki yapıştır, bilgiler otomatik gelsin. Gönderdiğin fırsat onaydan sonra yayınlanır.</p>
+                </div>
+                <button type="button" id="closeAddModalBtn" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <!-- Otomatik Link Okuyucu -->
+            <div class="space-y-2">
+                <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Ürün / Kampanya Linki *</label>
+                <div class="flex gap-2">
+                    <input id="fLink" type="url" placeholder="https://www.amazon.com.tr/..." class="flex-1 px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400">
+                    <button type="button" id="fetchMetaBtn" class="px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shrink-0 hover:opacity-90 transition">
+                        Bilgileri Getir
+                    </button>
+                </div>
+                <p id="metaStatus" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 hidden"></p>
+            </div>
+
+            <!-- Görsel Ön İzleme -->
+            <div id="previewBox" class="hidden overflow-hidden rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5">
+                <img id="previewImg" src="" alt="Ön izleme" class="w-full h-40 object-cover">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Mağaza / Site *</label>
+                    <input id="fStore" type="text" placeholder="Örn: Amazon TR" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400">
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Kategori</label>
+                    <select id="fCategory" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400">
+                        <option value="pazaryeri">Pazaryeri</option>
+                        <option value="teknoloji">Teknoloji</option>
+                        <option value="giyim">Giyim</option>
+                        <option value="spor">Spor</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Başlık *</label>
+                <input id="fTitle" type="text" placeholder="Örn: KitchenAid 4.3L Mutfak Robotu" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Fiyat (TL)</label>
+                    <input id="fPrice" type="text" placeholder="Örn: 2999" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400">
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Kupon Kodu</label>
+                    <input id="fCode" type="text" placeholder="Varsa kod" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-rose-400">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Görsel URL</label>
+                    <input id="fImage" type="url" placeholder="Otomatik gelir" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400">
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Bitiş Tarihi</label>
+                    <input id="fEndDate" type="date" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400">
+                </div>
+            </div>
+
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Şart / Not</label>
+                <input id="fNote" type="text" placeholder="Örn: Sepette ekstra indirim, stok sınırlı..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400">
+            </div>
+
+            <button type="button" id="submitIssueBtn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-fuchsia-600 hover:from-rose-600 hover:to-fuchsia-700 text-white text-sm font-extrabold shadow-md transition active:scale-[0.98]">
+                Onaya Gönder (GitHub)
+            </button>
+        </div>
+    </div>
+
+    <!-- Bildirim Kutusu -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-200"></div>
 
     <script>
-        // --- Yapılandırma ---
         const REPO_OWNER = "Staniss7";
         const REPO_NAME = "indirim-avcisi";
-        const RAW_BASE = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main`;
-        const API_BASE = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents`;
+        const API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/topluluk_kuponlar.json`;
+        const RAW_URL = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/topluluk_kuponlar.json`;
 
-        const ICONS = {
-            ticket: `<svg class="w-full h-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>`,
-            copy: `<svg class="w-full h-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
-            heart: `<svg class="w-full h-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
-            heartFill: `<svg class="w-full h-full" viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
-            ext: `<svg class="w-full h-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`,
-            zap: `<svg class="w-full h-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
-            flame: `<svg class="w-full h-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`,
-            badgeCheck: `<svg class="w-full h-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`,
-            clock: `<svg class="w-full h-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
-            share: `<svg class="w-full h-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`,
-            tag: `<svg class="w-full h-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>`,
-            chevron: `<svg class="w-full h-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>`
-        };
-
-        // --- Durum (State) ---
         let allDeals = [];
         let activeFilter = "all";
-        let viewMode = "grouped"; // "grouped" | "list"
+        let activeSort = "newest";
         let searchQuery = "";
-        let openGroups = new Set();
-        let poppingFavId = null;
         let favorites = new Set(JSON.parse(localStorage.getItem("fr_favs") || "[]"));
 
-        // --- Yardımcılar ---
         function escapeHtml(str) {
             return String(str || "")
                 .replace(/&/g, "&amp;")
@@ -160,7 +235,7 @@
                 .replace(/'/g, "&#39;");
         }
 
-        function safeHttpUrl(url) {
+        function safeUrl(url) {
             try {
                 const s = String(url || "").trim();
                 if (!s) return "";
@@ -176,9 +251,7 @@
             el.textContent = msg;
             el.classList.remove("opacity-0", "pointer-events-none");
             clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => {
-                el.classList.add("opacity-0", "pointer-events-none");
-            }, 2200);
+            window._toastTimer = setTimeout(() => el.classList.add("opacity-0", "pointer-events-none"), 2400);
         }
 
         function copyText(text) {
@@ -192,62 +265,14 @@
                 document.execCommand("copy");
                 showToast(`Kod kopyalandı: ${text}`);
             } catch (_) {
-                showToast("Kopyalama başarısız oldu");
+                showToast("Kopyalama başarısız");
             }
             document.body.removeChild(ta);
         }
 
-        function getDealId(item) {
-            const k = (item.kaynak || "") + "|" + (item.baslik || "") + "|" + (item.link || "");
-            let h = 0;
-            for (let i = 0; i < k.length; i++) h = ((h << 5) - h) + k.charCodeAt(i) | 0;
-            return "d_" + Math.abs(h);
-        }
-
-        function getStoreGroup(kaynak) {
-            const s = String(kaynak || "").toLowerCase();
-            if (s.includes("teknosa")) return "Teknosa";
-            if (s.includes("vatan")) return "Vatan Bilgisayar";
-            if (s.includes("hepsiburada")) return "Hepsiburada";
-            if (s.includes("n11")) return "N11";
-            if (s.includes("amazon")) return "Amazon TR";
-            if (s.includes("pazarama")) return "Pazarama";
-            if (s.includes("boyner")) return "Boyner";
-            if (s.includes("columbia")) return "Columbia";
-            if (s.includes("decathlon")) return "Decathlon";
-            return kaynak || "Diğer";
-        }
-
-        function getStoreStyle(group) {
-            const g = group.toLowerCase();
-            if (g.includes("teknosa")) return { bg: "from-orange-500 to-amber-500", text: "text-orange-600 dark:text-orange-300" };
-            if (g.includes("hepsiburada")) return { bg: "from-orange-500 to-rose-500", text: "text-orange-600 dark:text-orange-300" };
-            if (g.includes("n11")) return { bg: "from-fuchsia-500 to-purple-600", text: "text-purple-600 dark:text-purple-300" };
-            if (g.includes("boyner")) return { bg: "from-rose-500 to-pink-600", text: "text-rose-600 dark:text-pink-300" };
-            if (g.includes("amazon")) return { bg: "from-sky-500 to-blue-600", text: "text-sky-600 dark:text-sky-300" };
-            return { bg: "from-pink-500 to-rose-500", text: "text-rose-600 dark:text-pink-300" };
-        }
-
-        function formatTL(val) {
-            const num = Number(val);
-            if (!Number.isFinite(num) || num <= 0) return "";
-            return num.toLocaleString("tr-TR", { maximumFractionDigits: 2 }) + " TL";
-        }
-
-        function isToday(item) {
-            const raw = String(item.tarih || item.taranma_zamani || "");
-            if (!raw) return false;
-            const today = new Date().toISOString().slice(0, 10);
-            return raw.startsWith(today);
-        }
-
-        function isOutlet(item) {
-            return String(item.tur || "").toLowerCase() === "outlet" || String(item.kaynak || "").toLowerCase().includes("outlet");
-        }
-
         function formatRelDate(raw) {
             if (!raw) return "Yeni";
-            const d = new Date(String(raw).replace(" ", "T") + (String(raw).includes("Z") ? "" : "Z"));
+            const d = new Date(raw);
             if (isNaN(d.getTime())) return String(raw).slice(0, 10);
             const diffMin = Math.floor((Date.now() - d.getTime()) / 60000);
             if (diffMin < 1) return "Az önce";
@@ -257,271 +282,274 @@
             return `${Math.floor(diffH / 24)} gün önce`;
         }
 
-        // --- Kart Üretici (WhatsApp/OG Görsel Destekli) ---
-        function renderDealCard(item, isNested = false) {
-            const id = getDealId(item);
-            const groupName = getStoreGroup(item.kaynak);
-            const style = getStoreStyle(groupName);
+        function guessStore(url) {
+            try {
+                const host = new URL(url).hostname.replace(/^www\./i, "").toLowerCase();
+                if (host.includes("amazon")) return "Amazon TR";
+                if (host.includes("hepsiburada")) return "Hepsiburada";
+                if (host.includes("trendyol")) return "Trendyol";
+                if (host.includes("n11")) return "N11";
+                if (host.includes("teknosa")) return "Teknosa";
+                if (host.includes("vatanbilgisayar")) return "Vatan Bilgisayar";
+                if (host.includes("boyner")) return "Boyner";
+                if (host.includes("columbia")) return "Columbia";
+                if (host.includes("decathlon")) return "Decathlon";
+                if (host.includes("pazarama")) return "Pazarama";
+                const name = host.split(".")[0] || "Mağaza";
+                return name.charAt(0).toUpperCase() + name.slice(1);
+            } catch (_) {
+                return "";
+            }
+        }
+
+        function getDaysLeftBadge(sonTarih) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(String(sonTarih || ""))) return "";
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const end = new Date(`${sonTarih}T00:00:00`);
+            const diffDays = Math.ceil((end - today) / 86400000);
+            if (diffDays < 0) return "";
+            if (diffDays === 0) return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 dark:bg-rose-500/25 text-rose-700 dark:text-rose-200">Bugün bitiyor</span>`;
+            if (diffDays <= 3) return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-500/25 text-amber-700 dark:text-amber-200">Son ${diffDays} gün</span>`;
+            return `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300">Son ${diffDays} gün</span>`;
+        }
+
+        function parsePriceNumber(val) {
+            const s = String(val || "").replace(/[^\d.,]/g, "");
+            if (!s) return Number.POSITIVE_INFINITY;
+            const norm = s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : s.replace(/\./g, "");
+            const n = parseFloat(norm);
+            return Number.isFinite(n) && n > 0 ? n : Number.POSITIVE_INFINITY;
+        }
+
+        function renderCard(item) {
+            const id = String(item.id || `${item.kaynak}|${item.baslik}`);
             const isFav = favorites.has(id);
-            const validLink = safeHttpUrl(item.link);
-            const validImage = safeHttpUrl(item.gorsel);
+            const link = safeUrl(item.link);
+            const img = safeUrl(item.gorsel);
             const codes = Array.isArray(item.olasi_kodlar) ? item.olasi_kodlar.filter(Boolean) : [];
-            const relTime = formatRelDate(item.tarih || item.taranma_zamani);
-
-            let badges = "";
-            if (item.indirim_orani >= 5) {
-                badges += `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-gradient-to-r from-rose-500 to-orange-500 text-white shadow-sm">-%${escapeHtml(item.indirim_orani)}</span>`;
-            }
-            if (isToday(item)) {
-                badges += `<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-500/25 text-amber-700 dark:text-amber-200"><span class="w-3 h-3">${ICONS.zap}</span>Yeni</span>`;
-            }
-            if (item.topluluk_onayli) {
-                badges += `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-200"><span class="w-3 h-3">${ICONS.badgeCheck}</span>Topluluk</span>`;
-            }
-            if (isOutlet(item)) {
-                badges += `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-orange-100 dark:bg-orange-500/25 text-rose-600 dark:text-orange-200"><span class="w-3 h-3">${ICONS.flame}</span>Outlet</span>`;
-            }
-
-            let priceRow = "";
-            if (item.eski_fiyat && item.yeni_fiyat) {
-                priceRow = `
-                <div class="inline-flex items-baseline gap-2 px-3 py-1.5 rounded-2xl bg-pink-50/80 dark:bg-white/10 border border-pink-200/70 dark:border-pink-400/20">
-                    <span class="text-xs font-semibold text-slate-400 dark:text-pink-200/50 line-through">${escapeHtml(formatTL(item.eski_fiyat))}</span>
-                    <span class="text-base font-extrabold text-rose-600 dark:text-pink-200">${escapeHtml(formatTL(item.yeni_fiyat))}</span>
-                </div>`;
-            } else if (item.yeni_fiyat) {
-                priceRow = `
-                <div class="inline-flex items-baseline px-3 py-1.5 rounded-2xl bg-pink-50/80 dark:bg-white/10 border border-pink-200/70 dark:border-pink-400/20">
-                    <span class="text-base font-extrabold text-rose-600 dark:text-pink-200">${escapeHtml(formatTL(item.yeni_fiyat))}</span>
-                </div>`;
-            }
-
-            const codeBlocks = codes.map(code => `
-                <div class="ticket-strip flex items-center justify-between gap-2 px-3.5 py-2 rounded-2xl border-2 border-dashed border-pink-300 dark:border-pink-400/45">
-                    <span class="font-mono font-bold text-sm tracking-wider text-rose-700 dark:text-pink-100 truncate">${escapeHtml(code)}</span>
-                    <button type="button" data-copy="${escapeHtml(code)}" class="shrink-0 h-8 px-3 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white text-xs font-bold inline-flex items-center gap-1 shadow-sm active:scale-95 transition">
-                        <span class="w-3.5 h-3.5 pointer-events-none">${ICONS.copy}</span>
-                        <span class="pointer-events-none">Kopyala</span>
-                    </button>
-                </div>`).join("");
-
-            const imageBlock = validImage
-                ? `<div class="overflow-hidden rounded-2xl border border-pink-100/90 dark:border-pink-400/20 bg-white/80 dark:bg-white/5"><img src="${escapeHtml(validImage)}" alt="${escapeHtml(item.baslik || "Fırsat görseli")}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none'" class="w-full h-36 sm:h-40 object-cover"></div>`
-                : "";
-
-            const favCls = isFav
-                ? "bg-gradient-to-br from-pink-500 to-rose-500 text-white border-transparent shadow-sm"
-                : "bg-pink-50/90 dark:bg-white/10 text-pink-400 dark:text-pink-300 border-pink-200/70 dark:border-pink-400/20 hover:text-pink-600";
-            const popCls = poppingFavId === id ? " heart-pop" : "";
-
-            const wrapperCls = isNested
-                ? "flex flex-col justify-between rounded-2xl bg-white/80 dark:bg-white/[0.04] border border-pink-100/90 dark:border-pink-400/15 p-4"
-                : "flex flex-col justify-between rounded-[26px] bg-white/95 dark:bg-[#241126]/85 border border-pink-100/90 dark:border-pink-800/35 hover:border-pink-300 dark:hover:border-pink-500/50 p-5 shadow-blush hover:shadow-blush-lg transition-all duration-200";
-
-            const shareText = `${item.kaynak || ""} — ${item.baslik || ""}${validLink ? "\n" + validLink : ""}`;
-            const waHref = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+            const waHref = `https://wa.me/?text=${encodeURIComponent(`${item.kaynak} — ${item.baslik}${link ? "\n" + link : ""}`)}`;
+            const reportHref = `https://github.com/${REPO_OWNER}/${REPO_NAME}/issues/new?title=${encodeURIComponent(`Bildirim (Bitti/Hatalı): ${item.kaynak} — ${item.baslik}`)}&body=${encodeURIComponent(`### Fırsat ID\n${id}\n\n### Kampanya Linki\n${link || "-"}\n\n### Sorun\nFırsat sona erdi / fiyatı değişti.`)}`;
+            const daysBadge = getDaysLeftBadge(item.son_tarih);
 
             return `
-            <article class="${wrapperCls} gap-3">
-                <div class="space-y-3">
-                    <div class="flex items-start justify-between gap-2.5">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            ${isNested ? "" : `<div class="w-10 h-10 rounded-2xl bg-gradient-to-br ${style.bg} text-white flex items-center justify-center shrink-0 shadow-sm"><span class="w-4 h-4">${ICONS.tag}</span></div>`}
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-1.5 flex-wrap">
-                                    <span class="text-xs font-extrabold ${style.text} truncate">${escapeHtml(item.kaynak || groupName)}</span>
-                                    <span class="text-[11px] text-slate-400 dark:text-pink-200/50">• ${escapeHtml(relTime)}</span>
-                                </div>
-                                <div class="flex items-center flex-wrap gap-1 mt-1">${badges}</div>
+            <article class="animate-fade-up flex flex-col justify-between rounded-[26px] bg-white dark:bg-[#1a131e] border border-slate-200/80 dark:border-white/10 shadow-soft hover:shadow-glow transition-all duration-200 overflow-hidden">
+                <div>
+                    ${img ? `<div class="relative bg-slate-100 dark:bg-white/5 overflow-hidden"><img src="${escapeHtml(img)}" alt="${escapeHtml(item.baslik)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none'" class="w-full h-48 object-cover"></div>` : ""}
+                    <div class="p-5 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2 flex-wrap min-w-0">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 dark:bg-rose-500/20 text-rose-600 dark:text-rose-200">${escapeHtml(item.kaynak || "Mağaza")}</span>
+                                <span class="text-[11px] text-slate-400">${escapeHtml(formatRelDate(item.tarih))}</span>
+                                ${daysBadge}
                             </div>
+                            <button type="button" data-fav="${escapeHtml(id)}" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition ${isFav ? "bg-rose-500 text-white" : "bg-slate-100 dark:bg-white/10 text-slate-400 hover:text-rose-500"}">
+                                <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="${isFav ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                            </button>
                         </div>
-                        <button type="button" data-fav="${escapeHtml(id)}" aria-label="Favori" class="w-9 h-9 rounded-full border shrink-0 flex items-center justify-center transition active:scale-90 ${favCls}${popCls}">
-                            <span class="w-4 h-4 pointer-events-none">${isFav ? ICONS.heartFill : ICONS.heart}</span>
-                        </button>
+
+                        <h3 class="text-[15px] font-bold leading-snug text-slate-900 dark:text-white line-clamp-3">${escapeHtml(item.baslik)}</h3>
+                        ${item.sart ? `<p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(item.sart)}</p>` : ""}
+
+                        ${item.fiyat ? `<div class="inline-flex items-center px-3 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-sm font-extrabold">${escapeHtml(item.fiyat)} TL</div>` : ""}
+
+                        ${codes.map(code => `
+                            <div class="coupon-box flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-dashed border-rose-300 dark:border-rose-400/40">
+                                <span class="font-mono font-bold text-sm text-rose-700 dark:text-rose-200 truncate">${escapeHtml(code)}</span>
+                                <button type="button" data-copy="${escapeHtml(code)}" class="px-3 py-1 rounded-full bg-rose-500 text-white text-xs font-bold shrink-0 hover:bg-rose-600 transition">Kopyala</button>
+                            </div>`).join("")}
                     </div>
-                    ${imageBlock}
-                    <h3 class="text-sm sm:text-[15px] font-bold leading-snug text-slate-800 dark:text-white line-clamp-3">${escapeHtml(item.baslik || "")}</h3>
-                    ${item.sart ? `<p class="text-xs text-slate-500 dark:text-pink-200/70">${escapeHtml(item.sart)}</p>` : ""}
-                    ${priceRow}
-                    ${codeBlocks}
                 </div>
-                <div class="flex items-center gap-2 pt-3 border-t border-pink-100/80 dark:border-pink-800/30">
-                    ${validLink ? `<a href="${escapeHtml(validLink)}" target="_blank" rel="noopener noreferrer" class="flex-1 h-9 px-3 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-sm transition">Fırsata Git <span class="w-3.5 h-3.5">${ICONS.ext}</span></a>` : ""}
-                    <a href="${waHref}" target="_blank" rel="noopener noreferrer" title="WhatsApp'ta paylaş" class="w-9 h-9 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-400/20 flex items-center justify-center hover:bg-emerald-100 transition">
-                        <span class="w-4 h-4">${ICONS.share}</span>
+
+                <div class="px-5 pb-5 pt-2 flex items-center gap-2">
+                    ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="flex-1 h-10 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold inline-flex items-center justify-center gap-1.5 hover:opacity-90 transition">Fırsata Git <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>` : ""}
+                    <a href="${reportHref}" target="_blank" rel="noopener noreferrer" title="Süresi doldu / fiyat değişti bildir" class="w-10 h-10 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300 flex items-center justify-center hover:bg-amber-100 transition">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                    </a>
+                    <a href="${waHref}" target="_blank" rel="noopener noreferrer" title="Paylaş" class="w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center hover:bg-emerald-100 transition">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                     </a>
                 </div>
             </article>`;
         }
 
-        function getFilteredDeals() {
+        function render() {
             const q = searchQuery.trim().toLowerCase();
-            return allDeals.filter(item => {
-                if (activeFilter === "today" && !isToday(item)) return false;
-                if (activeFilter === "coded" && !(item.olasi_kodlar && item.olasi_kodlar.length)) return false;
-                if (activeFilter === "outlet" && !isOutlet(item)) return false;
-                if (activeFilter === "fav" && !favorites.has(getDealId(item))) return false;
+            const filtered = allDeals.filter(item => {
+                const id = String(item.id || `${item.kaynak}|${item.baslik}`);
+                if (activeFilter === "fav" && !favorites.has(id)) return false;
+                if (activeFilter !== "all" && activeFilter !== "fav" && (item.kategori || "").toLowerCase() !== activeFilter) return false;
                 if (q) {
-                    const hay = `${item.kaynak || ""} ${item.baslik || ""} ${(item.olasi_kodlar || []).join(" ")} ${item.sart || ""}`.toLowerCase();
+                    const hay = `${item.kaynak} ${item.baslik} ${item.sart} ${(item.olasi_kodlar || []).join(" ")}`.toLowerCase();
                     if (!hay.includes(q)) return false;
                 }
                 return true;
             });
-        }
 
-        function render() {
+            filtered.sort((a, b) => {
+                if (activeSort === "price_asc") {
+                    return parsePriceNumber(a.fiyat) - parsePriceNumber(b.fiyat);
+                }
+                if (activeSort === "ending_soon") {
+                    const ea = /^\d{4}-\d{2}-\d{2}$/.test(a.son_tarih || "") ? a.son_tarih : "9999-12-31";
+                    const eb = /^\d{4}-\d{2}-\d{2}$/.test(b.son_tarih || "") ? b.son_tarih : "9999-12-31";
+                    return ea.localeCompare(eb);
+                }
+                return String(b.tarih || "").localeCompare(String(a.tarih || ""));
+            });
+
+            document.getElementById("summaryText").textContent = `${filtered.length} onaylı fırsat yayında.`;
             const container = document.getElementById("dealsContainer");
-            const filtered = getFilteredDeals();
-            const groups = new Map();
-            for (const item of filtered) {
-                const g = getStoreGroup(item.kaynak);
-                if (!groups.has(g)) groups.set(g, []);
-                groups.get(g).push(item);
-            }
-
-            document.getElementById("summaryText").textContent = `${groups.size} mağazada ${filtered.length} aktif fırsat gösteriliyor.`;
-
             if (!filtered.length) {
-                container.innerHTML = `<div class="col-span-full text-center py-12 rounded-3xl bg-white/80 dark:bg-[#241126]/60 border border-pink-100 dark:border-pink-800/30 text-slate-500 dark:text-pink-200/70 font-medium">Bu filtreyle eşleşen fırsat bulunamadı.</div>`;
+                container.innerHTML = `<div class="col-span-full text-center py-14 rounded-3xl bg-white dark:bg-[#1a131e] border border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400 font-medium">Henüz bu filtrede onaylı fırsat yok. Sağ üstten <b>Fırsat Ekle</b> ile ilk fırsatı gönderebilirsin.</div>`;
                 return;
             }
-
-            if (viewMode === "list") {
-                container.className = "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5";
-                container.innerHTML = filtered.map(item => renderDealCard(item, false)).join("");
-                return;
-            }
-
-            container.className = "flex flex-col gap-4";
-            container.innerHTML = Array.from(groups.entries()).map(([groupName, items]) => {
-                const isOpen = openGroups.has(groupName);
-                const style = getStoreStyle(groupName);
-                return `
-                <div class="rounded-[28px] bg-white/90 dark:bg-[#241126]/80 border border-pink-100/90 dark:border-pink-800/35 shadow-blush overflow-hidden">
-                    <button type="button" data-group="${escapeHtml(groupName)}" class="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left hover:bg-pink-50/40 dark:hover:bg-white/5 transition">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br ${style.bg} text-white flex items-center justify-center shrink-0 shadow-md">
-                                <span class="w-5 h-5 pointer-events-none">${ICONS.tag}</span>
-                            </div>
-                            <div class="min-w-0">
-                                <h3 class="text-base font-extrabold text-slate-800 dark:text-white truncate pointer-events-none">${escapeHtml(groupName)}</h3>
-                                <p class="text-xs font-semibold text-rose-500 dark:text-pink-300 pointer-events-none">${items.length} aktif fırsat</p>
-                            </div>
-                        </div>
-                        <span class="w-5 h-5 text-pink-400 transition-transform duration-200 pointer-events-none ${isOpen ? "rotate-180" : ""}">${ICONS.chevron}</span>
-                    </button>
-                    ${isOpen ? `<div class="p-4 pt-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 border-t border-pink-100/70 dark:border-pink-800/30">${items.map(it => renderDealCard(it, true)).join("")}</div>` : ""}
-                </div>`;
-            }).join("");
+            container.innerHTML = filtered.map(renderCard).join("");
         }
 
-        // --- Canlı Veri Çekme ---
-        async function fetchJson(fileName, preferApi = false) {
-            const bust = `t=${Date.now()}`;
-            if (preferApi) {
-                try {
-                    const r = await fetch(`${API_BASE}/${fileName}?${bust}`, { headers: { Accept: "application/vnd.github.raw+json" } });
-                    if (r.ok) return await r.json();
-                } catch (_) {}
-            }
-            const r = await fetch(`${RAW_BASE}/${fileName}?${bust}`);
-            if (!r.ok) throw new Error(fileName);
-            return await r.json();
-        }
-
+        // Anlık GitHub API çekimi (CDN gecikmesi yok)
         async function loadData() {
-            const badge = document.getElementById("statusBadge");
-            badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>Güncelleniyor`;
+            const label = document.getElementById("statusLabel");
+            label.textContent = "Güncelleniyor...";
             try {
-                const [botData, communityData] = await Promise.all([
-                    fetchJson("bulunan_kuponlar.json", false).catch(() => []),
-                    fetchJson("topluluk_kuponlar.json", true).catch(() => [])
-                ]);
-                const merged = [...(Array.isArray(communityData) ? communityData : []), ...(Array.isArray(botData) ? botData : [])];
-                const seen = new Set();
-                allDeals = merged.filter(it => {
-                    if (!it || !it.baslik) return false;
-                    if (!safeHttpUrl(it.link)) return false;
-                    const key = `${it.kaynak || ""}|${it.baslik}`.toLowerCase();
-                    if (seen.has(key)) return false;
-                    seen.add(key);
-                    return true;
-                });
-                badge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-200";
-                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span>Canlı (${allDeals.length})`;
+                let data = [];
+                const bust = `t=${Date.now()}`;
+                try {
+                    const r = await fetch(`${API_URL}?${bust}`, { headers: { Accept: "application/vnd.github.raw+json" } });
+                    if (r.ok) data = await r.json();
+                    else throw new Error("API limit");
+                } catch (_) {
+                    const r2 = await fetch(`${RAW_URL}?${bust}`);
+                    if (r2.ok) data = await r2.json();
+                }
+                allDeals = Array.isArray(data) ? data.filter(it => it && it.baslik && safeUrl(it.link)) : [];
+                label.textContent = `Canlı • ${allDeals.length} Fırsat`;
                 render();
-            } catch (err) {
-                badge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-200";
-                badge.innerHTML = `Bağlantı Hatası`;
-                showToast("Veriler alınamadı, tekrar deneyin");
+            } catch (_) {
+                label.textContent = "Bağlantı Hatası";
+                showToast("Veriler yüklenemedi");
             }
         }
 
-        // --- Etkileşimler ---
-        document.getElementById("dealsContainer").addEventListener("click", (e) => {
-            const copyBtn = e.target.closest("[data-copy]");
-            if (copyBtn) return copyText(copyBtn.getAttribute("data-copy"));
+        // Link yapıştırınca bilgileri otomatik çek (Microlink API)
+        async function fetchLinkMetadata() {
+            const rawLink = document.getElementById("fLink").value.trim();
+            const link = safeUrl(rawLink);
+            const status = document.getElementById("metaStatus");
+            if (!link) {
+                showToast("Geçerli bir http/https linki gir");
+                return;
+            }
+            status.classList.remove("hidden");
+            status.textContent = "Link ön izlemesi alınıyor...";
+            if (!document.getElementById("fStore").value.trim()) {
+                document.getElementById("fStore").value = guessStore(link);
+            }
+            try {
+                const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(link)}`);
+                const json = await res.json();
+                const d = json && json.data ? json.data : {};
+                if (d.title && !document.getElementById("fTitle").value.trim()) {
+                    document.getElementById("fTitle").value = d.title.slice(0, 140);
+                }
+                if (d.image && d.image.url) {
+                    document.getElementById("fImage").value = d.image.url;
+                    document.getElementById("previewImg").src = d.image.url;
+                    document.getElementById("previewBox").classList.remove("hidden");
+                }
+                if (d.description) {
+                    const mPrice = d.description.match(/(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?)\s*(?:TL|₺)/i);
+                    if (mPrice && !document.getElementById("fPrice").value.trim()) {
+                        document.getElementById("fPrice").value = mPrice[1];
+                    }
+                }
+                status.textContent = "Bilgiler getirildi. Kontrol edip gönderebilirsin.";
+            } catch (_) {
+                status.textContent = "Otomatik bilgi alınamadı, alanları elle doldurabilirsin.";
+            }
+        }
 
-            const favBtn = e.target.closest("[data-fav]");
-            if (favBtn) {
-                const id = favBtn.getAttribute("data-fav");
-                if (favorites.has(id)) favorites.delete(id);
-                else { favorites.add(id); poppingFavId = id; setTimeout(() => { poppingFavId = null; }, 350); }
-                localStorage.setItem("fr_favs", JSON.stringify([...favorites]));
-                return render();
+        // GitHub Issue ile onay akışı başlat
+        function submitAsGitHubIssue() {
+            const link = safeUrl(document.getElementById("fLink").value.trim());
+            const store = document.getElementById("fStore").value.trim();
+            const category = document.getElementById("fCategory").value;
+            const title = document.getElementById("fTitle").value.trim();
+            const price = document.getElementById("fPrice").value.trim();
+            const code = document.getElementById("fCode").value.trim().toUpperCase();
+            const image = safeUrl(document.getElementById("fImage").value.trim());
+            const endDate = document.getElementById("fEndDate").value.trim();
+            const note = document.getElementById("fNote").value.trim();
+
+            if (!link || !store || !title) {
+                showToast("Link, Mağaza ve Başlık zorunlu");
+                return;
             }
 
-            const grpBtn = e.target.closest("[data-group]");
-            if (grpBtn) {
-                const g = grpBtn.getAttribute("data-group");
-                if (openGroups.has(g)) openGroups.delete(g);
-                else openGroups.add(g);
-                return render();
-            }
-        });
+            const body = [
+                `### Mağaza / Site\n${store}`,
+                `### Kategori\n${category}`,
+                `### Kampanya Başlığı\n${title}`,
+                `### Fiyat\n${price || "-"}`,
+                `### İndirim Kodu\n${code || "-"}`,
+                `### Görsel URL\n${image || "-"}`,
+                `### Bitiş Tarihi\n${endDate || "-"}`,
+                `### Şart / Not\n${note || "-"}`,
+                `### Kampanya Linki\n${link}`,
+            ].join("\n\n");
 
-        document.getElementById("searchInput").addEventListener("input", (e) => {
-            searchQuery = e.target.value;
-            render();
-        });
+            const issueUrl = `https://github.com/${REPO_OWNER}/${REPO_NAME}/issues/new?title=${encodeURIComponent(`Fırsat: ${store} — ${title}`)}&body=${encodeURIComponent(body)}`;
+            window.open(issueUrl, "_blank", "noopener,noreferrer");
+            document.getElementById("addModal").classList.add("hidden");
+            document.getElementById("addModal").classList.remove("flex");
+            showToast("GitHub onay sayfası açıldı!");
+        }
 
+        // Event Listeners
+        document.getElementById("openAddModalBtn").addEventListener("click", () => {
+            document.getElementById("addModal").classList.remove("hidden");
+            document.getElementById("addModal").classList.add("flex");
+        });
+        document.getElementById("closeAddModalBtn").addEventListener("click", () => {
+            document.getElementById("addModal").classList.add("hidden");
+            document.getElementById("addModal").classList.remove("flex");
+        });
+        document.getElementById("fetchMetaBtn").addEventListener("click", fetchLinkMetadata);
+        document.getElementById("fLink").addEventListener("paste", () => setTimeout(fetchLinkMetadata, 120));
+        document.getElementById("submitIssueBtn").addEventListener("click", submitAsGitHubIssue);
+        document.getElementById("refreshBtn").addEventListener("click", loadData);
+        document.getElementById("searchInput").addEventListener("input", (e) => { searchQuery = e.target.value; render(); });
+        document.getElementById("sortSelect").addEventListener("change", (e) => { activeSort = e.target.value; render(); });
         document.getElementById("filterBar").addEventListener("click", (e) => {
             const btn = e.target.closest(".filter-btn");
             if (!btn) return;
             activeFilter = btn.getAttribute("data-filter");
             document.querySelectorAll(".filter-btn").forEach(b => {
-                const active = b === btn;
-                b.className = active
-                    ? "filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-rose-500 text-white shadow-sm shrink-0"
-                    : "filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white/90 dark:bg-white/10 text-rose-600 dark:text-pink-200 border border-pink-200/70 dark:border-pink-400/20 shrink-0";
+                b.className = b === btn
+                    ? "filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 shrink-0"
+                    : "filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1a131e] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0";
             });
             render();
         });
 
-        document.getElementById("viewGroupedBtn").addEventListener("click", () => {
-            viewMode = "grouped";
-            document.getElementById("viewGroupedBtn").className = "px-3 py-1.5 rounded-full bg-white text-rose-600 shadow-sm transition";
-            document.getElementById("viewListBtn").className = "px-3 py-1.5 rounded-full text-white hover:bg-white/10 transition";
-            render();
+        document.getElementById("dealsContainer").addEventListener("click", (e) => {
+            const copyBtn = e.target.closest("[data-copy]");
+            if (copyBtn) return copyText(copyBtn.getAttribute("data-copy"));
+            const favBtn = e.target.closest("[data-fav]");
+            if (favBtn) {
+                const id = favBtn.getAttribute("data-fav");
+                if (favorites.has(id)) favorites.delete(id);
+                else favorites.add(id);
+                localStorage.setItem("fr_favs", JSON.stringify([...favorites]));
+                render();
+            }
         });
-
-        document.getElementById("viewListBtn").addEventListener("click", () => {
-            viewMode = "list";
-            document.getElementById("viewListBtn").className = "px-3 py-1.5 rounded-full bg-white text-rose-600 shadow-sm transition";
-            document.getElementById("viewGroupedBtn").className = "px-3 py-1.5 rounded-full text-white hover:bg-white/10 transition";
-            render();
-        });
-
-        document.getElementById("refreshBtn").addEventListener("click", loadData);
 
         document.getElementById("themeToggle").addEventListener("click", () => {
             const isDark = document.documentElement.classList.toggle("dark");
             localStorage.setItem("fr_theme", isDark ? "dark" : "light");
         });
-
-        if (localStorage.getItem("fr_theme") === "dark") {
-            document.documentElement.classList.add("dark");
-        }
+        if (localStorage.getItem("fr_theme") === "dark") document.documentElement.classList.add("dark");
 
         loadData();
     </script>
