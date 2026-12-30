@@ -352,28 +352,11 @@ def og_onizleme_getir(url: str, timeout: int = 6) -> Dict[str, Any]:
         anahtar = ad_m.group(1).strip().lower()
         deger = metin_temizle(val_m.group(1), 260)
         if not deger:
-            continue
-        if anahtar in ("og:title", "twitter:title") and "baslik" not in meta_bilgi:
-            meta_bilgi["baslik"] = baslik_temizle(deger)
-        elif anahtar in ("og:description", "description", "twitter:description") and "aciklama" not in meta_bilgi:
-            meta_bilgi["aciklama"] = deger
-        elif anahtar in ("og:image", "twitter:image") and "gorsel" not in meta_bilgi:
-            g = guvenli_link(deger, url)
-            if g:
-                meta_bilgi["gorsel"] = g
-        elif anahtar in ("product:price:amount", "og:price:amount", "product:sale_price:amount") and "fiyat" not in meta_bilgi:
-            f = tr_fiyat_coz(deger)
-            if f:
-                meta_bilgi["fiyat"] = f
-
-    if "baslik" not in meta_bilgi:
-        t = html_basligi_cikar(icerik)
-        if t:
-            meta_bilgi["baslik"] = baslik_temizle(t)
-    return meta_bilgi
-
-
-def link_onizlemeleriyle_zenginlestir(kayitlar: List[Dict[str, Any]], max_istek: Optional[int] = None) -> List[Dict[str, Any]]:
+def link_onizlemeleriyle_zenginlestir(
+    kayitlar: List[Dict[str, Any]],
+    max_istek: Optional[int] = None,
+    sadece_eksik: bool = False,
+) -> List[Dict[str, Any]]:
     """Yakalanan fırsatların linklerinden WhatsApp benzeri ön izleme verisi çekip hatalı başlık/fiyat/kodları düzeltir."""
     if not kayitlar:
         return kayitlar
@@ -384,6 +367,9 @@ def link_onizlemeleriyle_zenginlestir(kayitlar: List[Dict[str, Any]], max_istek:
             break
         link = str(k.get("link") or "").strip()
         if not link or _liste_sayfasi_mi(link):
+            continue
+        # Arşivdeki eski kayıtları yeniden tararken zaten görseli ve ön izlemesi olanları atla
+        if sadece_eksik and k.get("gorsel") and k.get("onizleme_tamam"):
             continue
         istek_sayisi += 1
         og = og_onizleme_getir(link)
@@ -400,9 +386,22 @@ def link_onizlemeleriyle_zenginlestir(kayitlar: List[Dict[str, Any]], max_istek:
             k["gorsel"] = og["gorsel"]
             degisti = True
 
-        if og.get("fiyat") and not k.get("yeni_fiyat"):
+        # Kesin OG ürün fiyatı varsa her zaman önceliklendir (yanlış regex fiyatını düzeltir)
+        if og.get("fiyat") and og["fiyat"] >= 5:
             k["yeni_fiyat"] = og["fiyat"]
+            if k.get("eski_fiyat") and k["eski_fiyat"] <= k["yeni_fiyat"]:
+                k["eski_fiyat"] = None
             degisti = True
+
+        # Tutarsız / yanıltıcı fiyatları temizle
+        ef = k.get("eski_fiyat")
+        yf = k.get("yeni_fiyat")
+        if yf is not None and yf < 5:
+            k["yeni_fiyat"] = None
+        if ef is not None and yf is not None and ef <= yf:
+            k["eski_fiyat"] = None
+        if k.get("indirim_orani") is not None and (k["indirim_orani"] < 1 or k["indirim_orani"] > 90):
+            k["indirim_orani"] = None
 
         aciklama = og.get("aciklama", "")
         if aciklama:
@@ -412,13 +411,14 @@ def link_onizlemeleriyle_zenginlestir(kayitlar: List[Dict[str, Any]], max_istek:
                     k["olasi_kodlar"] = kodlar
                     degisti = True
             if not k.get("indirim_orani") and not k.get("yeni_fiyat"):
-                ef, yf, oran = fiyat_ve_oran_cikar(aciklama)
-                if ef or yf or oran:
-                    k["eski_fiyat"] = k.get("eski_fiyat") or ef
-                    k["yeni_fiyat"] = k.get("yeni_fiyat") or yf
-                    k["indirim_orani"] = k.get("indirim_orani") or oran
+                ef_a, yf_a, oran_a = fiyat_ve_oran_cikar(aciklama)
+                if ef_a or yf_a or oran_a:
+                    k["eski_fiyat"] = k.get("eski_fiyat") or ef_a
+                    k["yeni_fiyat"] = k.get("yeni_fiyat") or yf_a
+                    k["indirim_orani"] = k.get("indirim_orani") or oran_a
                     degisti = True
 
+        k["onizleme_tamam"] = True
         if degisti:
             guncellenen += 1
 
@@ -1553,6 +1553,8 @@ def tarama_turu_calistir(args: argparse.Namespace) -> None:
     eski_liste = json_yukle(CIKTI_DOSYASI)
     eski_json_metin = json.dumps(eski_liste, ensure_ascii=False, sort_keys=True)
     birlesik, yeni_eklenenler = arsiv_ile_birlestir(eski_liste, tum_bulunanlar, bugun_key)
+    # Arşivdeki eski/görselsiz kayıtları da link ön izleme ve fiyat doğrulamadan geçir
+    birlesik = link_onizlemeleriyle_zenginlestir(birlesik, max_istek=None, sadece_eksik=True)
     yeni_json_metin = json.dumps(birlesik, ensure_ascii=False, sort_keys=True)
     if os.path.exists(CIKTI_DOSYASI) and yeni_json_metin == eski_json_metin:
         print(f"[i] {CIKTI_DOSYASI} için değişiklik yok ({len(birlesik)}/{MAX_KAYIT} aktif fırsat).")
