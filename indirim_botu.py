@@ -302,32 +302,8 @@ def guvenli_link(link: str, base_url: str = "") -> str:
 def _link_tekil_anahtari(link: str) -> str:
     s = guvenli_link(link)
     if not s:
-        return ""
-    p = urllib.parse.urlparse(s)
-    host = p.netloc.lower().replace("www.", "")
-    path = re.sub(r"/+$", "", p.path.lower())
-    return f"{host}{path}"
-
-
-def _liste_sayfasi_mi(link: str) -> bool:
-    anahtar = _link_tekil_anahtari(link)
-    if not anahtar:
-        return True
-    for s in WEB_SITELERI:
-        if anahtar == _link_tekil_anahtari(s["url"]):
-            return True
-    return False
-
-
-def _urun_detay_linki_mi(link: str) -> bool:
-    s = str(link or "").lower()
-    if any(t in s for t in ("/dp/", "-p-", "-pm-", "/urun/", "/product/", "/p/", "-x-p-")):
-        return True
-    return bool(re.search(r"-\d{6,}(?:\.html)?(?:\?|$)", s))
-
-
-def og_onizleme_getir(url: str, timeout: int = 6) -> Dict[str, Any]:
-    """WhatsApp link ön izlemesi gibi sayfanın og:title, og:description, og:image ve fiyat meta etiketlerini çeker."""
+def og_onizleme_getir(url: str, timeout: int = 8) -> Dict[str, Any]:
+    """Sayfanın OpenGraph (og:title, og:image, og:price) ve JSON-LD Product fiyat verilerini çeker."""
     if not url or _liste_sayfasi_mi(url):
         return {}
     req = urllib.request.Request(url, headers=HTTP_HEADERS)
@@ -335,8 +311,7 @@ def og_onizleme_getir(url: str, timeout: int = 6) -> Dict[str, Any]:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             if int(resp.getcode() or 200) >= 400:
                 return {}
-            # Sadece <head> bölgesini okumak için ilk 64 KB yeterli ve çok hızlıdır
-            ham = resp.read(65536)
+            ham = resp.read(131072)
             charset = resp.headers.get_content_charset() or "utf-8"
             icerik = ham.decode(charset, errors="ignore")
     except Exception:
@@ -366,6 +341,42 @@ def og_onizleme_getir(url: str, timeout: int = 6) -> Dict[str, Any]:
             if f_val and f_val >= 5:
                 meta_bilgi["fiyat"] = f_val
 
+    # JSON-LD Product bloğundan kesin fiyat/görsel/başlık desteği
+    if not meta_bilgi.get("fiyat") or not meta_bilgi.get("gorsel") or not meta_bilgi.get("baslik"):
+        for j_match in re.finditer(r'<script[^>]*type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', icerik, re.I | re.S):
+            try:
+                j_veri = json.loads(j_match.group(1).strip())
+            except Exception:
+                continue
+            yigin: List[Any] = [j_veri]
+            while yigin:
+                obj = yigin.pop()
+                if isinstance(obj, list):
+                    yigin.extend(obj)
+                    continue
+                if not isinstance(obj, dict):
+                    continue
+                if str(obj.get("@type") or "").lower() == "product":
+                    if not meta_bilgi.get("baslik") and obj.get("name"):
+                        meta_bilgi["baslik"] = baslik_temizle(obj.get("name"))
+                    if not meta_bilgi.get("gorsel") and obj.get("image"):
+                        img_raw = obj["image"][0] if isinstance(obj["image"], list) and obj["image"] else obj["image"]
+                        if isinstance(img_raw, str):
+                            g_link = guvenli_link(img_raw, url)
+                            if g_link:
+                                meta_bilgi["gorsel"] = g_link
+                    offers = obj.get("offers")
+                    if isinstance(offers, list) and offers:
+                        offers = offers[0]
+                    if isinstance(offers, dict) and not meta_bilgi.get("fiyat"):
+                        f_val = tr_fiyat_coz(offers.get("price") or offers.get("lowPrice"))
+                        if f_val and f_val >= 5:
+                            meta_bilgi["fiyat"] = f_val
+                else:
+                    for v in obj.values():
+                        if isinstance(v, (dict, list)):
+                            yigin.append(v)
+
     return meta_bilgi
 
 
@@ -374,58 +385,47 @@ def link_onizlemeleriyle_zenginlestir(
     max_istek: Optional[int] = None,
     sadece_eksik: bool = False,
 ) -> List[Dict[str, Any]]:
-    """Sadece link ön izlemesini (WhatsApp/OG) çeker; fiyatı olmayan kayıtları listeye eklemez."""
+    """Sadece gerçek ön izlemesi (başlık + görsel + fiyat) alınan kayıtları kabul eder."""
     if not kayitlar:
         return []
     temiz_liste: List[Dict[str, Any]] = []
     guncellenen = 0
-    elenen_fiyatsiz = 0
+    elenen_eksik = 0
     istek_sayisi = 0
     for k in kayitlar:
-        if max_istek is not None and istek_sayisi >= max_istek:
-            if k.get("yeni_fiyat") and k["yeni_fiyat"] >= 5:
-                temiz_liste.append(k)
-            else:
-                elenen_fiyatsiz += 1
-            continue
         link = str(k.get("link") or "").strip()
         if not link or _liste_sayfasi_mi(link):
-            elenen_fiyatsiz += 1
+            elenen_eksik += 1
             continue
-        if sadece_eksik and k.get("onizleme_tamam"):
-            if k.get("yeni_fiyat") and k["yeni_fiyat"] >= 5:
-                temiz_liste.append(k)
-            else:
-                elenen_fiyatsiz += 1
+        if sadece_eksik and k.get("onizleme_tamam") and k.get("gorsel") and k.get("yeni_fiyat") and k["yeni_fiyat"] >= 5:
+            temiz_liste.append(k)
+            continue
+        if max_istek is not None and istek_sayisi >= max_istek:
+            elenen_eksik += 1
             continue
 
         istek_sayisi += 1
         og = og_onizleme_getir(link)
-        if og:
-            if og.get("baslik"):
-                k["baslik"] = og["baslik"]
-            if og.get("gorsel"):
-                k["gorsel"] = og["gorsel"]
-            if og.get("fiyat") and og["fiyat"] >= 5:
-                k["yeni_fiyat"] = og["fiyat"]
-                if k.get("eski_fiyat") and k["eski_fiyat"] <= k["yeni_fiyat"]:
-                    k["eski_fiyat"] = None
-            k["onizleme_tamam"] = True
-            guncellenen += 1
+        baslik = og.get("baslik")
+        gorsel = og.get("gorsel")
+        fiyat = og.get("fiyat")
 
-        # Fiyatı olmayanları kesinlikle ekleme
-        yf = k.get("yeni_fiyat")
-        if yf is None or yf < 5:
-            elenen_fiyatsiz += 1
+        if not baslik or not gorsel or not fiyat or fiyat < 5:
+            elenen_eksik += 1
             continue
-        if k.get("eski_fiyat") is not None and k["eski_fiyat"] <= yf:
-            k["eski_fiyat"] = None
 
+        k["baslik"] = baslik
+        k["gorsel"] = gorsel
+        k["yeni_fiyat"] = fiyat
+        if k.get("eski_fiyat") is not None and k["eski_fiyat"] <= fiyat:
+            k["eski_fiyat"] = None
+        k["onizleme_tamam"] = True
+        guncellenen += 1
         temiz_liste.append(k)
 
     print(
         f"[i] Link ön izleme özeti: {istek_sayisi} link tarandı, "
-        f"{guncellenen} ön izleme alındı, {elenen_fiyatsiz} fiyatsız kayıt elendi."
+        f"{guncellenen} tam ön izleme alındı (başlık+görsel+fiyat), {elenen_eksik} eksik/doğrulanamayan kayıt elendi."
     )
     return temiz_liste
 
@@ -623,12 +623,12 @@ def kodlari_cikar(metin: str) -> List[str]:
     if not metin:
         return []
     bulunan: List[str] = []
+    # Sadece açıkça "kod:", "kupon:" veya "promosyon kodu:" olarak belirtilen gerçek kodları al
     desenler = (
-        r"(?:kod[u:]?|kupon[u:]?|promosyon\s*kodu)\s*[:\-]?\s*([A-Za-z0-9_-]{4,24})",
-        r"\b([A-Z]{2,12}\d{2,4})\b",
+        r"(?:kod[u:]?|kupon[u:]?|promosyon\s*kodu)\s*[:\-]\s*([A-Za-z0-9_-]{4,24})",
     )
     for des in desenler:
-        for m in re.finditer(des, metin, re.I if "kod" in des else 0):
+        for m in re.finditer(des, metin, re.I):
             aday = re.sub(r"[^A-Za-z0-9_-]", "", m.group(1)).upper()
             if 4 <= len(aday) <= 24 and aday not in KOD_YASAK_KELIMELER and aday not in bulunan:
                 if aday.isdigit():
@@ -1258,7 +1258,9 @@ def arsiv_ile_birlestir(
     aktif_eski = [
         k for k in eski_liste
         if not kayit_suresi_doldu_mu(k, bugun_key)
-        and gecerli_fiyat_veya_kupon_var_mi(k)
+        and k.get("onizleme_tamam")
+        and k.get("gorsel")
+        and k.get("yeni_fiyat") and k["yeni_fiyat"] >= 5
         and not yorum_veya_cop_mu(str(k.get("baslik") or ""), str(k.get("sart") or ""))
     ]
     for k in aktif_eski:
