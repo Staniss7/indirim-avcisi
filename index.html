@@ -441,6 +441,7 @@
                 const seen = new Set();
                 allDeals = merged.filter(it => {
                     if (!it || !it.baslik) return false;
+                    if (!safeHttpUrl(it.link)) return false;
                     const key = `${it.kaynak || ""}|${it.baslik}`.toLowerCase();
                     if (seen.has(key)) return false;
                     seen.add(key);
