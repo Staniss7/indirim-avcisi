@@ -373,14 +373,14 @@ def og_onizleme_getir(url: str, timeout: int = 6) -> Dict[str, Any]:
     return meta_bilgi
 
 
-def link_onizlemeleriyle_zenginlestir(kayitlar: List[Dict[str, Any]], max_istek: int = 35) -> List[Dict[str, Any]]:
+def link_onizlemeleriyle_zenginlestir(kayitlar: List[Dict[str, Any]], max_istek: Optional[int] = None) -> List[Dict[str, Any]]:
     """Yakalanan fırsatların linklerinden WhatsApp benzeri ön izleme verisi çekip hatalı başlık/fiyat/kodları düzeltir."""
     if not kayitlar:
         return kayitlar
     guncellenen = 0
     istek_sayisi = 0
     for k in kayitlar:
-        if istek_sayisi >= max_istek:
+        if max_istek is not None and istek_sayisi >= max_istek:
             break
         link = str(k.get("link") or "").strip()
         if not link or _liste_sayfasi_mi(link):
@@ -1525,7 +1525,7 @@ def tarama_turu_calistir(args: argparse.Namespace) -> None:
     tum_bulunanlar = tekillestir(tum_bulunanlar)
     tekil_toplam = len(tum_bulunanlar)
     if tum_bulunanlar:
-        tum_bulunanlar = link_onizlemeleriyle_zenginlestir(tum_bulunanlar, max_istek=35)
+        tum_bulunanlar = link_onizlemeleriyle_zenginlestir(tum_bulunanlar, max_istek=None)
     if ai_saglayici and tum_bulunanlar:
         tum_bulunanlar = ai_editor_ile_iyilestir(tum_bulunanlar)
     ai_sonrasi_toplam = len(tum_bulunanlar)
