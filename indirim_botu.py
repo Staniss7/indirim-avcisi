@@ -1238,10 +1238,10 @@ def ai_editor_ile_iyilestir(kayitlar: List[Dict[str, Any]]) -> List[Dict[str, An
         for yedek in (
             "openrouter/free",
             "google/gemini-2.5-flash",
-            "deepseek/deepseek-chat-v3-0324:free",
-            "meta-llama/llama-3.1-8b-instruct:free",
         ):
             if yedek not in denenecek_modeller:
+                denenecek_modeller.append(yedek)
+    denenecek_modeller = denenecek_modeller[:2]
                 denenecek_modeller.append(yedek)
 
     sistem_mesaji = (
@@ -1300,7 +1300,7 @@ def ai_editor_ile_iyilestir(kayitlar: List[Dict[str, Any]]) -> List[Dict[str, An
                     headers=headers,
                     method="POST",
                 )
-                with urllib.request.urlopen(req, timeout=45) as resp:
+                with urllib.request.urlopen(req, timeout=15) as resp:
                     veri = json.loads(resp.read().decode("utf-8", errors="ignore"))
                 ham_yanit = str(((veri.get("choices") or [{}])[0].get("message") or {}).get("content") or "")
 
