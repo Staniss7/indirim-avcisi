@@ -1,5 +1,80 @@
 [
   {
+    "kaynak": "Boyner Outlet",
+    "kategori": "giyim",
+    "tur": "outlet",
+    "baslik": "Boyner Outlet %60 İndirim - 3.199 TL",
+    "olasi_kodlar": [],
+    "sart": "Sepette indirim",
+    "eski_fiyat": 7999.0,
+    "yeni_fiyat": 3199.0,
+    "indirim_orani": 60,
+    "son_tarih": "",
+    "link": "https://www.boyner.com.tr/outlet-x-c3357225",
+    "tarih": "2026-12-30 20:22:46",
+    "taranma_zamani": "2026-12-30 20:22:46"
+  },
+  {
+    "kaynak": "Hepsiburada Kampanyalar",
+    "kategori": "pazaryeri",
+    "tur": "kampanya",
+    "baslik": "Soba ve ısıtıcılarda %10 indirim",
+    "olasi_kodlar": [],
+    "sart": "Sepette indirim",
+    "eski_fiyat": null,
+    "yeni_fiyat": null,
+    "indirim_orani": 10,
+    "son_tarih": "",
+    "link": "https://www.hepsiburada.com/kampanyalar/secili-soba-ve-isiticilarda-efsane-kasima-ozel-10-indirim",
+    "tarih": "2026-12-30 20:22:36",
+    "taranma_zamani": "2026-12-30 20:22:36"
+  },
+  {
+    "kaynak": "Hepsiburada Kampanyalar",
+    "kategori": "pazaryeri",
+    "tur": "kampanya",
+    "baslik": "Lenovo aksesuarlarında %10 indirim",
+    "olasi_kodlar": [],
+    "sart": "Sepette indirim",
+    "eski_fiyat": null,
+    "yeni_fiyat": null,
+    "indirim_orani": 10,
+    "son_tarih": "",
+    "link": "https://www.hepsiburada.com/kampanyalar/secili-lenovo-aksesuarlarinda-sepette-10-indirim-firsati",
+    "tarih": "2026-12-30 20:22:36",
+    "taranma_zamani": "2026-12-30 20:22:36"
+  },
+  {
+    "kaynak": "Hepsiburada Kampanyalar",
+    "kategori": "pazaryeri",
+    "tur": "kampanya",
+    "baslik": "Direksiyon setlerinde %8 indirim",
+    "olasi_kodlar": [],
+    "sart": "Sepette indirim",
+    "eski_fiyat": null,
+    "yeni_fiyat": null,
+    "indirim_orani": 8,
+    "son_tarih": "",
+    "link": "https://www.hepsiburada.com/kampanyalar/direksiyon-setlerinde-8-indirim",
+    "tarih": "2026-12-30 20:22:36",
+    "taranma_zamani": "2026-12-30 20:22:36"
+  },
+  {
+    "kaynak": "Hepsiburada Kampanyalar",
+    "kategori": "pazaryeri",
+    "tur": "kampanya",
+    "baslik": "Beyaz eşyalarda %10 indirim",
+    "olasi_kodlar": [],
+    "sart": "Sepette indirim",
+    "eski_fiyat": null,
+    "yeni_fiyat": null,
+    "indirim_orani": 10,
+    "son_tarih": "",
+    "link": "https://www.hepsiburada.com/kampanyalar/secili-beyaz-esyalarda-sepette-10-net-indirim",
+    "tarih": "2026-12-30 20:22:36",
+    "taranma_zamani": "2026-12-30 20:22:36"
+  },
+  {
     "kaynak": "Teknosa Outlet",
     "kategori": "teknoloji",
     "tur": "outlet",
@@ -994,7 +1069,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Xaser Lexus X690 Ryzen 7 7800X3D 32GB Ram 1tb M.2 Nvme SSD 16GB RTX5060 Ti Sıvı Soğutmalı Masaüstü Oyuncu Bilgisayarı",
+    "baslik": "Xaser Lexus X690 Oyuncu Masaüstü Bilgisayar",
     "olasi_kodlar": [
       "RTX5060"
     ],
@@ -1005,13 +1080,13 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/xaser-lexus-x690-ryzen-7-7800x3d-32gb-ram-1tb-m-2-nvme-ssd-16gb-rtx5060-ti-sivi-sogutmali-masaustu-oyuncu-bilgisayari-p-HBCV0000DB3YZJ?magaza=Xaser",
     "tarih": "2026-12-29 20:55:19",
-    "taranma_zamani": "2026-12-30 18:13:29"
+    "taranma_zamani": "2026-12-30 20:22:36"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "TCL 32X3A OLED+ Pro Gaming ve İçerik Üretimi, 4K UHD, 0.03ms 240Hz Dual-Mode,Çerçevesiz Profesyonel Oyuncu Monitörü (HDMI+DP) - TCL Türkiye Garantili",
+    "baslik": "TCL 32X3A OLED Oyuncu Monitörü",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": null,
@@ -1020,13 +1095,13 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/tcl-32x3a-oled-pro-gaming-ve-icerik-uretimi-4k-uhd-0-03ms-240hz-dual-mode-cercevesiz-profesyonel-oyuncu-monitoru-hdmi-dp-tcl-turkiye-garantili-p-HBCV0000GGBKI9?magaza=Hepsiburada",
     "tarih": "2026-12-29 20:55:19",
-    "taranma_zamani": "2026-12-29 20:55:19"
+    "taranma_zamani": "2026-12-30 20:22:36"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Rampage KM-9858 Jazzy V2 Klv Sn-R9 Kulkalık 30350 Mousepad Bygamex 4 In 1 Oyuncu Seti",
+    "baslik": "Rampage Oyuncu Klavye Mouse Seti",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 1899.0,
@@ -1035,7 +1110,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/rampage-km-9858-jazzy-v2-klv-sn-r9-kulkalik-30350-mousepad-bygamex-4-in-1-oyuncu-seti-p-HBCV0000DU7RXB?magaza=bykalite",
     "tarih": "2026-12-29 20:55:19",
-    "taranma_zamani": "2026-12-30 18:13:29"
+    "taranma_zamani": "2026-12-30 20:22:36"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -1056,7 +1131,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Lenovo LOQE AMD Ryzen 5 150 16GB 512GB SSD RTX5050 Windows 11 Home 15.6\" 144Hz Taşınabilir Bilgisayar 83VA001NTR",
+    "baslik": "Lenovo LOQE Dizüstü Bilgisayar",
     "olasi_kodlar": [
       "RTX5050"
     ],
@@ -1067,7 +1142,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/lenovo-loqe-amd-ryzen-5-150-16gb-512gb-ssd-rtx5050-windows-11-home-15-6-144hz-tasinabilir-bilgisayar-83va001ntr-p-HBCV0000I412N7?magaza=Hepsiburada",
     "tarih": "2026-12-29 20:55:19",
-    "taranma_zamani": "2026-12-29 20:55:19"
+    "taranma_zamani": "2026-12-30 20:22:36"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -1118,7 +1193,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Creality Hyper PLA Filament Siyah 1.75MM 1kg Plastik Malzeme ile 3D Yazıcı Uyumlu Yüksek Baskı Kalitesi",
+    "baslik": "Creality Hyper PLA Filament 1.75mm 1kg Siyah",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 880.0,
@@ -1127,13 +1202,13 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/creality-hyper-pla-filament-siyah-1-75mm-1kg-plastik-malzeme-ile-3d-yazici-uyumlu-yuksek-baski-kalitesi-p-HBCV00004NLVK7?magaza=DomiRobot",
     "tarih": "2026-12-29 20:55:19",
-    "taranma_zamani": "2026-12-29 20:55:19"
+    "taranma_zamani": "2026-12-30 20:22:36"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Creality Hyper PLA Filament 1.75MM 1kg Gri Renk ile 3D Yazıcı Uyumlu Yüksek Kalite",
+    "baslik": "Creality Hyper PLA Filament 1.75mm 1kg Gri",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 780.0,
@@ -1142,7 +1217,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/creality-hyper-pla-filament-1-75mm-1kg-gri-renk-ile-3d-yazici-uyumlu-yuksek-kalite-p-HBCV00004NKWS1?magaza=DomiRobot",
     "tarih": "2026-12-29 20:55:19",
-    "taranma_zamani": "2026-12-29 20:55:19"
+    "taranma_zamani": "2026-12-30 20:22:36"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -1223,7 +1298,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "TCL 27P3A Pro Gaming Monitörü 27\" 1ms 320Hz Qhd 2k Qd-Mini LED Fps Oyuncu Monitörü (Hdmı+Dp, 1196 Bölge Lokal Karartma, Xdr 1200 Nits, Freesync Premium Pro & G-Sync Compa...",
+    "baslik": "TCL 27P3A Pro Oyuncu Monitörü",
     "olasi_kodlar": [
       "SEPETE"
     ],
@@ -1234,13 +1309,13 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/tcl-27p3a-pro-gaming-monitoru-27-1ms-320hz-qhd-2k-qd-mini-led-fps-oyuncu-monitoru-hdmi-dp-1196-bolge-lokal-karartma-xdr-1200-nits-freesync-premium-pro-g-sync-compatible-tcl-turkiye-garantili-p-HBCV0000GGBKID?magaza=Hepsiburada",
     "tarih": "2026-12-29 17:21:34",
-    "taranma_zamani": "2026-12-29 21:19:41"
+    "taranma_zamani": "2026-12-30 20:22:36"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "TCL 27C2A Pro Gaming Monitörü 27\" 1ms 160Hz Dual-Mode UHD 4K Qd-Mini LED Profesyonel Oyuncu Monitörü (Hdmı+Dp, 2304 Bölge Lokal Karartma, Xdr 2000 Nits, Freesync Premium...",
+    "baslik": "TCL 27C2A Pro 27\" 4K 160Hz Mini LED Gaming Monitör",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": null,
@@ -1249,7 +1324,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/tcl-27c2a-pro-gaming-monitoru-27-1ms-160hz-dual-mode-uhd-4k-qd-mini-led-profesyonel-oyuncu-monitoru-hdmi-dp-2304-bolge-lokal-karartma-xdr-2000-nits-freesync-premium-pro-g-sync-compatible-p-HBCV0000GGBKIB?magaza=Hepsiburada",
     "tarih": "2026-12-29 17:21:34",
-    "taranma_zamani": "2026-12-29 21:19:41"
+    "taranma_zamani": "2026-12-30 20:22:36"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -1285,7 +1360,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Xaser SOVAX70 Ryzen 7 7800X3D 32GB DDR5 RAM 1TB M.2 NVMe SSD 16GB RX9060 XT Sıvı Soğutmalı Oyuncu Tavsiye Sistem Oyun Bilgisayarı",
+    "baslik": "Xaser SOVAX70 Ryzen 7 7800X3D 32GB 1TB RX9060 XT Oyuncu Sistemi",
     "olasi_kodlar": [
       "SOVAX70",
       "RX9060"
@@ -1297,13 +1372,13 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/xaser-sovax70-ryzen-7-7800x3d-32gb-ddr5-ram-1tb-m-2-nvme-ssd-16gb-rx9060-xt-sivi-sogutmali-oyuncu-tavsiye-sistem-oyun-bilgisayari-p-HBCV0000DB652Q?magaza=Xaser",
     "tarih": "2026-12-29 17:21:33",
-    "taranma_zamani": "2026-12-29 17:21:33"
+    "taranma_zamani": "2026-12-30 20:22:36"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Xaser Shiny X60 Ryzen 5 7500F 16GB DDR5 1TB M.2 SSD 8GB RTX5060 Sıvı Soğutmalı Oyuncu Bilgisayarı",
+    "baslik": "Xaser Shiny X60 Oyuncu Masaüstü Bilgisayar",
     "olasi_kodlar": [
       "RTX5060"
     ],
@@ -1314,13 +1389,13 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/xaser-shiny-x60-ryzen-5-7500f-16gb-ddr5-1tb-m-2-ssd-8gb-rtx5060-sivi-sogutmali-oyuncu-bilgisayari-p-HBCV0000HKDP51?magaza=Xaser",
     "tarih": "2026-12-29 17:21:33",
-    "taranma_zamani": "2026-12-29 17:21:33"
+    "taranma_zamani": "2026-12-30 20:22:36"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Rampage KM-9858 JAZZY V2 Siyah Usb RGB Aydınlatmalı Q 12800 DPI Mouse Gaming Oyuncu Klavye Mouse Set",
+    "baslik": "Rampage Klavye Mouse Seti",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 1479.0,
@@ -1329,13 +1404,13 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/rampage-km-9858-jazzy-v2-siyah-usb-rgb-aydinlatmali-q-12800-dpi-mouse-gaming-oyuncu-klavye-mouse-set-p-HBCV0000CKD5H6?magaza=bykalite",
     "tarih": "2026-12-29 17:21:33",
-    "taranma_zamani": "2026-12-30 18:13:29"
+    "taranma_zamani": "2026-12-30 20:22:36"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "MSI MODERN AM242 1M-2268XEU Intel Core 5 120U 8GB 512GB SSD Freedos 24\" All In One Bilgisayar",
+    "baslik": "MSI Modern AM242 All-in-One Bilgisayar",
     "olasi_kodlar": [
       "AM242"
     ],
@@ -1346,7 +1421,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/msi-modern-am242-1m-2268xeu-intel-core-5-120u-8gb-512gb-ssd-freedos-24-all-in-one-bilgisayar-p-HBCV0000GP8KD2?magaza=Hepsiburada",
     "tarih": "2026-12-29 17:21:33",
-    "taranma_zamani": "2026-12-29 17:21:33"
+    "taranma_zamani": "2026-12-30 20:22:36"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -1367,7 +1442,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Lenovo LOQ Tower Intel Core Ultra 9 275HX 16GB 512GB SSD RTX5060 Freedos Masaüstü Bilgisayar 91AY007GTR",
+    "baslik": "Lenovo LOQ Tower Masaüstü Bilgisayar",
     "olasi_kodlar": [
       "RTX5060"
     ],
@@ -1378,13 +1453,13 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/lenovo-loq-tower-intel-core-ultra-9-275hx-16gb-512gb-ssd-rtx5060-freedos-masaustu-bilgisayar-91ay007gtr-p-HBCV0000HIMTD5?magaza=Hepsiburada",
     "tarih": "2026-12-29 17:21:33",
-    "taranma_zamani": "2026-12-29 17:21:33"
+    "taranma_zamani": "2026-12-30 20:22:36"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Lenovo LOQ Intel Core Ultra 7 356H 16GB 1TB SSD RTX5060 Freedos 15.3\" 165Hz Taşınabilir Bilgisayar 83SL001ATR",
+    "baslik": "Lenovo LOQ Dizüstü Bilgisayar",
     "olasi_kodlar": [
       "RTX5060"
     ],
@@ -1395,7 +1470,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/lenovo-loq-intel-core-ultra-7-356h-16gb-1tb-ssd-rtx5060-freedos-15-3-165hz-tasinabilir-bilgisayar-83sl001atr-p-HBCV0000FHFIU0?magaza=Hepsiburada",
     "tarih": "2026-12-29 17:21:33",
-    "taranma_zamani": "2026-12-29 17:21:33"
+    "taranma_zamani": "2026-12-30 20:22:36"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -1431,7 +1506,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Cosa Akıllı Oda Termostatı V5 Kablosuz Kontrol ile Siyah Renk Dijital Ekran Özellikli",
+    "baslik": "Cosa Akıllı Oda Termostatı",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 4399.0,
@@ -1440,7 +1515,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/cosa-akilli-oda-termostati-v5-kablosuz-kontrol-ile-siyah-renk-dijital-ekran-ozellikli-p-HBCV00007EVF2M?magaza=Cosa",
     "tarih": "2026-12-29 17:21:33",
-    "taranma_zamani": "2026-12-29 17:21:33"
+    "taranma_zamani": "2026-12-30 20:22:36"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -1461,7 +1536,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Acer Aspire Lite Intel Celeron N4500 8GB 256GB SSD Freedos 15.6\" Taşınabilir Bilgisayar NX.DHFEY.001",
+    "baslik": "Acer Aspire Lite Dizüstü Bilgisayar",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 19999.0,
@@ -1470,7 +1545,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/acer-aspire-lite-intel-celeron-n4500-8gb-256gb-ssd-freedos-15-6-tasinabilir-bilgisayar-nx-dhfey-001-p-HBCV0000FX57Q2?magaza=Hepsiburada",
     "tarih": "2026-12-29 17:21:33",
-    "taranma_zamani": "2026-12-29 17:21:33"
+    "taranma_zamani": "2026-12-30 20:22:36"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -1491,7 +1566,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Lenovo Ideapad Slim 3 AMD Ryzen 7 5825U 16GB 1TB SSD Freedos 15.6\" Taşınabilir Bilgisayar 82XM00U7TX",
+    "baslik": "Lenovo Ideapad Slim 3 Dizüstü Bilgisayar",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 56849.0,
@@ -1500,13 +1575,13 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/lenovo-ideapad-slim-3-amd-ryzen-7-5825u-16gb-1tb-ssd-freedos-15-6-tasinabilir-bilgisayar-82xm00u7tx-p-HBCV0000IIOC85?magaza=Hepsiburada",
     "tarih": "2026-12-29 17:21:32",
-    "taranma_zamani": "2026-12-29 17:21:32"
+    "taranma_zamani": "2026-12-30 20:22:36"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Acer Aspire Lite AL15 AMD Ryzen 5 7430U 8GB 512GB SSD Windows 11 Home 15.6\" Taşınabilir Bilgisayar NX.DJVEY.001",
+    "baslik": "Acer Aspire Lite AL15 Dizüstü Bilgisayar",
     "olasi_kodlar": [
       "AL15"
     ],
@@ -1517,7 +1592,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/acer-aspire-lite-al15-amd-ryzen-5-7430u-8gb-512gb-ssd-windows-11-home-15-6-tasinabilir-bilgisayar-nx-djvey-001-p-HBCV0000Q9O3ZU?magaza=Hepsiburada",
     "tarih": "2026-12-29 17:21:32",
-    "taranma_zamani": "2026-12-29 17:21:32"
+    "taranma_zamani": "2026-12-30 20:22:36"
   },
   {
     "kaynak": "Teknosa Outlet",
@@ -1975,7 +2050,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "TCL 32G64 Gaming Monitörü 32\" 1ms 180Hz Qhd 2k Qd-Mini LED Oyuncu Monitörü (Hdmı+Dp, Fast-Hva Panel, Hdr 600, Freesync) (TCL Türkiye Garantili)",
+    "baslik": "TCL 32G64 Oyuncu Monitörü",
     "olasi_kodlar": [
       "SEPETE"
     ],
@@ -1986,13 +2061,13 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/tcl-32g64-gaming-monitoru-32-1ms-180hz-qhd-2k-qd-mini-led-oyuncu-monitoru-hdmi-dp-fast-hva-panel-hdr-600-freesync-tcl-turkiye-garantili-p-HBCV0000GGBKIF?magaza=Hepsiburada",
     "tarih": "2026-12-29 17:00:11",
-    "taranma_zamani": "2026-12-29 20:55:19"
+    "taranma_zamani": "2026-12-30 20:22:36"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "TCL 27G64 Gaming Monitörü 27\" 1ms 180Hz Qhd 2k Qd-Mini LED Oyuncu Monitörü (Hdmı+Dp, Fast-Hva Panel, Hdr 600, Freesync) (TCL Türkiye Garantili)",
+    "baslik": "TCL 27G64 Oyuncu Monitörü",
     "olasi_kodlar": [
       "SEPETE"
     ],
@@ -2003,13 +2078,13 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/tcl-27g64-gaming-monitoru-27-1ms-180hz-qhd-2k-qd-mini-led-oyuncu-monitoru-hdmi-dp-fast-hva-panel-hdr-600-freesync-tcl-turkiye-garantili-p-HBCV0000GGBKIH?magaza=Hepsiburada",
     "tarih": "2026-12-29 17:00:11",
-    "taranma_zamani": "2026-12-30 18:57:45"
+    "taranma_zamani": "2026-12-30 20:22:36"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "TCL 25G54 Gaming Mini LED Monitör 24.5\" 144Hz FHD IPS Panel, Göz Koruma (HDMI+VGA, 450 nits) - TCL Türkiye Garantili",
+    "baslik": "TCL 25G54 24.5\" 144Hz Mini LED Gaming Monitör",
     "olasi_kodlar": [
       "SEPETE"
     ],
@@ -2020,7 +2095,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/tcl-25g54-gaming-mini-led-monitor-24-5-144hz-fhd-ips-panel-goz-koruma-hdmi-vga-450-nits-tcl-turkiye-garantili-p-HBCV0000GGBKIL?magaza=Hepsiburada",
     "tarih": "2026-12-29 17:00:11",
-    "taranma_zamani": "2026-12-29 21:19:41"
+    "taranma_zamani": "2026-12-30 20:22:36"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -2073,7 +2148,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Asus TUF Gaming A16 FA608PP-RV15 AMD Ryzen 7 8745HX 16GB 512GB SSD RTX5070 Freedos 16\" Taşınabilir Bilgisayar",
+    "baslik": "Asus TUF Gaming A16 Dizüstü Bilgisayar",
     "olasi_kodlar": [
       "RV15",
       "RTX5070"
@@ -2085,7 +2160,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/asus-tuf-gaming-a16-fa608pp-rv15-amd-ryzen-7-8745hx-16gb-512gb-ssd-rtx5070-freedos-16-tasinabilir-bilgisayar-p-HBCV0000FC0UE1?magaza=Hepsiburada",
     "tarih": "2026-12-29 17:00:11",
-    "taranma_zamani": "2026-12-29 20:55:19"
+    "taranma_zamani": "2026-12-30 20:22:36"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -2963,7 +3038,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Xaser Sword X60 AMD R7-5700X/A520M/8GB RTX5060/ 32GB RAM /1TB M.2 SSD/Sıvı Soğutmalı Masaüstü Oyuncu Bilgisayarı",
+    "baslik": "Xaser Sword X60 Oyuncu Masaüstü Bilgisayar",
     "olasi_kodlar": [
       "RTX5060"
     ],
@@ -2974,13 +3049,13 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/xaser-sword-x60-amd-r7-5700x-a520m-8gb-rtx5060-32gb-ram-1tb-m-2-ssd-sivi-sogutmali-masaustu-oyuncu-bilgisayari-p-HBCV00008TGWSG?magaza=Xaser",
     "tarih": "2026-12-29 16:40:04",
-    "taranma_zamani": "2026-12-29 17:21:33"
+    "taranma_zamani": "2026-12-30 20:22:36"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Xaser Elite X90 Ryzen 7 7800X3D 16GB Ddr5 Ram 1tb M.2 Nvme SSD 8gb RTX5060 Sıvı Soğutmalı Oyuncu Tavsiye Sistem",
+    "baslik": "Xaser Elite X90 Ryzen 7 7800X3D 16GB 1TB RTX5060 Oyuncu Sistemi",
     "olasi_kodlar": [
       "RTX5060"
     ],
@@ -2991,13 +3066,13 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/xaser-elite-x90-ryzen-7-7800x3d-16gb-ddr5-ram-1tb-m-2-nvme-ssd-8gb-rtx5060-sivi-sogutmali-oyuncu-tavsiye-sistem-p-HBCV0000DB652C?magaza=Xaser",
     "tarih": "2026-12-29 16:40:04",
-    "taranma_zamani": "2026-12-29 17:21:33"
+    "taranma_zamani": "2026-12-30 20:22:36"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "TCL 25G64 Gaming Monitörü 25\" 1ms 300Hz Fhd Qd-Mini LED Fps Oyuncu Monitörü (Freesync Premium) (TCL Türkiye Garantili)",
+    "baslik": "TCL 25G64 Oyuncu Monitörü",
     "olasi_kodlar": [
       "SEPETE"
     ],
@@ -3008,7 +3083,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/tcl-25g64-gaming-monitoru-25-1ms-300hz-fhd-qd-mini-led-fps-oyuncu-monitoru-freesync-premium-tcl-turkiye-garantili-p-HBCV0000GGBKIJ?magaza=Hepsiburada",
     "tarih": "2026-12-29 16:40:04",
-    "taranma_zamani": "2026-12-29 20:55:19"
+    "taranma_zamani": "2026-12-30 20:22:36"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -3044,6 +3119,23 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
+    "baslik": "Lenovo LOQ Oyuncu Dizüstü Bilgisayar",
+    "olasi_kodlar": [
+      "RTX5050"
+    ],
+    "sart": "",
+    "eski_fiyat": 76999.0,
+    "yeni_fiyat": 74999.0,
+    "indirim_orani": 3,
+    "son_tarih": "",
+    "link": "https://www.hepsiburada.com/lenovo-loq-amd-ryzen-7-250-16gb-512gb-ssd-rtx5050-freedos-15-3-tasinabilir-bilgisayar-83tn0097tr-p-HBCV0000IBEBJF?magaza=Hepsiburada",
+    "tarih": "2026-12-29 16:40:04",
+    "taranma_zamani": "2026-12-30 20:22:36"
+  },
+  {
+    "kaynak": "Hepsiburada Kampanyalar",
+    "kategori": "pazaryeri",
+    "tur": "kampanya",
     "baslik": "Lenovo LOQ AMD Ryzen 7 250 16GB 512GB SSD RTX5060 Freedos 15.3\" Taşınabilir Bilgisayar 83TN0095TR",
     "olasi_kodlar": [
       "RTX5060"
@@ -3054,23 +3146,6 @@
     "indirim_orani": 2,
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/lenovo-loq-amd-ryzen-7-250-16gb-512gb-ssd-rtx5060-freedos-15-3-tasinabilir-bilgisayar-83tn0095tr-p-HBCV0000IIONK5?magaza=Hepsiburada",
-    "tarih": "2026-12-29 16:40:04",
-    "taranma_zamani": "2026-12-29 17:21:32"
-  },
-  {
-    "kaynak": "Hepsiburada Kampanyalar",
-    "kategori": "pazaryeri",
-    "tur": "kampanya",
-    "baslik": "Lenovo LOQ AMD Ryzen 7 250 16GB 512GB SSD RTX5050 Freedos 15.3\" Taşınabilir Bilgisayar 83TN0097TR",
-    "olasi_kodlar": [
-      "RTX5050"
-    ],
-    "sart": "",
-    "eski_fiyat": 76999.0,
-    "yeni_fiyat": 74999.0,
-    "indirim_orani": 3,
-    "son_tarih": "",
-    "link": "https://www.hepsiburada.com/lenovo-loq-amd-ryzen-7-250-16gb-512gb-ssd-rtx5050-freedos-15-3-tasinabilir-bilgisayar-83tn0097tr-p-HBCV0000IBEBJF?magaza=Hepsiburada",
     "tarih": "2026-12-29 16:40:04",
     "taranma_zamani": "2026-12-29 17:21:32"
   },
@@ -3123,7 +3198,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "HP Victus Intel Core i5 13420H 16GB 512GB SSD RTX4050 Windows 11 Home 15,6\" Taşınabilir Bilgisayar B7TG7EA",
+    "baslik": "HP Victus Oyuncu Dizüstü Bilgisayar",
     "olasi_kodlar": [
       "RTX4050"
     ],
@@ -3134,7 +3209,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/hp-victus-intel-core-i5-13420h-16gb-512gb-ssd-rtx4050-windows-11-home-15-6-tasinabilir-bilgisayar-b7tg7ea-p-HBCV00008YPL3K?magaza=Hepsiburada",
     "tarih": "2026-12-29 16:40:04",
-    "taranma_zamani": "2026-12-29 17:21:32"
+    "taranma_zamani": "2026-12-30 20:22:36"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -3170,7 +3245,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Casper Excalibur G915 Intel Core 7 240H 16GB 1TB SSD RTX5060 Freedos 16\" 165Hz G915.240H-BF60X-C",
+    "baslik": "Casper Excalibur G915 Oyuncu Laptop",
     "olasi_kodlar": [
       "RTX5060"
     ],
@@ -3181,7 +3256,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/casper-excalibur-g915-intel-core-7-240h-16gb-1tb-ssd-rtx5060-freedos-16-165hz-g915-240h-bf60x-c-p-HBCV0000DE8P89?magaza=Hepsiburada",
     "tarih": "2026-12-29 16:40:04",
-    "taranma_zamani": "2026-12-29 17:21:32"
+    "taranma_zamani": "2026-12-30 20:22:36"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -3202,7 +3277,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Bosch KDN55NWE1N Solo Buzdolabı",
+    "baslik": "Bosch KDN55NWE1N Buzdolabı",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 38999.0,
@@ -3211,7 +3286,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/bosch-kdn55nwe1n-solo-buzdolabi-p-HBCV0000OPHWV7?magaza=Hepsiburada",
     "tarih": "2026-12-29 16:40:04",
-    "taranma_zamani": "2026-12-29 17:21:32"
+    "taranma_zamani": "2026-12-30 20:22:36"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
