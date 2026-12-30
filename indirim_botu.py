@@ -55,7 +55,7 @@ if _url_match:
 if ("sk-or-" in AI_API_KEY) or ("openrouter" in AI_BASE_URL.lower()):
     AI_BASE_URL = "https://openrouter.ai/api/v1"
     if not AI_MODEL:
-        AI_MODEL = "google/gemini-2.0-flash-exp:free"
+        AI_MODEL = "openrouter/free"
 elif not AI_BASE_URL:
     AI_BASE_URL = "https://api.openai.com/v1"
     if not AI_MODEL:
@@ -1232,13 +1232,14 @@ def ai_editor_ile_iyilestir(kayitlar: List[Dict[str, Any]]) -> List[Dict[str, An
     if not saglayici or not kayitlar:
         return kayitlar
 
-    # OpenRouter ücretsiz model yoğunluk/429 verirse sırayla yedek ücretsiz modellere geç
+    # OpenRouter ücretsiz model yoğunluk/404/429 verirse sırayla yedek ücretsiz modellere geç
     denenecek_modeller: List[str] = [AI_MODEL]
     if saglayici == "openrouter":
         for yedek in (
-            "google/gemini-2.0-flash-exp:free",
-            "meta-llama/llama-3.3-70b-instruct:free",
-            "qwen/qwen-2.5-72b-instruct:free",
+            "openrouter/free",
+            "google/gemini-2.5-flash",
+            "deepseek/deepseek-chat-v3-0324:free",
+            "meta-llama/llama-3.1-8b-instruct:free",
         ):
             if yedek not in denenecek_modeller:
                 denenecek_modeller.append(yedek)
