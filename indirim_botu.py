@@ -428,19 +428,6 @@ def link_onizlemeleriyle_zenginlestir(
         f"{guncellenen} ön izleme alındı, {elenen_fiyatsiz} fiyatsız kayıt elendi."
     )
     return temiz_liste
-                ef_a, yf_a, oran_a = fiyat_ve_oran_cikar(aciklama)
-                if ef_a or yf_a or oran_a:
-                    k["eski_fiyat"] = k.get("eski_fiyat") or ef_a
-                    k["yeni_fiyat"] = k.get("yeni_fiyat") or yf_a
-                    k["indirim_orani"] = k.get("indirim_orani") or oran_a
-                    degisti = True
-
-        k["onizleme_tamam"] = True
-        if degisti:
-            guncellenen += 1
-
-    print(f"[i] Link ön izleme özeti (WhatsApp/OG): {istek_sayisi} link tarandı, {guncellenen} kayıt temizlendi.")
-    return kayitlar
 
 
 def marka_grubu_anahtari(kaynak: str) -> str:
@@ -857,18 +844,6 @@ class TarayiciYoneticisi:
 def baslik_temizle(raw: str) -> str:
     # Sadece link ön izlemesinden gelen metni bozmadan döndür
     return metin_temizle(raw, 180)
-        return ""
-    s = re.sub(r"^(?:reklam|sponsorlu|yeni|fırsat|firsat|sepette)\s*[:\-|•]\s*", "", s, flags=re.I)
-    s = re.sub(r"^[-+]?\s*%\s*\d{1,2}\s*", "", s)
-    s = re.sub(r"\b\d+\s*günün\s*en\s*düşük\s*fiyatı\b", " ", s, flags=re.I)
-    s = re.sub(r"\b(?:fırsatın\s*fiyatı|önceki|liste\s*fiyatı|şimdiki\s*fiyat)\s*:?", " ", s, flags=re.I)
-    s = re.sub(r"\b\d{1,3}(?:\.\d{3})*(?:\s*,\s*\d{1,2})?\s*(?:TL|₺)\b", " ", s, flags=re.I)
-    s = re.sub(r"\s+", " ", s).strip(" :-•|,")
-    s = re.sub(r"\s*\|\s*(?:teknosa|vatan bilgisayar|hepsiburada|n11|amazon|boyner|columbia|decathlon|pazarama).*$", "", s, flags=re.I)
-    s = re.sub(r"\s+(?:favorilere ekle|sepete ekle|kargo bedava|ücretsiz kargo|hızlı incele).*$", "", s, flags=re.I)
-    s = re.sub(r"\s+\d[.,]\d\s*(?:yıldız|yildiz|puan).*$", "", s, flags=re.I)
-    s = re.sub(r"\s*\(\s*\d+\s*(?:değerlendirme|degerlendirme|yorum)?\s*\)\s*$", "", s, flags=re.I)
-    return metin_temizle(s, 170)
 
 
 def slug_dan_baslik(url: str) -> str:
