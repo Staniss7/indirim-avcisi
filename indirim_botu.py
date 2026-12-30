@@ -352,6 +352,23 @@ def og_onizleme_getir(url: str, timeout: int = 6) -> Dict[str, Any]:
         anahtar = ad_m.group(1).strip().lower()
         deger = metin_temizle(val_m.group(1), 260)
         if not deger:
+            continue
+        if anahtar in ("og:title", "twitter:title") and not meta_bilgi.get("baslik"):
+            meta_bilgi["baslik"] = baslik_temizle(deger)
+        elif anahtar in ("og:description", "twitter:description", "description") and not meta_bilgi.get("aciklama"):
+            meta_bilgi["aciklama"] = deger
+        elif anahtar in ("og:image", "twitter:image", "twitter:image:src") and not meta_bilgi.get("gorsel"):
+            g_link = guvenli_link(deger, url)
+            if g_link:
+                meta_bilgi["gorsel"] = g_link
+        elif anahtar in ("product:price:amount", "og:price:amount", "price") and not meta_bilgi.get("fiyat"):
+            f_val = tr_fiyat_coz(deger)
+            if f_val and f_val >= 5:
+                meta_bilgi["fiyat"] = f_val
+
+    return meta_bilgi
+
+
 def link_onizlemeleriyle_zenginlestir(
     kayitlar: List[Dict[str, Any]],
     max_istek: Optional[int] = None,
