@@ -374,60 +374,60 @@ def link_onizlemeleriyle_zenginlestir(
     max_istek: Optional[int] = None,
     sadece_eksik: bool = False,
 ) -> List[Dict[str, Any]]:
-    """Yakalanan fırsatların linklerinden WhatsApp benzeri ön izleme verisi çekip hatalı başlık/fiyat/kodları düzeltir."""
+    """Sadece link ön izlemesini (WhatsApp/OG) çeker; fiyatı olmayan kayıtları listeye eklemez."""
     if not kayitlar:
-        return kayitlar
+        return []
+    temiz_liste: List[Dict[str, Any]] = []
     guncellenen = 0
+    elenen_fiyatsiz = 0
     istek_sayisi = 0
     for k in kayitlar:
         if max_istek is not None and istek_sayisi >= max_istek:
-            break
+            if k.get("yeni_fiyat") and k["yeni_fiyat"] >= 5:
+                temiz_liste.append(k)
+            else:
+                elenen_fiyatsiz += 1
+            continue
         link = str(k.get("link") or "").strip()
         if not link or _liste_sayfasi_mi(link):
+            elenen_fiyatsiz += 1
             continue
-        # Arşivdeki eski kayıtları yeniden tararken zaten görseli ve ön izlemesi olanları atla
-        if sadece_eksik and k.get("gorsel") and k.get("onizleme_tamam"):
+        if sadece_eksik and k.get("onizleme_tamam"):
+            if k.get("yeni_fiyat") and k["yeni_fiyat"] >= 5:
+                temiz_liste.append(k)
+            else:
+                elenen_fiyatsiz += 1
             continue
+
         istek_sayisi += 1
         og = og_onizleme_getir(link)
-        if not og:
-            continue
+        if og:
+            if og.get("baslik"):
+                k["baslik"] = og["baslik"]
+            if og.get("gorsel"):
+                k["gorsel"] = og["gorsel"]
+            if og.get("fiyat") and og["fiyat"] >= 5:
+                k["yeni_fiyat"] = og["fiyat"]
+                if k.get("eski_fiyat") and k["eski_fiyat"] <= k["yeni_fiyat"]:
+                    k["eski_fiyat"] = None
+            k["onizleme_tamam"] = True
+            guncellenen += 1
 
-        degisti = False
-        og_baslik = og.get("baslik", "")
-        if og_baslik and len(og_baslik) >= 8 and not yorum_veya_cop_mu(og_baslik, og_baslik):
-            k["baslik"] = og_baslik
-            degisti = True
-
-        if og.get("gorsel"):
-            k["gorsel"] = og["gorsel"]
-            degisti = True
-
-        # Kesin OG ürün fiyatı varsa her zaman önceliklendir (yanlış regex fiyatını düzeltir)
-        if og.get("fiyat") and og["fiyat"] >= 5:
-            k["yeni_fiyat"] = og["fiyat"]
-            if k.get("eski_fiyat") and k["eski_fiyat"] <= k["yeni_fiyat"]:
-                k["eski_fiyat"] = None
-            degisti = True
-
-        # Tutarsız / yanıltıcı fiyatları temizle
-        ef = k.get("eski_fiyat")
+        # Fiyatı olmayanları kesinlikle ekleme
         yf = k.get("yeni_fiyat")
-        if yf is not None and yf < 5:
-            k["yeni_fiyat"] = None
-        if ef is not None and yf is not None and ef <= yf:
+        if yf is None or yf < 5:
+            elenen_fiyatsiz += 1
+            continue
+        if k.get("eski_fiyat") is not None and k["eski_fiyat"] <= yf:
             k["eski_fiyat"] = None
-        if k.get("indirim_orani") is not None and (k["indirim_orani"] < 1 or k["indirim_orani"] > 90):
-            k["indirim_orani"] = None
 
-        aciklama = og.get("aciklama", "")
-        if aciklama:
-            if not k.get("olasi_kodlar"):
-                kodlar = kodlari_cikar(f"{og_baslik} {aciklama}")
-                if kodlar:
-                    k["olasi_kodlar"] = kodlar
-                    degisti = True
-            if not k.get("indirim_orani") and not k.get("yeni_fiyat"):
+        temiz_liste.append(k)
+
+    print(
+        f"[i] Link ön izleme özeti: {istek_sayisi} link tarandı, "
+        f"{guncellenen} ön izleme alındı, {elenen_fiyatsiz} fiyatsız kayıt elendi."
+    )
+    return temiz_liste
                 ef_a, yf_a, oran_a = fiyat_ve_oran_cikar(aciklama)
                 if ef_a or yf_a or oran_a:
                     k["eski_fiyat"] = k.get("eski_fiyat") or ef_a
@@ -855,10 +855,15 @@ class TarayiciYoneticisi:
 # 5. HTML / JSON-LD / KART AYRIŞTIRICI
 # =============================================================================
 def baslik_temizle(raw: str) -> str:
-    s = metin_temizle(raw, 220)
-    if not s:
+    # Sadece link ön izlemesinden gelen metni bozmadan döndür
+    return metin_temizle(raw, 180)
         return ""
     s = re.sub(r"^(?:reklam|sponsorlu|yeni|fırsat|firsat|sepette)\s*[:\-|•]\s*", "", s, flags=re.I)
+    s = re.sub(r"^[-+]?\s*%\s*\d{1,2}\s*", "", s)
+    s = re.sub(r"\b\d+\s*günün\s*en\s*düşük\s*fiyatı\b", " ", s, flags=re.I)
+    s = re.sub(r"\b(?:fırsatın\s*fiyatı|önceki|liste\s*fiyatı|şimdiki\s*fiyat)\s*:?", " ", s, flags=re.I)
+    s = re.sub(r"\b\d{1,3}(?:\.\d{3})*(?:\s*,\s*\d{1,2})?\s*(?:TL|₺)\b", " ", s, flags=re.I)
+    s = re.sub(r"\s+", " ", s).strip(" :-•|,")
     s = re.sub(r"\s*\|\s*(?:teknosa|vatan bilgisayar|hepsiburada|n11|amazon|boyner|columbia|decathlon|pazarama).*$", "", s, flags=re.I)
     s = re.sub(r"\s+(?:favorilere ekle|sepete ekle|kargo bedava|ücretsiz kargo|hızlı incele).*$", "", s, flags=re.I)
     s = re.sub(r"\s+\d[.,]\d\s*(?:yıldız|yildiz|puan).*$", "", s, flags=re.I)
