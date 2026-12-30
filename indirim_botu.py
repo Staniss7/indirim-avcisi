@@ -302,6 +302,35 @@ def guvenli_link(link: str, base_url: str = "") -> str:
 def _link_tekil_anahtari(link: str) -> str:
     s = guvenli_link(link)
     if not s:
+        return ""
+    try:
+        p = urllib.parse.urlparse(s)
+        yol = re.sub(r"/+$", "", p.path.lower())
+        return f"{p.netloc.lower()}{yol}"
+    except Exception:
+        return ""
+
+
+def _liste_sayfasi_mi(url: str) -> bool:
+    s = str(url or "").lower()
+    for hedef in WEB_SITELERI:
+        h_url = hedef.get("url", "").lower().rstrip("/")
+        if h_url and s.rstrip("/") == h_url:
+            return True
+    try:
+        yol = urllib.parse.urlparse(s).path.rstrip("/")
+        return yol in ("", "/kampanyalar", "/deals", "/outlet", "/indirim", "/firsat-urunleri", "/webe-ozel-urunler")
+    except Exception:
+        return False
+
+
+def _urun_detay_linki_mi(url: str) -> bool:
+    s = str(url or "").lower()
+    if not s or _liste_sayfasi_mi(s):
+        return False
+    return bool(re.search(r"(/dp/|/gp/product/|-p-\d|-pm-\d|-c-\d|\burun\b|\bproduct\b|\bitem\b)", s))
+
+
 def og_onizleme_getir(url: str, timeout: int = 8) -> Dict[str, Any]:
     """Sayfanın OpenGraph (og:title, og:image, og:price) ve JSON-LD Product fiyat verilerini çeker."""
     if not url or _liste_sayfasi_mi(url):
