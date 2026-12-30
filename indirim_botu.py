@@ -53,8 +53,7 @@ if _url_match:
 
 # OpenRouter anahtarı (sk-or-...) algılanırsa veya URL'de openrouter geçerse doğrudan OpenRouter kullan
 if ("sk-or-" in AI_API_KEY) or ("openrouter" in AI_BASE_URL.lower()):
-    if not AI_BASE_URL:
-        AI_BASE_URL = "https://openrouter.ai/api/v1"
+    AI_BASE_URL = "https://openrouter.ai/api/v1"
     if not AI_MODEL:
         AI_MODEL = "google/gemini-2.0-flash-exp:free"
 elif not AI_BASE_URL:
