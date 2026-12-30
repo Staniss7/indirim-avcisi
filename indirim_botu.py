@@ -46,6 +46,11 @@ GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.0-flash").strip()
 AI_BASE_URL = os.environ.get("AI_BASE_URL", "").strip().rstrip("/")
 AI_MODEL = os.environ.get("AI_MODEL", "").strip()
 
+# GitHub Secrets içine Markdown link formatında ([https://...](https://...)) yapıştırıldıysa temizle
+_url_match = re.search(r"https?://[^\s\)\]>\"']+", AI_BASE_URL)
+if _url_match:
+    AI_BASE_URL = _url_match.group(0).rstrip("/")
+
 # OpenRouter anahtarı (sk-or-...) algılanırsa veya URL'de openrouter geçerse doğrudan OpenRouter kullan
 if ("sk-or-" in AI_API_KEY) or ("openrouter" in AI_BASE_URL.lower()):
     if not AI_BASE_URL:
