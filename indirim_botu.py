@@ -253,6 +253,18 @@ def gecerli_fiyat_veya_kupon_var_mi(k: Dict[str, Any]) -> bool:
     return bool(fiyat_var or oran_var or kod_var)
 
 
+def gecerli_link_var_mi(k: Dict[str, Any]) -> bool:
+    """Kaydın çalışan bir http/https ürün veya kampanya linki olduğunu doğrular."""
+    if not isinstance(k, dict):
+        return False
+    link = guvenli_link(str(k.get("link") or ""))
+    if not link:
+        return False
+    if not k.get("topluluk_onayli") and _liste_sayfasi_mi(link):
+        return False
+    return True
+
+
 def json_yukle(dosya: str) -> List[Dict[str, Any]]:
     if not os.path.exists(dosya):
         return []
@@ -1287,6 +1299,7 @@ def arsiv_ile_birlestir(
     aktif_eski = [
         k for k in eski_liste
         if not kayit_suresi_doldu_mu(k, bugun_key)
+        and gecerli_link_var_mi(k)
         and k.get("onizleme_tamam")
         and k.get("gorsel")
         and k.get("yeni_fiyat") and k["yeni_fiyat"] >= 5
@@ -1329,6 +1342,7 @@ def arsiv_ile_birlestir(
     birlesik = [
         k for k in birlesik
         if not kayit_suresi_doldu_mu(k, bugun_key)
+        and gecerli_link_var_mi(k)
         and gecerli_fiyat_veya_kupon_var_mi(k)
         and not yorum_veya_cop_mu(str(k.get("baslik") or ""), str(k.get("sart") or ""))
     ]
