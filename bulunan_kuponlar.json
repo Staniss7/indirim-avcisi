@@ -1,5 +1,99 @@
 [
   {
+    "kaynak": "Boyner Kampanyalar",
+    "kategori": "giyim",
+    "tur": "kampanya",
+    "baslik": "VERSUS2_VARIO CYLINDRICAL SKI Kayak Gözlüğü CBG054 CB.261",
+    "olasi_kodlar": [
+      "CBG054"
+    ],
+    "sart": "",
+    "eski_fiyat": null,
+    "yeni_fiyat": null,
+    "indirim_orani": null,
+    "son_tarih": "",
+    "link": "https://www.boyner.com.tr/cebe-versus2vario-cylindrical-ski-kayak-gozlugu-cbg054-cb261-p-15839032",
+    "tarih": "2026-12-30 18:13:45",
+    "taranma_zamani": "2026-12-30 18:13:45"
+  },
+  {
+    "kaynak": "Boyner Kampanyalar",
+    "kategori": "giyim",
+    "tur": "kampanya",
+    "baslik": "7.199,10 TL %33 İndirim Sepette 4.823,40 TL",
+    "olasi_kodlar": [],
+    "sart": "Sepette indirim",
+    "eski_fiyat": 7199.1,
+    "yeni_fiyat": 4823.4,
+    "indirim_orani": 33,
+    "son_tarih": "",
+    "link": "https://www.boyner.com.tr/kampanyalar-c-3614",
+    "tarih": "2026-12-30 18:13:45",
+    "taranma_zamani": "2026-12-30 18:13:45"
+  },
+  {
+    "kaynak": "Boyner Kampanyalar",
+    "kategori": "giyim",
+    "tur": "kampanya",
+    "baslik": "5.499,99 TL %30 İndirim Sepette 3.849,99 TL",
+    "olasi_kodlar": [],
+    "sart": "Sepette indirim",
+    "eski_fiyat": 5499.99,
+    "yeni_fiyat": 3849.99,
+    "indirim_orani": 30,
+    "son_tarih": "",
+    "link": "https://www.boyner.com.tr/kampanyalar-c-3614",
+    "tarih": "2026-12-30 18:13:45",
+    "taranma_zamani": "2026-12-30 18:13:45"
+  },
+  {
+    "kaynak": "Amazon TR Fırsatlar",
+    "kategori": "pazaryeri",
+    "tur": "kampanya",
+    "baslik": "İndirimler tablosu",
+    "olasi_kodlar": [],
+    "sart": "",
+    "eski_fiyat": null,
+    "yeni_fiyat": 200.0,
+    "indirim_orani": 80,
+    "son_tarih": "",
+    "link": "https://www.amazon.com.tr/Turner-Katlanabilir-Y%C3%BCr%C3%BCy%C3%BC%C5%9F-Band%C4%B1-Ko%C5%9Fu/dp/B0HCC8CV6L?ref=dlx_deals_dg_dcl_B0HCC8CV6L_dt_sl14_78_pi&pf_rd_r=262EPD9Y5FZ9EFGK181Y&pf_rd_p=6b26c065-d2ca-433e-852c-22777d1ba378&sbo=RZvfv%2F%2FHxDF%2BO5021pAnSA%3D%3D",
+    "tarih": "2026-12-30 18:13:37",
+    "taranma_zamani": "2026-12-30 18:13:37"
+  },
+  {
+    "kaynak": "N11 Kampanyalar",
+    "kategori": "pazaryeri",
+    "tur": "kampanya",
+    "baslik": "Philips Lattego EP4446/70 Tam Otomatik Espresso Makinesi",
+    "olasi_kodlar": [
+      "EP4446"
+    ],
+    "sart": "",
+    "eski_fiyat": null,
+    "yeni_fiyat": null,
+    "indirim_orani": null,
+    "son_tarih": "",
+    "link": "https://www.n11.com/urun/philips-lattego-ep444670-tam-otomatik-espresso-makinesi-52969771?magaza=n11",
+    "tarih": "2026-12-30 18:13:33",
+    "taranma_zamani": "2026-12-30 18:13:33"
+  },
+  {
+    "kaynak": "N11 Kampanyalar",
+    "kategori": "pazaryeri",
+    "tur": "kampanya",
+    "baslik": "%15'e Varan Sepette İndirim",
+    "olasi_kodlar": [],
+    "sart": "Sepette indirim",
+    "eski_fiyat": null,
+    "yeni_fiyat": null,
+    "indirim_orani": 15,
+    "son_tarih": "",
+    "link": "https://www.n11.com/arama?promotions=2144537&campaignType=DEEP_LINK&referer=home",
+    "tarih": "2026-12-30 18:13:33",
+    "taranma_zamani": "2026-12-30 18:13:33"
+  },
+  {
     "kaynak": "N11 Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
@@ -73,14 +167,14 @@
     "olasi_kodlar": [
       "NDIRIMI"
     ],
-    "sart": "Sepette indirim",
+    "sart": "",
     "eski_fiyat": null,
     "yeni_fiyat": null,
     "indirim_orani": 20,
     "son_tarih": "",
     "link": "https://www.n11.com/arama?promotions=2376191&campaignType=DEEP_LINK&referer=home",
     "tarih": "2026-12-29 21:19:43",
-    "taranma_zamani": "2026-12-29 21:19:43"
+    "taranma_zamani": "2026-12-30 18:13:33"
   },
   {
     "kaynak": "Boyner Kampanyalar",
@@ -581,9 +675,9 @@
     "yeni_fiyat": null,
     "indirim_orani": 40,
     "son_tarih": "",
-    "link": "https://m.n11.com/arama?campaignId=3449956",
+    "link": "https://m.n11.com/arama?campaignId=3444011",
     "tarih": "2026-12-29 20:55:21",
-    "taranma_zamani": "2026-12-29 20:55:21"
+    "taranma_zamani": "2026-12-30 18:13:33"
   },
   {
     "kaynak": "N11 Kampanyalar",
@@ -891,12 +985,12 @@
     ],
     "sart": "",
     "eski_fiyat": null,
-    "yeni_fiyat": 134257.96,
+    "yeni_fiyat": 134430.04,
     "indirim_orani": 1,
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/xaser-lexus-x690-ryzen-7-7800x3d-32gb-ram-1tb-m-2-nvme-ssd-16gb-rtx5060-ti-sivi-sogutmali-masaustu-oyuncu-bilgisayari-p-HBCV0000DB3YZJ?magaza=Xaser",
     "tarih": "2026-12-29 20:55:19",
-    "taranma_zamani": "2026-12-29 20:55:19"
+    "taranma_zamani": "2026-12-30 18:13:29"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -921,12 +1015,12 @@
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 1899.0,
-    "yeni_fiyat": 291.0,
-    "indirim_orani": 8,
+    "yeni_fiyat": 300.0,
+    "indirim_orani": 5,
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/rampage-km-9858-jazzy-v2-klv-sn-r9-kulkalik-30350-mousepad-bygamex-4-in-1-oyuncu-seti-p-HBCV0000DU7RXB?magaza=bykalite",
     "tarih": "2026-12-29 20:55:19",
-    "taranma_zamani": "2026-12-29 20:55:19"
+    "taranma_zamani": "2026-12-30 18:13:29"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -1215,12 +1309,12 @@
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 1479.0,
-    "yeni_fiyat": 454.0,
-    "indirim_orani": 8,
+    "yeni_fiyat": 468.0,
+    "indirim_orani": 5,
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/rampage-km-9858-jazzy-v2-siyah-usb-rgb-aydinlatmali-q-12800-dpi-mouse-gaming-oyuncu-klavye-mouse-set-p-HBCV0000CKD5H6?magaza=bykalite",
     "tarih": "2026-12-29 17:21:33",
-    "taranma_zamani": "2026-12-29 17:21:33"
+    "taranma_zamani": "2026-12-30 18:13:29"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -1894,7 +1988,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/tcl-27g64-gaming-monitoru-27-1ms-180hz-qhd-2k-qd-mini-led-oyuncu-monitoru-hdmi-dp-fast-hva-panel-hdr-600-freesync-tcl-turkiye-garantili-p-HBCV0000GGBKIH?magaza=Hepsiburada",
     "tarih": "2026-12-29 17:00:11",
-    "taranma_zamani": "2026-12-29 21:19:41"
+    "taranma_zamani": "2026-12-30 18:13:29"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
