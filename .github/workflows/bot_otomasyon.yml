@@ -132,8 +132,8 @@ jobs:
             ARGS="$ARGS --site $SITE_FILTRE"
           fi
 
-          echo "Çalıştırılıyor: python indirim_botu.py $ARGS"
-          python indirim_botu.py $ARGS
+          echo "Çalıştırılıyor: python -u indirim_botu.py $ARGS"
+          python -u indirim_botu.py $ARGS
 
       # 7. Değişiklik varsa GitHub'a kaydet
       - name: Yeni sonuçları GitHub'a kaydet
