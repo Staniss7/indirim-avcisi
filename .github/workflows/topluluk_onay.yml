@@ -1,102 +1,88 @@
-name: Topluluk Fırsat Onay Otomasyonu
+name: Topluluk Fırsat Onay ve Temizlik
 
 on:
   issues:
-    types: [opened, labeled, unlabeled, edited]
-  # Actions sekmesinden tüm aktif onaylı Issue'ları tek seferde eşitlemek için
+    types: [labeled, unlabeled, edited, closed, reopened]
+  schedule:
+    # Her gece 03:00 TSİ (00:00 UTC) otomatik temizlik ve kırık link kontrolü
+    - cron: "0 0 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
   issues: write
 
-concurrency:
-  group: topluluk-kupon-senkron
-  cancel-in-progress: false
-
 jobs:
-  # 1. Yeni fırsat önerisi açıldığında GitHub mobil uygulamasına mention bildirimi düşür
-  yeni_oneri_bildir:
-    if: github.event_name == 'issues' && github.event.action == 'opened'
+  onayla_ve_temizle:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Yeni öneriyi @Staniss7 olarak etiketle
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ISSUE_NUMBER: ${{ github.event.issue.number }}
-          ISSUE_TITLE: ${{ github.event.issue.title }}
-          REPO: ${{ github.repository }}
-        run: |
-          if echo "$ISSUE_TITLE" | grep -iqE "fırsat|firsat|indirim|kupon|öneri|oneri"; then
-            gh issue comment "$ISSUE_NUMBER" \
-              --repo "$REPO" \
-              --body "Merhaba @Staniss7, yeni bir fırsat önerisi geldi! İnceleyip yayınlamak için bu Issue'ya \`onaylandi\` etiketi ekleyebilirsin."
-          fi
-
-  # 2. Onaylı Issue'ları topluluk_kuponlar.json dosyasıyla eşitle
-  topluluk_guncelle:
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      ((github.event.action == 'labeled' || github.event.action == 'unlabeled') &&
-        (github.event.label.name == 'onaylandi' || github.event.label.name == 'onaylandı')) ||
-      (github.event.action == 'edited' &&
-        (contains(github.event.issue.labels.*.name, 'onaylandi') ||
-         contains(github.event.issue.labels.*.name, 'onaylandı')))
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
     steps:
       - name: Depoyu indir
         uses: actions/checkout@v4
 
-      - name: Python 3.12 kur
+      - name: Python kur
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: "3.11"
 
-      - name: Onaylı Issue'ları topluluk_kuponlar.json ile eşitle
+      - name: Onaylı Issue'ları eşitle, mükerrer/süre/404 link ve görsel kontrolü yap
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
         run: |
           python3 - <<'PY'
-          import json
-          import os
-          import re
-          import subprocess
+          import json, os, re, subprocess, urllib.error, urllib.request
           from datetime import datetime, timedelta, timezone
 
           REPO = os.environ["REPO"]
           OUT_FILE = "topluluk_kuponlar.json"
-          TR_TZ = timezone(timedelta(hours=3))
-          TODAY = datetime.now(TR_TZ).strftime("%Y-%m-%d")
+          NOW_UTC = datetime.now(timezone.utc)
+          TODAY = datetime.now(timezone(timedelta(hours=3))).strftime("%Y-%m-%d")
+          MAX_AGE_DAYS = 30
 
           def fetch_issues(label):
               cmd = [
-                  "gh", "issue", "list",
-                  "--repo", REPO,
-                  "--state", "all",
-                  "--label", label,
-                  "--limit", "200",
-                  "--json", "number,title,body,createdAt,updatedAt,url"
+                  "gh", "issue", "list", "--repo", REPO, "--state", "all",
+                  "--label", label, "--limit", "200",
+                  "--json", "number,title,body,createdAt,state"
               ]
               res = subprocess.run(cmd, capture_output=True, text=True)
-              if res.returncode != 0:
-                  return []
-              try:
-                  return json.loads(res.stdout or "[]")
-              except Exception:
-                  return []
+              return json.loads(res.stdout or "[]") if res.returncode == 0 else []
+
+          def close_expired_issue(num, reason):
+              subprocess.run(
+                  ["gh", "issue", "edit", str(num), "--repo", REPO, "--add-label", "suresi-doldu"],
+                  capture_output=True, text=True
+              )
+              subprocess.run(
+                  ["gh", "issue", "close", str(num), "--repo", REPO, "--comment", f"Otomatik temizlik: {reason}"],
+                  capture_output=True, text=True
+              )
 
           def parse_section(body, header):
-              pat = rf"###\s*{re.escape(header)}\s*\r?\n(.*?)(?=\r?\n###|\Z)"
-              m = re.search(pat, body or "", re.I | re.S)
+              m = re.search(rf"###\s*{re.escape(header)}\s*\r?\n(.*?)(?=\r?\n###|\Z)", body or "", re.I | re.S)
               if not m:
                   return ""
               val = m.group(1).strip()
-              if val.lower() in ("_boş_", "_bos_", "boş", "bos", "-", "yok"):
-                  return ""
-              return val
+              return "" if val.lower() in ("-", "yok", "bos", "boş", "_boş_", "_bos_") else val
+
+          def url_silinmis_mi(url):
+              """Sadece kesin 404/410 (sayfa/görsel yok veya kaldırıldı) dönerse True verir."""
+              req = urllib.request.Request(
+                  url,
+                  method="HEAD",
+                  headers={"User-Agent": "Mozilla/5.0 (compatible; FirsatRadarLinkCheck/1.0)"},
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=8) as resp:
+                      return int(resp.getcode() or 200) in (404, 410)
+              except urllib.error.HTTPError as e:
+                  return int(e.code) in (404, 410)
+              except Exception:
+                  return False
+
+          def link_key(url):
+              s = re.sub(r"[?#].*$", "", (url or "").strip().lower()).rstrip("/")
+              return s
 
           issues_by_num = {}
           for lbl in ("onaylandi", "onaylandı"):
@@ -104,52 +90,99 @@ jobs:
                   issues_by_num[iss["number"]] = iss
 
           items = []
+          seen_links = set()
+          silinen_tarih = 0
+          silinen_link = 0
+          silinen_mukerrer = 0
+          silinen_gorsel = 0
+
           for num in sorted(issues_by_num.keys(), reverse=True):
               iss = issues_by_num[num]
               body = iss.get("body") or ""
               kaynak = parse_section(body, "Mağaza / Site")
               kategori = (parse_section(body, "Kategori") or "pazaryeri").lower()
               baslik = parse_section(body, "Kampanya Başlığı")
+              fiyat = parse_section(body, "Fiyat")
               kod = parse_section(body, "İndirim Kodu").upper().strip()
+              gorsel = parse_section(body, "Görsel URL").strip()
               bitis = parse_section(body, "Bitiş Tarihi").strip()
               sart = parse_section(body, "Şart / Not").strip()
               link = parse_section(body, "Kampanya Linki").strip()
+              created_raw = iss.get("createdAt") or NOW_UTC.isoformat()
+              is_open = str(iss.get("state") or "").upper() == "OPEN"
 
-              if not kaynak or not baslik:
+              if not kaynak or not baslik or not re.match(r"^https?://", link, re.I):
                   continue
+
+              # 1. Mükerrer link engeli
+              lk = link_key(link)
+              if lk in seen_links:
+                  silinen_mukerrer += 1
+                  continue
+
+              # 2. Bitiş tarihi veya 30 günlük varsayılan ömür kontrolü
+              expired_reason = ""
               if re.match(r"^20\d{2}-\d{2}-\d{2}$", bitis) and bitis < TODAY:
+                  expired_reason = f"Bitiş tarihi ({bitis}) geçti."
+              elif not bitis:
+                  try:
+                      created_dt = datetime.fromisoformat(created_raw.replace("Z", "+00:00"))
+                      if created_dt < NOW_UTC - timedelta(days=MAX_AGE_DAYS):
+                          expired_reason = f"{MAX_AGE_DAYS} günlük varsayılan süre doldu."
+                  except Exception:
+                      pass
+              if expired_reason:
+                  silinen_tarih += 1
+                  if is_open:
+                      close_expired_issue(num, expired_reason)
                   continue
-              if link and not re.match(r"^https?://", link, re.I):
-                  link = ""
 
+              # 3. Kırık link kontrolü (404/410)
+              if url_silinmis_mi(link):
+                  silinen_link += 1
+                  if is_open:
+                      close_expired_issue(num, "Ürün/kampanya linki 404/410 döndürdü.")
+                  continue
+
+              # 4. Kırık görsel kontrolü (404/410)
+              if gorsel:
+                  if not re.match(r"^https?://", gorsel, re.I) or url_silinmis_mi(gorsel):
+                      gorsel = ""
+                      silinen_gorsel += 1
+
+              seen_links.add(lk)
               items.append({
-                  "id": f"topluluk-{num}",
+                  "id": f"onayli-{num}",
                   "kaynak": kaynak[:60],
                   "kategori": kategori if kategori in ("giyim", "pazaryeri", "spor", "teknoloji") else "pazaryeri",
                   "baslik": baslik[:180],
+                  "fiyat": fiyat[:30],
                   "olasi_kodlar": [kod[:32]] if kod else [],
+                  "gorsel": gorsel[:500],
                   "sart": sart[:160],
                   "son_tarih": bitis if re.match(r"^20\d{2}-\d{2}-\d{2}$", bitis) else "",
                   "link": link[:500],
-                  "tarih": iss.get("createdAt") or datetime.now(timezone.utc).isoformat(),
+                  "tarih": created_raw,
                   "topluluk_onayli": True,
               })
 
           with open(OUT_FILE, "w", encoding="utf-8") as f:
               json.dump(items, f, ensure_ascii=False, indent=2)
-          print(f"[✓] {OUT_FILE} güncellendi: {len(items)} aktif onaylı fırsat.")
+          print(
+              f"[✓] {OUT_FILE} güncellendi: {len(items)} aktif fırsat "
+              f"(süresi dolan: {silinen_tarih}, 404/410 link: {silinen_link}, "
+              f"mükerrer: {silinen_mukerrer}, temizlenen görsel: {silinen_gorsel})."
+          )
           PY
 
-      - name: Değişikliği GitHub'a kaydet
+      - name: Değişiklikleri GitHub'a kaydet
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add topluluk_kuponlar.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Topluluk onaylı fırsatlar güncellendi"
-            BRANCH="${GITHUB_REF_NAME:-main}"
-            git pull --rebase --autostash origin "$BRANCH" || true
-            git push origin "HEAD:$BRANCH"
+          if git diff --cached --quiet; then
+            echo "Değişiklik yok."
           else
-            echo "Değişiklik yok, commit atlandı."
+            git commit -m "Topluluk onaylı fırsatlar güncellendi"
+            git push
           fi
