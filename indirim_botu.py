@@ -1242,7 +1242,6 @@ def ai_editor_ile_iyilestir(kayitlar: List[Dict[str, Any]]) -> List[Dict[str, An
             if yedek not in denenecek_modeller:
                 denenecek_modeller.append(yedek)
     denenecek_modeller = denenecek_modeller[:2]
-                denenecek_modeller.append(yedek)
 
     sistem_mesaji = (
         "Sen bir Türkiye e-ticaret fırsat editörüsün. Sana JSON dizisi olarak ürün/kampanya kayıtları verilecek. "
