@@ -1,5 +1,191 @@
 [
   {
+    "kaynak": "Boyner Kampanyalar",
+    "kategori": "giyim",
+    "tur": "kampanya",
+    "baslik": "%47 indirim: 13.900 TL → 7.299 TL",
+    "olasi_kodlar": [],
+    "sart": "Sepette indirim",
+    "eski_fiyat": 13899.99,
+    "yeni_fiyat": 7299.0,
+    "indirim_orani": 47,
+    "son_tarih": "",
+    "link": "https://www.boyner.com.tr/kampanyalar-c-3614",
+    "tarih": "2026-12-30 20:36:18",
+    "taranma_zamani": "2026-12-30 20:36:18"
+  },
+  {
+    "kaynak": "Boyner Kampanyalar",
+    "kategori": "giyim",
+    "tur": "kampanya",
+    "baslik": "%32 indirim: 5.200 TL → 3.499 TL",
+    "olasi_kodlar": [],
+    "sart": "Sepette indirim",
+    "eski_fiyat": 5199.99,
+    "yeni_fiyat": 3499.0,
+    "indirim_orani": 32,
+    "son_tarih": "",
+    "link": "https://www.boyner.com.tr/kampanyalar-c-3614",
+    "tarih": "2026-12-30 20:36:18",
+    "taranma_zamani": "2026-12-30 20:36:18"
+  },
+  {
+    "kaynak": "Boyner Kampanyalar",
+    "kategori": "giyim",
+    "tur": "kampanya",
+    "baslik": "%30 indirim: 5.500 TL → 3.850 TL",
+    "olasi_kodlar": [],
+    "sart": "Sepette indirim",
+    "eski_fiyat": 5499.99,
+    "yeni_fiyat": 3849.99,
+    "indirim_orani": 30,
+    "son_tarih": "",
+    "link": "https://www.boyner.com.tr/kampanyalar-c-3614",
+    "tarih": "2026-12-30 20:36:18",
+    "taranma_zamani": "2026-12-30 20:36:18"
+  },
+  {
+    "kaynak": "Boyner Kampanyalar",
+    "kategori": "giyim",
+    "tur": "kampanya",
+    "baslik": "%25 indirim: 4.249 TL → 3.187 TL",
+    "olasi_kodlar": [],
+    "sart": "Sepette indirim",
+    "eski_fiyat": 4249.0,
+    "yeni_fiyat": 3186.75,
+    "indirim_orani": 25,
+    "son_tarih": "",
+    "link": "https://www.boyner.com.tr/kampanyalar-c-3614",
+    "tarih": "2026-12-30 20:36:18",
+    "taranma_zamani": "2026-12-30 20:36:18"
+  },
+  {
+    "kaynak": "Boyner Kampanyalar",
+    "kategori": "giyim",
+    "tur": "kampanya",
+    "baslik": "%24 indirim: 11.500 TL → 8.699 TL",
+    "olasi_kodlar": [],
+    "sart": "Sepette indirim",
+    "eski_fiyat": 11499.99,
+    "yeni_fiyat": 8699.0,
+    "indirim_orani": 24,
+    "son_tarih": "",
+    "link": "https://www.boyner.com.tr/kampanyalar-c-3614",
+    "tarih": "2026-12-30 20:36:18",
+    "taranma_zamani": "2026-12-30 20:36:18"
+  },
+  {
+    "kaynak": "Boyner Kampanyalar",
+    "kategori": "giyim",
+    "tur": "kampanya",
+    "baslik": "%15 indirim: 2.949 TL → 2.507 TL",
+    "olasi_kodlar": [],
+    "sart": "Sepette indirim",
+    "eski_fiyat": 2949.11,
+    "yeni_fiyat": 2506.74,
+    "indirim_orani": 15,
+    "son_tarih": "",
+    "link": "https://www.boyner.com.tr/kampanyalar-c-3614",
+    "tarih": "2026-12-30 20:36:18",
+    "taranma_zamani": "2026-12-30 20:36:18"
+  },
+  {
+    "kaynak": "Boyner Kampanyalar",
+    "kategori": "giyim",
+    "tur": "kampanya",
+    "baslik": "%13 indirim: 11.500 TL → 9.949 TL",
+    "olasi_kodlar": [],
+    "sart": "Sepette indirim",
+    "eski_fiyat": 11499.99,
+    "yeni_fiyat": 9949.0,
+    "indirim_orani": 13,
+    "son_tarih": "",
+    "link": "https://www.boyner.com.tr/kampanyalar-c-3614",
+    "tarih": "2026-12-30 20:36:18",
+    "taranma_zamani": "2026-12-30 20:36:18"
+  },
+  {
+    "kaynak": "Boyner Outlet",
+    "kategori": "giyim",
+    "tur": "outlet",
+    "baslik": "%47 indirim: 1.900 TL → 1.000 TL",
+    "olasi_kodlar": [],
+    "sart": "Sepette indirim",
+    "eski_fiyat": 1899.99,
+    "yeni_fiyat": 999.99,
+    "indirim_orani": 47,
+    "son_tarih": "",
+    "link": "https://www.boyner.com.tr/outlet-x-c3357225",
+    "tarih": "2026-12-30 20:36:17",
+    "taranma_zamani": "2026-12-30 20:36:17"
+  },
+  {
+    "kaynak": "N11 Kampanyalar",
+    "kategori": "pazaryeri",
+    "tur": "kampanya",
+    "baslik": "750 TL alışverişe 250 TL kupon",
+    "olasi_kodlar": [
+      "KUPONU"
+    ],
+    "sart": "",
+    "eski_fiyat": null,
+    "yeni_fiyat": 750.0,
+    "indirim_orani": null,
+    "son_tarih": "",
+    "link": "https://www.n11.com/arama?promotions=2127408&campaignType=DEEP_LINK&referer=home",
+    "tarih": "2026-12-30 20:36:07",
+    "taranma_zamani": "2026-12-30 20:36:07"
+  },
+  {
+    "kaynak": "N11 Kampanyalar",
+    "kategori": "pazaryeri",
+    "tur": "kampanya",
+    "baslik": "%45 Sepet İndirimi",
+    "olasi_kodlar": [],
+    "sart": "Sepette indirim",
+    "eski_fiyat": null,
+    "yeni_fiyat": null,
+    "indirim_orani": 45,
+    "son_tarih": "",
+    "link": "https://www.n11.com/arama?promotions=2133404&campaignType=DEEP_LINK&referer=home",
+    "tarih": "2026-12-30 20:36:07",
+    "taranma_zamani": "2026-12-30 20:36:07"
+  },
+  {
+    "kaynak": "N11 Kampanyalar",
+    "kategori": "pazaryeri",
+    "tur": "kampanya",
+    "baslik": "4.500 TL alışverişe 200 TL kupon",
+    "olasi_kodlar": [
+      "KUPONU"
+    ],
+    "sart": "",
+    "eski_fiyat": null,
+    "yeni_fiyat": 4500.0,
+    "indirim_orani": null,
+    "son_tarih": "",
+    "link": "https://www.n11.com/arama?promotions=2362160&campaignType=DEEP_LINK&referer=home",
+    "tarih": "2026-12-30 20:36:07",
+    "taranma_zamani": "2026-12-30 20:36:07"
+  },
+  {
+    "kaynak": "N11 Kampanyalar",
+    "kategori": "pazaryeri",
+    "tur": "kampanya",
+    "baslik": "2.000 TL alışverişe 200 TL kupon",
+    "olasi_kodlar": [
+      "KUPONU"
+    ],
+    "sart": "",
+    "eski_fiyat": null,
+    "yeni_fiyat": 2000.0,
+    "indirim_orani": null,
+    "son_tarih": "",
+    "link": "https://www.n11.com/arama?promotions=2393199&campaignType=DEEP_LINK&referer=home",
+    "tarih": "2026-12-30 20:36:07",
+    "taranma_zamani": "2026-12-30 20:36:07"
+  },
+  {
     "kaynak": "Boyner Outlet",
     "kategori": "giyim",
     "tur": "outlet",
@@ -78,7 +264,7 @@
     "kaynak": "Teknosa Outlet",
     "kategori": "teknoloji",
     "tur": "outlet",
-    "baslik": "Remington S5505 Pro-Ceramic Ultra Saç Düzleştrici (OUTLET)",
+    "baslik": "Remington S5505 Pro-Ceramic Ultra Saç Düzleştrici (OUTLET) Fiyatı ve Özellikleri",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 2499.0,
@@ -87,7 +273,8 @@
     "son_tarih": "",
     "link": "https://www.teknosa.com/remington-s5505-pro-ceramic-ultra-sac-duzlestrici-outlet-p-202604270117",
     "tarih": "2026-12-30 18:57:35",
-    "taranma_zamani": "2026-12-30 18:57:35"
+    "taranma_zamani": "2026-12-30 20:35:56",
+    "gorsel": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/600/600/productimage/202604270117/202604270117_0_MC/121373194.jpg"
   },
   {
     "kaynak": "Boyner Kampanyalar",
@@ -172,7 +359,7 @@
     "kaynak": "N11 Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "%15'e Varan Sepette İndirim",
+    "baslik": "%15'e varan sepette indirim",
     "olasi_kodlar": [],
     "sart": "Sepette indirim",
     "eski_fiyat": null,
@@ -181,7 +368,7 @@
     "son_tarih": "",
     "link": "https://www.n11.com/arama?promotions=2144537&campaignType=DEEP_LINK&referer=home",
     "tarih": "2026-12-30 18:13:33",
-    "taranma_zamani": "2026-12-30 18:13:33"
+    "taranma_zamani": "2026-12-30 20:36:07"
   },
   {
     "kaynak": "N11 Kampanyalar",
@@ -204,7 +391,7 @@
     "kaynak": "N11 Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "%7 Sepette İndirim",
+    "baslik": "%7 sepette indirim",
     "olasi_kodlar": [],
     "sart": "Sepette indirim",
     "eski_fiyat": null,
@@ -213,7 +400,7 @@
     "son_tarih": "",
     "link": "https://www.n11.com/arama?promotions=2046421&campaignType=DEEP_LINK&referer=home",
     "tarih": "2026-12-29 21:19:43",
-    "taranma_zamani": "2026-12-29 21:19:43"
+    "taranma_zamani": "2026-12-30 20:36:07"
   },
   {
     "kaynak": "N11 Kampanyalar",
@@ -364,6 +551,36 @@
     "kaynak": "Boyner Kampanyalar",
     "kategori": "giyim",
     "tur": "kampanya",
+    "baslik": "500 TL indirim: 7.999 TL → 7.499 TL",
+    "olasi_kodlar": [],
+    "sart": "Sepette indirim",
+    "eski_fiyat": 7999.0,
+    "yeni_fiyat": 7499.0,
+    "indirim_orani": 6,
+    "son_tarih": "",
+    "link": "https://www.boyner.com.tr/kampanyalar-c-3614",
+    "tarih": "2026-12-29 20:55:30",
+    "taranma_zamani": "2026-12-30 20:36:18"
+  },
+  {
+    "kaynak": "Boyner Kampanyalar",
+    "kategori": "giyim",
+    "tur": "kampanya",
+    "baslik": "%50 indirim: 9.099 TL → 4.499 TL",
+    "olasi_kodlar": [],
+    "sart": "Sepette indirim",
+    "eski_fiyat": 9099.0,
+    "yeni_fiyat": 4499.0,
+    "indirim_orani": 50,
+    "son_tarih": "",
+    "link": "https://www.boyner.com.tr/kampanyalar-c-3614",
+    "tarih": "2026-12-29 20:55:30",
+    "taranma_zamani": "2026-12-30 20:36:18"
+  },
+  {
+    "kaynak": "Boyner Kampanyalar",
+    "kategori": "giyim",
+    "tur": "kampanya",
     "baslik": "5.499,99 TL %10 İndirim Sepette 4.949,99 TL",
     "olasi_kodlar": [],
     "sart": "Sepette indirim",
@@ -424,6 +641,21 @@
     "kaynak": "Boyner Kampanyalar",
     "kategori": "giyim",
     "tur": "kampanya",
+    "baslik": "%30 indirim: 15.200 TL → 10.499 TL",
+    "olasi_kodlar": [],
+    "sart": "Sepette indirim",
+    "eski_fiyat": 15200.0,
+    "yeni_fiyat": 10499.0,
+    "indirim_orani": 30,
+    "son_tarih": "",
+    "link": "https://www.boyner.com.tr/kampanyalar-c-3614",
+    "tarih": "2026-12-29 20:55:30",
+    "taranma_zamani": "2026-12-30 20:36:18"
+  },
+  {
+    "kaynak": "Boyner Kampanyalar",
+    "kategori": "giyim",
+    "tur": "kampanya",
     "baslik": "3.849 TL %20 İndirim Sepette 3.079,20 TL",
     "olasi_kodlar": [],
     "sart": "Sepette indirim",
@@ -434,6 +666,21 @@
     "link": "https://www.boyner.com.tr/kampanyalar-c-3614",
     "tarih": "2026-12-29 20:55:30",
     "taranma_zamani": "2026-12-29 20:55:30"
+  },
+  {
+    "kaynak": "Boyner Kampanyalar",
+    "kategori": "giyim",
+    "tur": "kampanya",
+    "baslik": "%20 indirim: 3.849 TL → 3.079 TL",
+    "olasi_kodlar": [],
+    "sart": "Sepette indirim",
+    "eski_fiyat": 3849.0,
+    "yeni_fiyat": 3079.2,
+    "indirim_orani": 20,
+    "son_tarih": "",
+    "link": "https://www.boyner.com.tr/kampanyalar-c-3614",
+    "tarih": "2026-12-29 20:55:30",
+    "taranma_zamani": "2026-12-30 20:36:18"
   },
   {
     "kaynak": "Boyner Kampanyalar",
@@ -559,6 +806,36 @@
     "kaynak": "Boyner Outlet",
     "kategori": "giyim",
     "tur": "outlet",
+    "baslik": "%60 indirim: 7.999 TL → 3.199 TL",
+    "olasi_kodlar": [],
+    "sart": "Sepette indirim",
+    "eski_fiyat": 7999.0,
+    "yeni_fiyat": 3199.0,
+    "indirim_orani": 60,
+    "son_tarih": "",
+    "link": "https://www.boyner.com.tr/outlet-x-c3357225",
+    "tarih": "2026-12-29 20:55:29",
+    "taranma_zamani": "2026-12-30 20:36:17"
+  },
+  {
+    "kaynak": "Boyner Outlet",
+    "kategori": "giyim",
+    "tur": "outlet",
+    "baslik": "500 TL indirim: 4.549 TL → 4.049 TL",
+    "olasi_kodlar": [],
+    "sart": "Sepette indirim",
+    "eski_fiyat": 4549.0,
+    "yeni_fiyat": 4049.0,
+    "indirim_orani": 11,
+    "son_tarih": "",
+    "link": "https://www.boyner.com.tr/outlet-x-c3357225",
+    "tarih": "2026-12-29 20:55:29",
+    "taranma_zamani": "2026-12-30 20:36:17"
+  },
+  {
+    "kaynak": "Boyner Outlet",
+    "kategori": "giyim",
+    "tur": "outlet",
     "baslik": "499,99 TL'DEN BAŞLAYAN FİYATLAR",
     "olasi_kodlar": [],
     "sart": "",
@@ -569,6 +846,21 @@
     "link": "https://www.boyner.com.tr/outlet-x-c3357225",
     "tarih": "2026-12-29 20:55:29",
     "taranma_zamani": "2026-12-29 20:55:29"
+  },
+  {
+    "kaynak": "Boyner Outlet",
+    "kategori": "giyim",
+    "tur": "outlet",
+    "baslik": "%40 indirim: 2.999 TL → 1.799 TL",
+    "olasi_kodlar": [],
+    "sart": "Sepette indirim",
+    "eski_fiyat": 2999.0,
+    "yeni_fiyat": 1799.4,
+    "indirim_orani": 40,
+    "son_tarih": "",
+    "link": "https://www.boyner.com.tr/outlet-x-c3357225",
+    "tarih": "2026-12-29 20:55:29",
+    "taranma_zamani": "2026-12-30 20:36:17"
   },
   {
     "kaynak": "Boyner Outlet",
@@ -728,7 +1020,7 @@
     "kaynak": "N11 Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "%50 Sepette İndirim",
+    "baslik": "%50 sepette indirim",
     "olasi_kodlar": [],
     "sart": "Sepette indirim",
     "eski_fiyat": null,
@@ -737,7 +1029,7 @@
     "son_tarih": "",
     "link": "https://m.n11.com/arama?campaignId=3233863",
     "tarih": "2026-12-29 20:55:21",
-    "taranma_zamani": "2026-12-29 20:55:21"
+    "taranma_zamani": "2026-12-30 20:36:07"
   },
   {
     "kaynak": "N11 Kampanyalar",
@@ -758,7 +1050,7 @@
     "kaynak": "N11 Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "%40 Sepette İndirim",
+    "baslik": "%40 sepette indirim",
     "olasi_kodlar": [],
     "sart": "Sepette indirim",
     "eski_fiyat": null,
@@ -767,7 +1059,7 @@
     "son_tarih": "",
     "link": "https://m.n11.com/arama?campaignId=3444011",
     "tarih": "2026-12-29 20:55:21",
-    "taranma_zamani": "2026-12-30 18:13:33"
+    "taranma_zamani": "2026-12-30 20:36:07"
   },
   {
     "kaynak": "N11 Kampanyalar",
@@ -790,7 +1082,7 @@
     "kaynak": "N11 Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "%35 Sepette İndirim",
+    "baslik": "%35 sepette indirim",
     "olasi_kodlar": [],
     "sart": "Sepette indirim",
     "eski_fiyat": null,
@@ -799,13 +1091,13 @@
     "son_tarih": "",
     "link": "https://m.n11.com/arama?campaignId=3449955",
     "tarih": "2026-12-29 20:55:21",
-    "taranma_zamani": "2026-12-29 20:55:21"
+    "taranma_zamani": "2026-12-30 20:36:07"
   },
   {
     "kaynak": "N11 Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "%30 Sepette İndirim",
+    "baslik": "%30 sepette indirim",
     "olasi_kodlar": [],
     "sart": "Sepette indirim",
     "eski_fiyat": null,
@@ -814,7 +1106,7 @@
     "son_tarih": "",
     "link": "https://m.n11.com/arama?campaignId=3451020",
     "tarih": "2026-12-29 20:55:21",
-    "taranma_zamani": "2026-12-29 20:55:21"
+    "taranma_zamani": "2026-12-30 20:36:07"
   },
   {
     "kaynak": "N11 Kampanyalar",
@@ -835,7 +1127,7 @@
     "kaynak": "N11 Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "%25 Sepette İndirim",
+    "baslik": "%25 sepette indirim",
     "olasi_kodlar": [],
     "sart": "Sepette indirim",
     "eski_fiyat": null,
@@ -844,13 +1136,13 @@
     "son_tarih": "",
     "link": "https://m.n11.com/arama?campaignId=3430357",
     "tarih": "2026-12-29 20:55:21",
-    "taranma_zamani": "2026-12-29 20:55:21"
+    "taranma_zamani": "2026-12-30 20:36:07"
   },
   {
     "kaynak": "N11 Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "%20 Sepette İndirim",
+    "baslik": "%20 sepette indirim",
     "olasi_kodlar": [],
     "sart": "Sepette indirim",
     "eski_fiyat": null,
@@ -859,7 +1151,7 @@
     "son_tarih": "",
     "link": "https://m.n11.com/arama?campaignId=3446465",
     "tarih": "2026-12-29 20:55:21",
-    "taranma_zamani": "2026-12-29 21:19:43"
+    "taranma_zamani": "2026-12-30 20:36:07"
   },
   {
     "kaynak": "N11 Kampanyalar",
@@ -917,7 +1209,7 @@
     "kaynak": "N11 Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "%18 Sepette İndirim",
+    "baslik": "%18 sepette indirim",
     "olasi_kodlar": [],
     "sart": "Sepette indirim",
     "eski_fiyat": null,
@@ -926,13 +1218,13 @@
     "son_tarih": "",
     "link": "https://m.n11.com/arama?campaignId=3451004",
     "tarih": "2026-12-29 20:55:21",
-    "taranma_zamani": "2026-12-29 20:55:21"
+    "taranma_zamani": "2026-12-30 20:36:07"
   },
   {
     "kaynak": "N11 Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "%15 Sepette İndirim",
+    "baslik": "%15 sepette indirim",
     "olasi_kodlar": [],
     "sart": "Sepette indirim",
     "eski_fiyat": null,
@@ -941,13 +1233,13 @@
     "son_tarih": "",
     "link": "https://m.n11.com/arama?campaignId=3451029",
     "tarih": "2026-12-29 20:55:21",
-    "taranma_zamani": "2026-12-29 20:55:21"
+    "taranma_zamani": "2026-12-30 20:36:07"
   },
   {
     "kaynak": "N11 Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "%14 Sepette İndirim",
+    "baslik": "%14 sepette indirim",
     "olasi_kodlar": [],
     "sart": "Sepette indirim",
     "eski_fiyat": null,
@@ -956,13 +1248,13 @@
     "son_tarih": "",
     "link": "https://m.n11.com/arama?campaignId=3454059",
     "tarih": "2026-12-29 20:55:21",
-    "taranma_zamani": "2026-12-29 20:55:21"
+    "taranma_zamani": "2026-12-30 20:36:07"
   },
   {
     "kaynak": "N11 Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "%13 Sepette İndirim",
+    "baslik": "%13 sepette indirim",
     "olasi_kodlar": [],
     "sart": "Sepette indirim",
     "eski_fiyat": null,
@@ -971,7 +1263,7 @@
     "son_tarih": "",
     "link": "https://m.n11.com/arama?campaignId=3451023",
     "tarih": "2026-12-29 20:55:21",
-    "taranma_zamani": "2026-12-29 20:55:21"
+    "taranma_zamani": "2026-12-30 20:36:07"
   },
   {
     "kaynak": "N11 Kampanyalar",
@@ -992,7 +1284,7 @@
     "kaynak": "N11 Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "%12 Sepette İndirim",
+    "baslik": "%12 sepette indirim",
     "olasi_kodlar": [],
     "sart": "Sepette indirim",
     "eski_fiyat": null,
@@ -1001,13 +1293,13 @@
     "son_tarih": "",
     "link": "https://m.n11.com/arama?campaignId=3449985",
     "tarih": "2026-12-29 20:55:21",
-    "taranma_zamani": "2026-12-29 20:55:21"
+    "taranma_zamani": "2026-12-30 20:36:07"
   },
   {
     "kaynak": "N11 Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "%11 Sepette İndirim",
+    "baslik": "%11 sepette indirim",
     "olasi_kodlar": [],
     "sart": "Sepette indirim",
     "eski_fiyat": null,
@@ -1016,13 +1308,13 @@
     "son_tarih": "",
     "link": "https://m.n11.com/arama?campaignId=3451019",
     "tarih": "2026-12-29 20:55:21",
-    "taranma_zamani": "2026-12-29 20:55:21"
+    "taranma_zamani": "2026-12-30 20:36:07"
   },
   {
     "kaynak": "N11 Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "100 TL Sepette İndirim",
+    "baslik": "100 TL sepette indirim",
     "olasi_kodlar": [],
     "sart": "Sepette indirim",
     "eski_fiyat": null,
@@ -1031,13 +1323,13 @@
     "son_tarih": "",
     "link": "https://m.n11.com/arama?campaignId=3454084",
     "tarih": "2026-12-29 20:55:21",
-    "taranma_zamani": "2026-12-29 20:55:21"
+    "taranma_zamani": "2026-12-30 20:36:07"
   },
   {
     "kaynak": "N11 Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "%10 Sepette İndirim",
+    "baslik": "%10 sepette indirim",
     "olasi_kodlar": [],
     "sart": "Sepette indirim",
     "eski_fiyat": null,
@@ -1046,7 +1338,7 @@
     "son_tarih": "",
     "link": "https://m.n11.com/arama?campaignId=3476984",
     "tarih": "2026-12-29 20:55:21",
-    "taranma_zamani": "2026-12-29 20:55:21"
+    "taranma_zamani": "2026-12-30 20:36:07"
   },
   {
     "kaynak": "N11 Kampanyalar",
@@ -1069,7 +1361,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Xaser Lexus X690 Oyuncu Masaüstü Bilgisayar",
+    "baslik": "Xaser Lexus X690 Ryzen 7 7800X3D 32GB RAM 1TB SSD 16GB RTX5060 Ti",
     "olasi_kodlar": [
       "RTX5060"
     ],
@@ -1080,7 +1372,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/xaser-lexus-x690-ryzen-7-7800x3d-32gb-ram-1tb-m-2-nvme-ssd-16gb-rtx5060-ti-sivi-sogutmali-masaustu-oyuncu-bilgisayari-p-HBCV0000DB3YZJ?magaza=Xaser",
     "tarih": "2026-12-29 20:55:19",
-    "taranma_zamani": "2026-12-30 20:22:36"
+    "taranma_zamani": "2026-12-30 20:36:05"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -1101,7 +1393,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Rampage Oyuncu Klavye Mouse Seti",
+    "baslik": "Rampage KM-9858 Jazzy V2 Mousepad 4 In 1 Oyuncu Seti",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 1899.0,
@@ -1110,7 +1402,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/rampage-km-9858-jazzy-v2-klv-sn-r9-kulkalik-30350-mousepad-bygamex-4-in-1-oyuncu-seti-p-HBCV0000DU7RXB?magaza=bykalite",
     "tarih": "2026-12-29 20:55:19",
-    "taranma_zamani": "2026-12-30 20:22:36"
+    "taranma_zamani": "2026-12-30 20:36:05"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -1193,7 +1485,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Creality Hyper PLA Filament 1.75mm 1kg Siyah",
+    "baslik": "Creality Hyper PLA Filament Siyah 1.75MM 1kg Plastik 3D Yazıcı",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 880.0,
@@ -1202,13 +1494,13 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/creality-hyper-pla-filament-siyah-1-75mm-1kg-plastik-malzeme-ile-3d-yazici-uyumlu-yuksek-baski-kalitesi-p-HBCV00004NLVK7?magaza=DomiRobot",
     "tarih": "2026-12-29 20:55:19",
-    "taranma_zamani": "2026-12-30 20:22:36"
+    "taranma_zamani": "2026-12-30 20:36:05"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Creality Hyper PLA Filament 1.75mm 1kg Gri",
+    "baslik": "Creality Hyper PLA Filament 1.75MM 1kg Gri 3D Yazıcı",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 780.0,
@@ -1217,7 +1509,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/creality-hyper-pla-filament-1-75mm-1kg-gri-renk-ile-3d-yazici-uyumlu-yuksek-kalite-p-HBCV00004NKWS1?magaza=DomiRobot",
     "tarih": "2026-12-29 20:55:19",
-    "taranma_zamani": "2026-12-30 20:22:36"
+    "taranma_zamani": "2026-12-30 20:36:05"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -1298,7 +1590,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "TCL 27P3A Pro Oyuncu Monitörü",
+    "baslik": "TCL 27P3A Pro 27\" 320Hz Qhd 2k Qd-Mini LED",
     "olasi_kodlar": [
       "SEPETE"
     ],
@@ -1309,7 +1601,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/tcl-27p3a-pro-gaming-monitoru-27-1ms-320hz-qhd-2k-qd-mini-led-fps-oyuncu-monitoru-hdmi-dp-1196-bolge-lokal-karartma-xdr-1200-nits-freesync-premium-pro-g-sync-compatible-tcl-turkiye-garantili-p-HBCV0000GGBKID?magaza=Hepsiburada",
     "tarih": "2026-12-29 17:21:34",
-    "taranma_zamani": "2026-12-30 20:22:36"
+    "taranma_zamani": "2026-12-30 20:36:05"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -1360,7 +1652,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Xaser SOVAX70 Ryzen 7 7800X3D 32GB 1TB RX9060 XT Oyuncu Sistemi",
+    "baslik": "Xaser SOVAX70 Ryzen 7 7800X3D 32GB DDR5 1TB NVMe SSD 16GB RX9060",
     "olasi_kodlar": [
       "SOVAX70",
       "RX9060"
@@ -1372,13 +1664,13 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/xaser-sovax70-ryzen-7-7800x3d-32gb-ddr5-ram-1tb-m-2-nvme-ssd-16gb-rx9060-xt-sivi-sogutmali-oyuncu-tavsiye-sistem-oyun-bilgisayari-p-HBCV0000DB652Q?magaza=Xaser",
     "tarih": "2026-12-29 17:21:33",
-    "taranma_zamani": "2026-12-30 20:22:36"
+    "taranma_zamani": "2026-12-30 20:36:05"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Xaser Shiny X60 Oyuncu Masaüstü Bilgisayar",
+    "baslik": "Xaser Shiny X60 Ryzen 5 7500F 16GB DDR5 1TB SSD 8GB RTX5060",
     "olasi_kodlar": [
       "RTX5060"
     ],
@@ -1389,13 +1681,13 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/xaser-shiny-x60-ryzen-5-7500f-16gb-ddr5-1tb-m-2-ssd-8gb-rtx5060-sivi-sogutmali-oyuncu-bilgisayari-p-HBCV0000HKDP51?magaza=Xaser",
     "tarih": "2026-12-29 17:21:33",
-    "taranma_zamani": "2026-12-30 20:22:36"
+    "taranma_zamani": "2026-12-30 20:36:05"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Rampage Klavye Mouse Seti",
+    "baslik": "Rampage KM-9858 JAZZY V2 Siyah Usb RGB 12800 DPI Mouse Gaming Set",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 1479.0,
@@ -1404,13 +1696,13 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/rampage-km-9858-jazzy-v2-siyah-usb-rgb-aydinlatmali-q-12800-dpi-mouse-gaming-oyuncu-klavye-mouse-set-p-HBCV0000CKD5H6?magaza=bykalite",
     "tarih": "2026-12-29 17:21:33",
-    "taranma_zamani": "2026-12-30 20:22:36"
+    "taranma_zamani": "2026-12-30 20:36:05"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "MSI Modern AM242 All-in-One Bilgisayar",
+    "baslik": "MSI MODERN AM242 Intel Core 5 120U 8GB 512GB SSD",
     "olasi_kodlar": [
       "AM242"
     ],
@@ -1421,7 +1713,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/msi-modern-am242-1m-2268xeu-intel-core-5-120u-8gb-512gb-ssd-freedos-24-all-in-one-bilgisayar-p-HBCV0000GP8KD2?magaza=Hepsiburada",
     "tarih": "2026-12-29 17:21:33",
-    "taranma_zamani": "2026-12-30 20:22:36"
+    "taranma_zamani": "2026-12-30 20:36:05"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -1442,7 +1734,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Lenovo LOQ Tower Masaüstü Bilgisayar",
+    "baslik": "Lenovo LOQ Tower Intel Core Ultra 9 275HX 16GB 512GB SSD RTX5060",
     "olasi_kodlar": [
       "RTX5060"
     ],
@@ -1453,13 +1745,13 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/lenovo-loq-tower-intel-core-ultra-9-275hx-16gb-512gb-ssd-rtx5060-freedos-masaustu-bilgisayar-91ay007gtr-p-HBCV0000HIMTD5?magaza=Hepsiburada",
     "tarih": "2026-12-29 17:21:33",
-    "taranma_zamani": "2026-12-30 20:22:36"
+    "taranma_zamani": "2026-12-30 20:36:05"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Lenovo LOQ Dizüstü Bilgisayar",
+    "baslik": "Lenovo LOQ Intel Core Ultra 7 356H 16GB 1TB SSD RTX5060",
     "olasi_kodlar": [
       "RTX5060"
     ],
@@ -1470,7 +1762,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/lenovo-loq-intel-core-ultra-7-356h-16gb-1tb-ssd-rtx5060-freedos-15-3-165hz-tasinabilir-bilgisayar-83sl001atr-p-HBCV0000FHFIU0?magaza=Hepsiburada",
     "tarih": "2026-12-29 17:21:33",
-    "taranma_zamani": "2026-12-30 20:22:36"
+    "taranma_zamani": "2026-12-30 20:36:05"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -1506,7 +1798,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Cosa Akıllı Oda Termostatı",
+    "baslik": "Cosa Akıllı Oda Termostatı V5 Kablosuz Kontrol Siyah Renk Dijital Ekran",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 4399.0,
@@ -1515,7 +1807,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/cosa-akilli-oda-termostati-v5-kablosuz-kontrol-ile-siyah-renk-dijital-ekran-ozellikli-p-HBCV00007EVF2M?magaza=Cosa",
     "tarih": "2026-12-29 17:21:33",
-    "taranma_zamani": "2026-12-30 20:22:36"
+    "taranma_zamani": "2026-12-30 20:36:05"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -1536,7 +1828,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Acer Aspire Lite Dizüstü Bilgisayar",
+    "baslik": "Acer Aspire Lite Intel Celeron N4500 8GB 256GB SSD",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 19999.0,
@@ -1545,7 +1837,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/acer-aspire-lite-intel-celeron-n4500-8gb-256gb-ssd-freedos-15-6-tasinabilir-bilgisayar-nx-dhfey-001-p-HBCV0000FX57Q2?magaza=Hepsiburada",
     "tarih": "2026-12-29 17:21:33",
-    "taranma_zamani": "2026-12-30 20:22:36"
+    "taranma_zamani": "2026-12-30 20:36:05"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -1566,7 +1858,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Lenovo Ideapad Slim 3 Dizüstü Bilgisayar",
+    "baslik": "Lenovo Ideapad Slim 3 AMD Ryzen 7 5825U 16GB 1TB SSD",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 56849.0,
@@ -1575,13 +1867,13 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/lenovo-ideapad-slim-3-amd-ryzen-7-5825u-16gb-1tb-ssd-freedos-15-6-tasinabilir-bilgisayar-82xm00u7tx-p-HBCV0000IIOC85?magaza=Hepsiburada",
     "tarih": "2026-12-29 17:21:32",
-    "taranma_zamani": "2026-12-30 20:22:36"
+    "taranma_zamani": "2026-12-30 20:36:05"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Acer Aspire Lite AL15 Dizüstü Bilgisayar",
+    "baslik": "Acer Aspire Lite AL15 AMD Ryzen 5 7430U 8GB 512GB SSD",
     "olasi_kodlar": [
       "AL15"
     ],
@@ -1592,7 +1884,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/acer-aspire-lite-al15-amd-ryzen-5-7430u-8gb-512gb-ssd-windows-11-home-15-6-tasinabilir-bilgisayar-nx-djvey-001-p-HBCV0000Q9O3ZU?magaza=Hepsiburada",
     "tarih": "2026-12-29 17:21:32",
-    "taranma_zamani": "2026-12-30 20:22:36"
+    "taranma_zamani": "2026-12-30 20:36:05"
   },
   {
     "kaynak": "Teknosa Outlet",
@@ -2050,7 +2342,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "TCL 32G64 Oyuncu Monitörü",
+    "baslik": "TCL 32G64 Gaming Monitörü 32\" 1ms 180Hz Qhd 2k Qd-Mini LED Oyuncu Monitörü (Hdmı+Dp, Fast-Hva Panel, Hdr 600, Freesync) (TCL Türkiye Garantili)",
     "olasi_kodlar": [
       "SEPETE"
     ],
@@ -2061,7 +2353,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/tcl-32g64-gaming-monitoru-32-1ms-180hz-qhd-2k-qd-mini-led-oyuncu-monitoru-hdmi-dp-fast-hva-panel-hdr-600-freesync-tcl-turkiye-garantili-p-HBCV0000GGBKIF?magaza=Hepsiburada",
     "tarih": "2026-12-29 17:00:11",
-    "taranma_zamani": "2026-12-30 20:22:36"
+    "taranma_zamani": "2026-12-30 20:36:05"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -2084,7 +2376,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "TCL 25G54 24.5\" 144Hz Mini LED Gaming Monitör",
+    "baslik": "TCL 25G54 Gaming Mini LED Monitör 24.5\" 144Hz FHD IPS Panel, Göz Koruma (HDMI+VGA, 450 nits) - TCL Türkiye Garantili",
     "olasi_kodlar": [
       "SEPETE"
     ],
@@ -2095,7 +2387,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/tcl-25g54-gaming-mini-led-monitor-24-5-144hz-fhd-ips-panel-goz-koruma-hdmi-vga-450-nits-tcl-turkiye-garantili-p-HBCV0000GGBKIL?magaza=Hepsiburada",
     "tarih": "2026-12-29 17:00:11",
-    "taranma_zamani": "2026-12-30 20:22:36"
+    "taranma_zamani": "2026-12-30 20:36:05"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -2148,7 +2440,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Asus TUF Gaming A16 Dizüstü Bilgisayar",
+    "baslik": "Asus TUF Gaming A16 FA608PP-RV15 AMD Ryzen 7 8745HX 16GB 512GB SSD RTX5070 Freedos 16\" Taşınabilir Bilgisayar",
     "olasi_kodlar": [
       "RV15",
       "RTX5070"
@@ -2160,7 +2452,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/asus-tuf-gaming-a16-fa608pp-rv15-amd-ryzen-7-8745hx-16gb-512gb-ssd-rtx5070-freedos-16-tasinabilir-bilgisayar-p-HBCV0000FC0UE1?magaza=Hepsiburada",
     "tarih": "2026-12-29 17:00:11",
-    "taranma_zamani": "2026-12-30 20:22:36"
+    "taranma_zamani": "2026-12-30 20:36:05"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -3038,7 +3330,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Xaser Sword X60 Oyuncu Masaüstü Bilgisayar",
+    "baslik": "Xaser Sword X60 AMD R7-5700X 8GB RTX5060 32GB RAM 1TB SSD",
     "olasi_kodlar": [
       "RTX5060"
     ],
@@ -3049,13 +3341,13 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/xaser-sword-x60-amd-r7-5700x-a520m-8gb-rtx5060-32gb-ram-1tb-m-2-ssd-sivi-sogutmali-masaustu-oyuncu-bilgisayari-p-HBCV00008TGWSG?magaza=Xaser",
     "tarih": "2026-12-29 16:40:04",
-    "taranma_zamani": "2026-12-30 20:22:36"
+    "taranma_zamani": "2026-12-30 20:36:05"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Xaser Elite X90 Ryzen 7 7800X3D 16GB 1TB RTX5060 Oyuncu Sistemi",
+    "baslik": "Xaser Elite X90 Ryzen 7 7800X3D 16GB DDR5 1TB SSD 8GB RTX5060",
     "olasi_kodlar": [
       "RTX5060"
     ],
@@ -3066,13 +3358,13 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/xaser-elite-x90-ryzen-7-7800x3d-16gb-ddr5-ram-1tb-m-2-nvme-ssd-8gb-rtx5060-sivi-sogutmali-oyuncu-tavsiye-sistem-p-HBCV0000DB652C?magaza=Xaser",
     "tarih": "2026-12-29 16:40:04",
-    "taranma_zamani": "2026-12-30 20:22:36"
+    "taranma_zamani": "2026-12-30 20:36:05"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "TCL 25G64 Oyuncu Monitörü",
+    "baslik": "TCL 25G64 Gaming Monitörü 25\" 1ms 300Hz Fhd Qd-Mini LED Fps Oyuncu Monitörü (Freesync Premium) (TCL Türkiye Garantili)",
     "olasi_kodlar": [
       "SEPETE"
     ],
@@ -3083,7 +3375,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/tcl-25g64-gaming-monitoru-25-1ms-300hz-fhd-qd-mini-led-fps-oyuncu-monitoru-freesync-premium-tcl-turkiye-garantili-p-HBCV0000GGBKIJ?magaza=Hepsiburada",
     "tarih": "2026-12-29 16:40:04",
-    "taranma_zamani": "2026-12-30 20:22:36"
+    "taranma_zamani": "2026-12-30 20:36:05"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -3119,23 +3411,6 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Lenovo LOQ Oyuncu Dizüstü Bilgisayar",
-    "olasi_kodlar": [
-      "RTX5050"
-    ],
-    "sart": "",
-    "eski_fiyat": 76999.0,
-    "yeni_fiyat": 74999.0,
-    "indirim_orani": 3,
-    "son_tarih": "",
-    "link": "https://www.hepsiburada.com/lenovo-loq-amd-ryzen-7-250-16gb-512gb-ssd-rtx5050-freedos-15-3-tasinabilir-bilgisayar-83tn0097tr-p-HBCV0000IBEBJF?magaza=Hepsiburada",
-    "tarih": "2026-12-29 16:40:04",
-    "taranma_zamani": "2026-12-30 20:22:36"
-  },
-  {
-    "kaynak": "Hepsiburada Kampanyalar",
-    "kategori": "pazaryeri",
-    "tur": "kampanya",
     "baslik": "Lenovo LOQ AMD Ryzen 7 250 16GB 512GB SSD RTX5060 Freedos 15.3\" Taşınabilir Bilgisayar 83TN0095TR",
     "olasi_kodlar": [
       "RTX5060"
@@ -3153,7 +3428,24 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Lenovo Ideapad Slim 3 Intel Core 5 320 16GB 512GB SSD Windows 11 Home 15.3\" Taşınabilir Bilgisayar 83RR00J5TR",
+    "baslik": "Lenovo LOQ AMD Ryzen 7 250 16GB 512GB SSD RTX5050 Freedos 15.3\" Taşınabilir Bilgisayar 83TN0097TR",
+    "olasi_kodlar": [
+      "RTX5050"
+    ],
+    "sart": "",
+    "eski_fiyat": 76999.0,
+    "yeni_fiyat": 74999.0,
+    "indirim_orani": 3,
+    "son_tarih": "",
+    "link": "https://www.hepsiburada.com/lenovo-loq-amd-ryzen-7-250-16gb-512gb-ssd-rtx5050-freedos-15-3-tasinabilir-bilgisayar-83tn0097tr-p-HBCV0000IBEBJF?magaza=Hepsiburada",
+    "tarih": "2026-12-29 16:40:04",
+    "taranma_zamani": "2026-12-30 20:36:05"
+  },
+  {
+    "kaynak": "Hepsiburada Kampanyalar",
+    "kategori": "pazaryeri",
+    "tur": "kampanya",
+    "baslik": "Lenovo Ideapad Slim 3 Intel Core 5 320 16GB 512GB SSD",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 45999.0,
@@ -3162,7 +3454,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/lenovo-ideapad-slim-3-intel-core-5-320-16gb-512gb-ssd-windows-11-home-15-3-tasinabilir-bilgisayar-83rr00j5tr-p-HBCV0000IINX1P?magaza=Hepsiburada",
     "tarih": "2026-12-29 16:40:04",
-    "taranma_zamani": "2026-12-29 17:21:32"
+    "taranma_zamani": "2026-12-30 20:36:05"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -3198,7 +3490,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "HP Victus Oyuncu Dizüstü Bilgisayar",
+    "baslik": "HP Victus Intel Core i5 13420H 16GB 512GB SSD RTX4050",
     "olasi_kodlar": [
       "RTX4050"
     ],
@@ -3209,7 +3501,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/hp-victus-intel-core-i5-13420h-16gb-512gb-ssd-rtx4050-windows-11-home-15-6-tasinabilir-bilgisayar-b7tg7ea-p-HBCV00008YPL3K?magaza=Hepsiburada",
     "tarih": "2026-12-29 16:40:04",
-    "taranma_zamani": "2026-12-30 20:22:36"
+    "taranma_zamani": "2026-12-30 20:36:05"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -3245,7 +3537,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Casper Excalibur G915 Oyuncu Laptop",
+    "baslik": "Casper Excalibur G915 Intel Core 7 240H 16GB 1TB SSD RTX5060 Freedos 16\" 165Hz G915.240H-BF60X-C",
     "olasi_kodlar": [
       "RTX5060"
     ],
@@ -3256,7 +3548,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/casper-excalibur-g915-intel-core-7-240h-16gb-1tb-ssd-rtx5060-freedos-16-165hz-g915-240h-bf60x-c-p-HBCV0000DE8P89?magaza=Hepsiburada",
     "tarih": "2026-12-29 16:40:04",
-    "taranma_zamani": "2026-12-30 20:22:36"
+    "taranma_zamani": "2026-12-30 20:36:05"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -3277,7 +3569,7 @@
     "kaynak": "Hepsiburada Kampanyalar",
     "kategori": "pazaryeri",
     "tur": "kampanya",
-    "baslik": "Bosch KDN55NWE1N Buzdolabı",
+    "baslik": "Bosch KDN55NWE1N Solo Buzdolabı",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 38999.0,
@@ -3286,7 +3578,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/bosch-kdn55nwe1n-solo-buzdolabi-p-HBCV0000OPHWV7?magaza=Hepsiburada",
     "tarih": "2026-12-29 16:40:04",
-    "taranma_zamani": "2026-12-30 20:22:36"
+    "taranma_zamani": "2026-12-30 20:36:05"
   },
   {
     "kaynak": "Hepsiburada Kampanyalar",
@@ -3324,7 +3616,7 @@
     "kaynak": "Teknosa Outlet",
     "kategori": "teknoloji",
     "tur": "outlet",
-    "baslik": "Samsung EP-DA705 TypeC Kablo - Beyaz (OUTLET)",
+    "baslik": "Samsung EP-DA705 TypeC Kablo - Beyaz (OUTLET) Fiyatı ve Özellikleri",
     "olasi_kodlar": [
       "DA705"
     ],
@@ -3335,13 +3627,14 @@
     "son_tarih": "",
     "link": "https://www.teknosa.com/samsung-ep-da705-typec-kablo-beyaz-outlet-p-202604240066",
     "tarih": "2026-12-29 16:39:51",
-    "taranma_zamani": "2026-12-29 20:55:08"
+    "taranma_zamani": "2026-12-30 20:35:56",
+    "gorsel": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/600/600/productimage/202604240066/202604240066_0_MC/34067114.jpg"
   },
   {
     "kaynak": "Teknosa Outlet",
     "kategori": "teknoloji",
     "tur": "outlet",
-    "baslik": "Samsung 98QN990F 98\" 248 Ekran 8K UHD N (TESHIR)",
+    "baslik": "Samsung 98QN990F 98",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 303997.0,
@@ -3350,13 +3643,14 @@
     "son_tarih": "",
     "link": "https://www.teknosa.com/samsung-98qn990f-98-248-ekran-8k-uhd-n-teshir-p-T100000054846",
     "tarih": "2026-12-29 16:39:51",
-    "taranma_zamani": "2026-12-29 17:21:19"
+    "taranma_zamani": "2026-12-30 20:35:56",
+    "gorsel": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/600/600/productimage/T100000054846/T100000054846_0_MC/113803996.jpg"
   },
   {
     "kaynak": "Teknosa Outlet",
     "kategori": "teknoloji",
     "tur": "outlet",
-    "baslik": "NINTENDO SWITCH 2 KONSOL MAVİ KIRMIZI (OUTLET)",
+    "baslik": "NINTENDO SWITCH 2 KONSOL MAVİ KIRMIZI (OUTLET) Fiyatı ve Özellikleri",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": null,
@@ -3365,13 +3659,14 @@
     "son_tarih": "",
     "link": "https://www.teknosa.com/nintendo-switch-2-konsol-mavi-kirmizi-outlet-p-202607180001",
     "tarih": "2026-12-29 16:39:51",
-    "taranma_zamani": "2026-12-29 20:55:08"
+    "taranma_zamani": "2026-12-30 20:35:56",
+    "gorsel": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/600/600/productimage/202607180001/202607180001_0_MC/136223429.jpg"
   },
   {
     "kaynak": "Teknosa Outlet",
     "kategori": "teknoloji",
     "tur": "outlet",
-    "baslik": "INCA IMF-10B 2400 MAH TANKLI TAŞINABILIR (OUTLET)",
+    "baslik": "INCA IMF-10B 2400 MAH TANKLI TAŞINABILIR (OUTLET) Fiyatı ve Özellikleri",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": null,
@@ -3380,7 +3675,8 @@
     "son_tarih": "",
     "link": "https://www.teknosa.com/inca-imf-10b-2400-mah-tankli-tasinabilir-outlet-p-202607110010",
     "tarih": "2026-12-29 16:39:51",
-    "taranma_zamani": "2026-12-29 20:55:08"
+    "taranma_zamani": "2026-12-30 20:35:56",
+    "gorsel": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/600/600/productimage/202607110010/202607110010_0_MC/108914427.jpg"
   },
   {
     "kaynak": "Teknosa Outlet",
@@ -3401,7 +3697,7 @@
     "kaynak": "Teknosa Outlet",
     "kategori": "teknoloji",
     "tur": "outlet",
-    "baslik": "JBL REFLECT AERO,KABLOSUZ KULAKIÇI KULAK (OUTLET)",
+    "baslik": "JBL REFLECT AERO,KABLOSUZ KULAKIÇI KULAK (OUTLET) Fiyatı ve Özellikleri",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 5939.0,
@@ -3410,13 +3706,14 @@
     "son_tarih": "",
     "link": "https://www.teknosa.com/jbl-reflect-aerokablosuz-kulakici-kulak-outlet-p-202604240124",
     "tarih": "2026-12-29 16:39:50",
-    "taranma_zamani": "2026-12-29 20:55:08"
+    "taranma_zamani": "2026-12-30 20:35:56",
+    "gorsel": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/600/600/productimage/202604240124/202604240124_0_MC/63130942.jpg"
   },
   {
     "kaynak": "Teknosa Outlet",
     "kategori": "teknoloji",
     "tur": "outlet",
-    "baslik": "GoMaster SBS-653 BLACK EDITION ELEKTRİKLİ KAYKAY (OUTLET)",
+    "baslik": "GoMaster SBS-653 BLACK EDITION ELEKTRİKLİ KAYKAY (OUTLET) Fiyatı ve Özellikleri",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 10847.0,
@@ -3425,13 +3722,14 @@
     "son_tarih": "",
     "link": "https://www.teknosa.com/gomaster-sbs-653-black-edition-elektrikli-kaykay-outlet-p-202605020166",
     "tarih": "2026-12-29 16:39:50",
-    "taranma_zamani": "2026-12-29 20:55:08"
+    "taranma_zamani": "2026-12-30 20:35:56",
+    "gorsel": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/600/600/productimage/125086251/125086251_0_MC/64625212.jpg"
   },
   {
     "kaynak": "Teknosa Outlet",
     "kategori": "teknoloji",
     "tur": "outlet",
-    "baslik": "BEATS STUDIO PRO MQTP3EE/A WIRELESS KULA (OUTLET)",
+    "baslik": "BEATS STUDIO PRO MQTP3EE/A WIRELESS KULA (OUTLET) Fiyatı ve Özellikleri",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 19499.0,
@@ -3440,13 +3738,14 @@
     "son_tarih": "",
     "link": "https://www.teknosa.com/beats-studio-pro-mqtp3eea-wireless-kula-outlet-p-202602180007",
     "tarih": "2026-12-29 16:39:50",
-    "taranma_zamani": "2026-12-29 20:55:08"
+    "taranma_zamani": "2026-12-30 20:35:56",
+    "gorsel": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/600/600/productimage/202602180007/202602180007_0_MC/79770510.jpg"
   },
   {
     "kaynak": "Teknosa Outlet",
     "kategori": "teknoloji",
     "tur": "outlet",
-    "baslik": "BACKBONE ONE USB-C, BLACK (PH) (GEN2) (OUTLET)",
+    "baslik": "BACKBONE ONE USB-C, BLACK (PH) (GEN2) (OUTLET) Fiyatı ve Özellikleri",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 6599.0,
@@ -3455,7 +3754,8 @@
     "son_tarih": "",
     "link": "https://www.teknosa.com/backbone-one-usb-black-ph-gen2-outlet-p-202504110054",
     "tarih": "2026-12-29 16:39:50",
-    "taranma_zamani": "2026-12-29 20:55:08"
+    "taranma_zamani": "2026-12-30 20:35:56",
+    "gorsel": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/600/600/productimage/202504110054/202504110054_0_MC/89667726.jpg"
   },
   {
     "kaynak": "Teknosa Kampanyalar",
@@ -4136,7 +4436,7 @@
     "kaynak": "Teknosa Outlet",
     "kategori": "teknoloji",
     "tur": "outlet",
-    "baslik": "Samsung Galaxy S26+ Silikon Magnet Kılıf (OUTLET)",
+    "baslik": "Samsung Galaxy S26+ Silikon Magnet Kılıf (OUTLET) Fiyatı ve Özellikleri",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": null,
@@ -4145,13 +4445,14 @@
     "son_tarih": "",
     "link": "https://www.teknosa.com/samsung-galaxy-s26-silikon-magnet-kilif-outlet-p-202607040030",
     "tarih": "2026-12-29 12:42:32",
-    "taranma_zamani": "2026-12-29 20:55:08"
+    "taranma_zamani": "2026-12-30 20:35:56",
+    "gorsel": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/600/600/productimage/202607040030/202607040030_0_MC/135695553.jpg"
   },
   {
     "kaynak": "Teknosa Outlet",
     "kategori": "teknoloji",
     "tur": "outlet",
-    "baslik": "Samsung 43\" Smart Monitör M7 M70F 4K 60 (TESHIR)",
+    "baslik": "Samsung 43",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 17999.0,
@@ -4160,13 +4461,14 @@
     "son_tarih": "",
     "link": "https://www.teknosa.com/samsung-43-smart-monitor-m7-m70f-4k-60-teshir-p-T100000061000",
     "tarih": "2026-12-29 12:42:32",
-    "taranma_zamani": "2026-12-29 17:21:19"
+    "taranma_zamani": "2026-12-30 20:35:56",
+    "gorsel": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/600/600/productimage/785796178/785796178_0_MC/3397a95954ae4e539edf80617f9b4f73.jpg"
   },
   {
     "kaynak": "Teknosa Outlet",
     "kategori": "teknoloji",
     "tur": "outlet",
-    "baslik": "LG OLED77C64LA.APDZ 77\" 195 Ekran 4K UHD (TESHIR)",
+    "baslik": "LG OLED77C64LA.APDZ 77",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 159999.0,
@@ -4175,13 +4477,14 @@
     "son_tarih": "",
     "link": "https://www.teknosa.com/lg-oled77c64laapdz-77-195-ekran-4k-uhd-teshir-p-T100000062940",
     "tarih": "2026-12-29 12:42:32",
-    "taranma_zamani": "2026-12-29 17:21:18"
+    "taranma_zamani": "2026-12-30 20:35:56",
+    "gorsel": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/600/600/productimage/T100000062940/T100000062940_0_MC/161244849.jpg"
   },
   {
     "kaynak": "Teknosa Outlet",
     "kategori": "teknoloji",
     "tur": "outlet",
-    "baslik": "LG OLED65G64LW.APDZ 65\" 165 Ekran 4K UHD WebOS Smart OLED TV (TESHIR)",
+    "baslik": "LG OLED65G64LW.APDZ 65",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 164999.0,
@@ -4190,13 +4493,14 @@
     "son_tarih": "",
     "link": "https://www.teknosa.com/lg-oled65g64lwapdz-65-165-ekran-4k-uhd-webos-smart-oled-tv-teshir-p-T100000063225",
     "tarih": "2026-12-29 12:42:32",
-    "taranma_zamani": "2026-12-29 17:21:18"
+    "taranma_zamani": "2026-12-30 20:35:56",
+    "gorsel": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/600/600/productimage/T100000063225/T100000063225_0_MC/161244846.jpg"
   },
   {
     "kaynak": "Teknosa Outlet",
     "kategori": "teknoloji",
     "tur": "outlet",
-    "baslik": "LG OLED55C64LA.APDZ 55\" 139 Ekran 4K UHD WebOS Smart OLED TV (TESHIR)",
+    "baslik": "LG OLED55C64LA.APDZ 55",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 82999.0,
@@ -4205,13 +4509,14 @@
     "son_tarih": "",
     "link": "https://www.teknosa.com/lg-oled55c64laapdz-55-139-ekran-4k-uhd-webos-smart-oled-tv-teshir-p-T100000063216",
     "tarih": "2026-12-29 12:42:32",
-    "taranma_zamani": "2026-12-29 17:21:17"
+    "taranma_zamani": "2026-12-30 20:35:56",
+    "gorsel": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/600/600/productimage/T100000063216/T100000063216_0_MC/161244822.jpg"
   },
   {
     "kaynak": "Teknosa Outlet",
     "kategori": "teknoloji",
     "tur": "outlet",
-    "baslik": "LG 75QNED7EB3A.APEZ 75\" 190 Ekran 4K UHD (TESHIR)",
+    "baslik": "LG 75QNED7EB3A.APEZ 75",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 65699.0,
@@ -4220,13 +4525,14 @@
     "son_tarih": "",
     "link": "https://www.teknosa.com/lg-75qned7eb3aapez-75-190-ekran-4k-uhd-teshir-p-T100000062934",
     "tarih": "2026-12-29 12:42:32",
-    "taranma_zamani": "2026-12-29 17:21:18"
+    "taranma_zamani": "2026-12-30 20:35:56",
+    "gorsel": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/600/600/productimage/T100000062934/T100000062934_0_MC/150614428.jpg"
   },
   {
     "kaynak": "Teknosa Outlet",
     "kategori": "teknoloji",
     "tur": "outlet",
-    "baslik": "LG 65QNED87B6A.APDZ 65\" 165 Ekran 4K UHD (TESHIR)",
+    "baslik": "LG 65QNED87B6A.APDZ 65",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 79099.0,
@@ -4235,13 +4541,14 @@
     "son_tarih": "",
     "link": "https://www.teknosa.com/lg-65qned87b6aapdz-65-165-ekran-4k-uhd-teshir-p-T100000062918",
     "tarih": "2026-12-29 12:42:32",
-    "taranma_zamani": "2026-12-29 17:21:17"
+    "taranma_zamani": "2026-12-30 20:35:56",
+    "gorsel": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/600/600/productimage/T100000062918/T100000062918_0_MC/147139137.jpg"
   },
   {
     "kaynak": "Teknosa Outlet",
     "kategori": "teknoloji",
     "tur": "outlet",
-    "baslik": "LG 65NU900B6LA.APEZ 65\" 165 Ekran 4K UHD WebOS Smart LED TV (TESHIR)",
+    "baslik": "LG 65NU900B6LA.APEZ 65",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 48599.0,
@@ -4250,13 +4557,14 @@
     "son_tarih": "",
     "link": "https://www.teknosa.com/lg-65nu900b6laapez-65-165-ekran-4k-uhd-webos-smart-led-tv-teshir-p-T100000062941",
     "tarih": "2026-12-29 12:42:32",
-    "taranma_zamani": "2026-12-29 17:21:17"
+    "taranma_zamani": "2026-12-30 20:35:56",
+    "gorsel": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/600/600/productimage/T100000062941/T100000062941_0_MC/147043670.jpg"
   },
   {
     "kaynak": "Teknosa Outlet",
     "kategori": "teknoloji",
     "tur": "outlet",
-    "baslik": "LG 55NU900B6LA.APEZ 55\" 139 Ekran 4K UHD WebOS Smart LED TV (TESHIR)",
+    "baslik": "LG 55NU900B6LA.APEZ 55",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 39599.0,
@@ -4265,13 +4573,14 @@
     "son_tarih": "",
     "link": "https://www.teknosa.com/lg-55nu900b6laapez-55-139-ekran-4k-uhd-webos-smart-led-tv-teshir-p-T100000062950",
     "tarih": "2026-12-29 12:42:32",
-    "taranma_zamani": "2026-12-29 17:21:18"
+    "taranma_zamani": "2026-12-30 20:35:56",
+    "gorsel": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/600/600/productimage/T100000062950/T100000062950_0_MC/154623072.jpg"
   },
   {
     "kaynak": "Teknosa Outlet",
     "kategori": "teknoloji",
     "tur": "outlet",
-    "baslik": "GRUNDIG 75 GQ 850A 75\" 190 Ekran 4K UHD (TESHIR)",
+    "baslik": "GRUNDIG 75 GQ 850A 75",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 57999.0,
@@ -4280,13 +4589,14 @@
     "son_tarih": "",
     "link": "https://www.teknosa.com/grundig-75-gq-850a-75-190-ekran-4k-uhd-teshir-p-T100000059806",
     "tarih": "2026-12-29 12:42:32",
-    "taranma_zamani": "2026-12-29 17:21:18"
+    "taranma_zamani": "2026-12-30 20:35:56",
+    "gorsel": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/600/600/productimage/T100000059806/T100000059806_0_MC/122897236.jpg"
   },
   {
     "kaynak": "Teknosa Outlet",
     "kategori": "teknoloji",
     "tur": "outlet",
-    "baslik": "GRUNDIG 65 GQ 950A 65\" 165 Ekran 4K UHD Google Smart QLED TV (TESHIR)",
+    "baslik": "GRUNDIG 65 GQ 950A 65",
     "olasi_kodlar": [],
     "sart": "",
     "eski_fiyat": 46999.0,
@@ -4295,6 +4605,7 @@
     "son_tarih": "",
     "link": "https://www.teknosa.com/grundig-65-gq-950a-65-165-ekran-4k-uhd-google-smart-qled-tv-teshir-p-T100000059834",
     "tarih": "2026-12-29 12:42:32",
-    "taranma_zamani": "2026-12-29 20:55:08"
+    "taranma_zamani": "2026-12-30 20:35:56",
+    "gorsel": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/600/600/productimage/T100000059834/T100000059834_0_MC/122897476.jpg"
   }
 ]
