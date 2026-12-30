@@ -326,6 +326,106 @@ def _urun_detay_linki_mi(link: str) -> bool:
     return bool(re.search(r"-\d{6,}(?:\.html)?(?:\?|$)", s))
 
 
+def og_onizleme_getir(url: str, timeout: int = 6) -> Dict[str, Any]:
+    """WhatsApp link ön izlemesi gibi sayfanın og:title, og:description, og:image ve fiyat meta etiketlerini çeker."""
+    if not url or _liste_sayfasi_mi(url):
+        return {}
+    req = urllib.request.Request(url, headers=HTTP_HEADERS)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            if int(resp.getcode() or 200) >= 400:
+                return {}
+            # Sadece <head> bölgesini okumak için ilk 64 KB yeterli ve çok hızlıdır
+            ham = resp.read(65536)
+            charset = resp.headers.get_content_charset() or "utf-8"
+            icerik = ham.decode(charset, errors="ignore")
+    except Exception:
+        return {}
+
+    meta_bilgi: Dict[str, Any] = {}
+    for m in re.finditer(r"<meta\s+([^>]+)>", icerik, re.I):
+        attrs_raw = m.group(1)
+        ad_m = re.search(r'(?:property|name)=["\']([^"\']+)["\']', attrs_raw, re.I)
+        val_m = re.search(r'content=["\']([^"\']*)["\']', attrs_raw, re.I)
+        if not ad_m or not val_m:
+            continue
+        anahtar = ad_m.group(1).strip().lower()
+        deger = metin_temizle(val_m.group(1), 260)
+        if not deger:
+            continue
+        if anahtar in ("og:title", "twitter:title") and "baslik" not in meta_bilgi:
+            meta_bilgi["baslik"] = baslik_temizle(deger)
+        elif anahtar in ("og:description", "description", "twitter:description") and "aciklama" not in meta_bilgi:
+            meta_bilgi["aciklama"] = deger
+        elif anahtar in ("og:image", "twitter:image") and "gorsel" not in meta_bilgi:
+            g = guvenli_link(deger, url)
+            if g:
+                meta_bilgi["gorsel"] = g
+        elif anahtar in ("product:price:amount", "og:price:amount", "product:sale_price:amount") and "fiyat" not in meta_bilgi:
+            f = tr_fiyat_coz(deger)
+            if f:
+                meta_bilgi["fiyat"] = f
+
+    if "baslik" not in meta_bilgi:
+        t = html_basligi_cikar(icerik)
+        if t:
+            meta_bilgi["baslik"] = baslik_temizle(t)
+    return meta_bilgi
+
+
+def link_onizlemeleriyle_zenginlestir(kayitlar: List[Dict[str, Any]], max_istek: int = 35) -> List[Dict[str, Any]]:
+    """Yakalanan fırsatların linklerinden WhatsApp benzeri ön izleme verisi çekip hatalı başlık/fiyat/kodları düzeltir."""
+    if not kayitlar:
+        return kayitlar
+    guncellenen = 0
+    istek_sayisi = 0
+    for k in kayitlar:
+        if istek_sayisi >= max_istek:
+            break
+        link = str(k.get("link") or "").strip()
+        if not link or _liste_sayfasi_mi(link):
+            continue
+        istek_sayisi += 1
+        og = og_onizleme_getir(link)
+        if not og:
+            continue
+
+        degisti = False
+        og_baslik = og.get("baslik", "")
+        if og_baslik and len(og_baslik) >= 8 and not yorum_veya_cop_mu(og_baslik, og_baslik):
+            k["baslik"] = og_baslik
+            degisti = True
+
+        if og.get("gorsel"):
+            k["gorsel"] = og["gorsel"]
+            degisti = True
+
+        if og.get("fiyat") and not k.get("yeni_fiyat"):
+            k["yeni_fiyat"] = og["fiyat"]
+            degisti = True
+
+        aciklama = og.get("aciklama", "")
+        if aciklama:
+            if not k.get("olasi_kodlar"):
+                kodlar = kodlari_cikar(f"{og_baslik} {aciklama}")
+                if kodlar:
+                    k["olasi_kodlar"] = kodlar
+                    degisti = True
+            if not k.get("indirim_orani") and not k.get("yeni_fiyat"):
+                ef, yf, oran = fiyat_ve_oran_cikar(aciklama)
+                if ef or yf or oran:
+                    k["eski_fiyat"] = k.get("eski_fiyat") or ef
+                    k["yeni_fiyat"] = k.get("yeni_fiyat") or yf
+                    k["indirim_orani"] = k.get("indirim_orani") or oran
+                    degisti = True
+
+        if degisti:
+            guncellenen += 1
+
+    print(f"[i] Link ön izleme özeti (WhatsApp/OG): {istek_sayisi} link tarandı, {guncellenen} kayıt temizlendi.")
+    return kayitlar
+
+
 def marka_grubu_anahtari(kaynak: str) -> str:
     norm = tr_norm(kaynak)
     for m in ("teknosa", "vatan", "amazon", "hepsiburada", "n11", "pazarama", "decathlon", "boyner", "columbia", "trendyol"):
@@ -1424,6 +1524,8 @@ def tarama_turu_calistir(args: argparse.Namespace) -> None:
     ham_toplam = sum(adet for _, _, adet in ozet)
     tum_bulunanlar = tekillestir(tum_bulunanlar)
     tekil_toplam = len(tum_bulunanlar)
+    if tum_bulunanlar:
+        tum_bulunanlar = link_onizlemeleriyle_zenginlestir(tum_bulunanlar, max_istek=35)
     if ai_saglayici and tum_bulunanlar:
         tum_bulunanlar = ai_editor_ile_iyilestir(tum_bulunanlar)
     ai_sonrasi_toplam = len(tum_bulunanlar)
