@@ -1,5 +1,21 @@
 [
   {
+    "id": "onayli-17",
+    "kaynak": "Pazarama",
+    "kategori": "pazaryeri",
+    "baslik": "SELAM200 Kupon Kodu ile İlk Alışverişinde 500 TL ve üzeri alışverişe 200 TL İndirim Seni Bekliyor!",
+    "fiyat": "",
+    "olasi_kodlar": [
+      "SELAM200"
+    ],
+    "gorsel": "https://img.pzrmcdn.com/mnresize/1200/800/files/26/1218/14/1931415548-BFEA4D40EF3B55E1C5813BB7452079DC4127CD7C1FE2800192EC96A8884B05CE",
+    "sart": "Kupon; dijital servisler, altın, altın takılar, enerji içecekleri, bebek sütü kategorilerinde ve Pazarama Pluxee, Karaca mağazalarında geçerli değildir.",
+    "son_tarih": "2026-12-31",
+    "link": "https://www.pazarama.com/kampanya/ilk-alisverise-kupon",
+    "tarih": "2026-12-31T03:02:28Z",
+    "topluluk_onayli": true
+  },
+  {
     "id": "onayli-15",
     "kaynak": "Teknosa",
     "kategori": "pazaryeri",
