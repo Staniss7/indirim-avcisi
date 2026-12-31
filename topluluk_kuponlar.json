@@ -1,33 +1,5 @@
 [
   {
-    "id": "onayli-23",
-    "kaynak": "Teknosa",
-    "kategori": "teknoloji",
-    "baslik": "Buhar Kazanlı Ütü Modelleri - Teknosa",
-    "fiyat": "21290,10",
-    "olasi_kodlar": [],
-    "gorsel": "https://reimg-teknosa-cloud-static-p.mncdn.com/_ui/responsive/theme-teknosa/images/teknosa-banner-thumbs.png",
-    "sart": "Otonom ajan tarafından doğrulandı.",
-    "son_tarih": "",
-    "link": "https://www.teknosa.com/-c-117002002",
-    "tarih": "2026-12-31T14:50:10Z",
-    "topluluk_onayli": true
-  },
-  {
-    "id": "onayli-21",
-    "kaynak": "Hepsiburada",
-    "kategori": "pazaryeri",
-    "baslik": "Üye Giriş Sayfası & Üye Ol - Hepsiburada",
-    "fiyat": "",
-    "olasi_kodlar": [],
-    "gorsel": "https://images.hepsiburada.net/cac/content/www/erised/globalAssets/images/hepsiburada-logo-1024.png",
-    "sart": "Otonom ajan tarafından doğrulandı.",
-    "son_tarih": "",
-    "link": "https://www.hepsiburada.com/cozummerkezi/soru-taleplerim",
-    "tarih": "2026-12-31T14:49:39Z",
-    "topluluk_onayli": true
-  },
-  {
     "id": "onayli-20",
     "kaynak": "Amazon TR",
     "kategori": "pazaryeri",
