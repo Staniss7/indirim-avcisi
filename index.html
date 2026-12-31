@@ -159,6 +159,7 @@
                 <a id="compareCimriLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-200 font-bold hover:bg-sky-100 transition inline-flex items-center gap-1">Cimri.com'da Ara</a>
                 <a id="compareAkakceLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-200 font-bold hover:bg-indigo-100 transition inline-flex items-center gap-1">Akakçe.com'da Ara</a>
                 <a id="compareGoogleLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-200 font-bold hover:bg-emerald-100 transition inline-flex items-center gap-1">Google'da Ara</a>
+                <a id="compareGoogleAiLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-purple-50 dark:bg-purple-500/15 text-purple-700 dark:text-purple-200 font-bold hover:bg-purple-100 transition inline-flex items-center gap-1">✨ AI Sor</a>
             </div>
 
             <!-- Dinamik Ana Filtre: Tümü, Favoriler + İlanlarda Bulunan Mağazalar -->
@@ -547,6 +548,7 @@
                         <span class="text-[11px] font-bold text-slate-400">Fiyat karşılaştır:</span>
                         <a href="https://www.cimri.com/arama?q=${encodeURIComponent(item.baslik || "")}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-200 text-[11px] font-bold hover:bg-sky-100 transition">Cimri</a>
                         <a href="https://www.akakce.com/arama/?q=${encodeURIComponent(item.baslik || "")}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-200 text-[11px] font-bold hover:bg-indigo-100 transition">Akakçe</a>
+                        <a href="https://www.google.com/search?udm=50&q=${encodeURIComponent(item.baslik || "")}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full bg-purple-50 dark:bg-purple-500/15 text-purple-700 dark:text-purple-200 text-[11px] font-bold hover:bg-purple-100 transition">✨ AI Sor</a>
                     </div>
                     <div class="pt-2 flex items-center gap-2">
                         ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="flex-1 h-11 rounded-full bg-orange-500 hover:bg-orange-600 text-white text-sm font-extrabold inline-flex items-center justify-center gap-1.5 shadow-md transition">Fırsata Git <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>` : ""}
@@ -829,6 +831,7 @@
                     document.getElementById("compareCimriLink").href = `https://www.cimri.com/arama?q=${enc}`;
                     document.getElementById("compareAkakceLink").href = `https://www.akakce.com/arama/?q=${enc}`;
                     document.getElementById("compareGoogleLink").href = `https://www.google.com/search?tbm=shop&q=${enc}`;
+                    document.getElementById("compareGoogleAiLink").href = `https://www.google.com/search?udm=50&q=${enc}`;
                     compareBar.classList.remove("hidden");
                     compareBar.classList.add("flex");
                 } else {
