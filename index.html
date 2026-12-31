@@ -374,9 +374,9 @@
 
                 <div class="px-5 pb-5 pt-2 flex items-center gap-2">
                     ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="flex-1 h-10 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold inline-flex items-center justify-center gap-1.5 hover:opacity-90 transition">Fırsata Git <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>` : ""}
-                    <a href="${reportHref}" target="_blank" rel="noopener noreferrer" title="Süresi doldu / fiyat değişti bildir" class="w-10 h-10 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300 flex items-center justify-center hover:bg-amber-100 transition">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-                    </a>
+                    <button type="button" data-report-id="${escapeHtml(id)}" data-report-store="${escapeHtml(item.kaynak || "")}" data-report-title="${escapeHtml(item.baslik || "")}" data-report-link="${escapeHtml(link)}" title="Süresi doldu / fiyat değişti bildir" class="w-10 h-10 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300 flex items-center justify-center hover:bg-amber-100 transition">
+                        <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                    </button>
                     <a href="${waHref}" target="_blank" rel="noopener noreferrer" title="Paylaş" class="w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center hover:bg-emerald-100 transition">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                     </a>
@@ -386,7 +386,9 @@
 
         function render() {
             const q = searchQuery.trim().toLowerCase();
+            const todayIso = new Date().toISOString().slice(0, 10);
             const filtered = allDeals.filter(item => {
+                if (/^\d{4}-\d{2}-\d{2}$/.test(item.son_tarih || "") && item.son_tarih < todayIso) return false;
                 const id = String(item.id || `${item.kaynak}|${item.baslik}`);
                 if (activeFilter === "fav" && !favorites.has(id)) return false;
                 if (activeFilter !== "all" && activeFilter !== "fav" && (item.kategori || "").toLowerCase() !== activeFilter) return false;
@@ -421,7 +423,9 @@
         // Anlık GitHub API çekimi (CDN gecikmesi yok)
         async function loadData() {
             const label = document.getElementById("statusLabel");
+            const summary = document.getElementById("summaryText");
             label.textContent = "Güncelleniyor...";
+            summary.textContent = "Fırsatlar güncelleniyor...";
             try {
                 let data = [];
                 const bust = `t=${Date.now()}`;
@@ -438,7 +442,7 @@
                 render();
             } catch (_) {
                 label.textContent = "Bağlantı Hatası";
-                showToast("Veriler yüklenemedi");
+                summary.textContent = "Bağlantı kurulamadı, lütfen tekrar deneyin.";
             }
         }
 
@@ -566,24 +570,24 @@
             document.getElementById("addModal").classList.add("hidden");
             document.getElementById("addModal").classList.remove("flex");
         });
-        document.getElementById("fetchMetaBtn").addEventListener("click", fetchLinkMetadata);
-        document.getElementById("fLink").addEventListener("paste", () => setTimeout(fetchLinkMetadata, 120));
-        document.getElementById("fImage").addEventListener("input", updateImagePreview);
-        document.getElementById("fImage").addEventListener("paste", () => setTimeout(updateImagePreview, 50));
-        document.getElementById("previewImg").addEventListener("error", function () {
-            if (this.dataset.fallback) {
-                const fb = this.dataset.fallback;
-                this.dataset.fallback = "";
-                this.src = fb;
-                return;
+        document.getElementById("addModal").addEventListener("click", (e) => {
+            if (e.target.id === "addModal") {
+                e.currentTarget.classList.add("hidden");
+                e.currentTarget.classList.remove("flex");
             }
-            document.getElementById("previewBox").classList.add("hidden");
-            showToast("Bu görsel dış bağlantıya kapalı veya URL hatalı");
         });
+        document.getElementById("fetchMetaBtn").addEventListener("click", fetchLinkMetadata);
+        document.getElementById("fImage").addEventListener("input", updateImagePreview);
         document.getElementById("submitIssueBtn").addEventListener("click", submitAsGitHubIssue);
         document.getElementById("refreshBtn").addEventListener("click", loadData);
-        document.getElementById("searchInput").addEventListener("input", (e) => { searchQuery = e.target.value; render(); });
-        document.getElementById("sortSelect").addEventListener("change", (e) => { activeSort = e.target.value; render(); });
+        document.getElementById("searchInput").addEventListener("input", (e) => {
+            searchQuery = e.target.value;
+            render();
+        });
+        document.getElementById("sortSelect").addEventListener("change", (e) => {
+            activeSort = e.target.value;
+            render();
+        });
         document.getElementById("filterBar").addEventListener("click", (e) => {
             const btn = e.target.closest(".filter-btn");
             if (!btn) return;
@@ -596,9 +600,41 @@
             render();
         });
 
-        document.getElementById("dealsContainer").addEventListener("click", (e) => {
+        document.getElementById("dealsContainer").addEventListener("click", async (e) => {
             const copyBtn = e.target.closest("[data-copy]");
             if (copyBtn) return copyText(copyBtn.getAttribute("data-copy"));
+
+            const reportBtn = e.target.closest("[data-report-id]");
+            if (reportBtn) {
+                const payload = {
+                    type: "report",
+                    id: reportBtn.getAttribute("data-report-id"),
+                    store: reportBtn.getAttribute("data-report-store"),
+                    title: reportBtn.getAttribute("data-report-title"),
+                    link: reportBtn.getAttribute("data-report-link"),
+                };
+                if (!SUBMIT_WORKER_URL) {
+                    const fallback = `https://github.com/${REPO_OWNER}/${REPO_NAME}/issues/new?title=${encodeURIComponent(`Bildirim (Bitti/Hatalı): ${payload.store} — ${payload.title}`)}&body=${encodeURIComponent(`### Fırsat ID\n${payload.id}\n\n### Kampanya Linki\n${payload.link}\n\n### Sorun\nFırsat sona erdi / fiyatı değişti.`)}`;
+                    window.open(fallback, "_blank", "noopener,noreferrer");
+                    return;
+                }
+                reportBtn.disabled = true;
+                try {
+                    const res = await fetch(SUBMIT_WORKER_URL, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload),
+                    });
+                    if (!res.ok) throw new Error("Worker hatası");
+                    showToast("Bildiriminiz alındı, teşekkürler!");
+                } catch (_) {
+                    showToast("Bildirim gönderilemedi, tekrar deneyin.");
+                } finally {
+                    reportBtn.disabled = false;
+                }
+                return;
+            }
+
             const favBtn = e.target.closest("[data-fav]");
             if (favBtn) {
                 const id = favBtn.getAttribute("data-fav");
