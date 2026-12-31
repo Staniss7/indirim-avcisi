@@ -154,7 +154,7 @@
 
             <!-- Görsel Ön İzleme -->
             <div id="previewBox" class="hidden overflow-hidden rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5">
-                <img id="previewImg" src="" alt="Ön izleme" class="w-full h-40 object-cover">
+                <img id="previewImg" src="" alt="Ön izleme" referrerpolicy="no-referrer" class="w-full h-40 object-cover">
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -246,6 +246,13 @@
             }
         }
 
+        // Hotlink korumalı CDN görselleri için wsrv.nl yedeği
+        function getProxyImgUrl(url) {
+            const clean = safeUrl(url);
+            if (!clean) return "";
+            return `https://wsrv.nl/?url=${encodeURIComponent(clean)}`;
+        }
+
         function showToast(msg) {
             const el = document.getElementById("toast");
             el.textContent = msg;
@@ -291,6 +298,7 @@
                 if (host.includes("n11")) return "N11";
                 if (host.includes("teknosa")) return "Teknosa";
                 if (host.includes("vatanbilgisayar")) return "Vatan Bilgisayar";
+                if (host.includes("mediamarkt")) return "MediaMarkt";
                 if (host.includes("boyner")) return "Boyner";
                 if (host.includes("columbia")) return "Columbia";
                 if (host.includes("decathlon")) return "Decathlon";
@@ -327,6 +335,7 @@
             const isFav = favorites.has(id);
             const link = safeUrl(item.link);
             const img = safeUrl(item.gorsel);
+            const proxyImg = getProxyImgUrl(img);
             const codes = Array.isArray(item.olasi_kodlar) ? item.olasi_kodlar.filter(Boolean) : [];
             const waHref = `https://wa.me/?text=${encodeURIComponent(`${item.kaynak} — ${item.baslik}${link ? "\n" + link : ""}`)}`;
             const reportHref = `https://github.com/${REPO_OWNER}/${REPO_NAME}/issues/new?title=${encodeURIComponent(`Bildirim (Bitti/Hatalı): ${item.kaynak} — ${item.baslik}`)}&body=${encodeURIComponent(`### Fırsat ID\n${id}\n\n### Kampanya Linki\n${link || "-"}\n\n### Sorun\nFırsat sona erdi / fiyatı değişti.`)}`;
@@ -335,7 +344,7 @@
             return `
             <article class="animate-fade-up flex flex-col justify-between rounded-[26px] bg-white dark:bg-[#1a131e] border border-slate-200/80 dark:border-white/10 shadow-soft hover:shadow-glow transition-all duration-200 overflow-hidden">
                 <div>
-                    ${img ? `<div class="relative bg-slate-100 dark:bg-white/5 overflow-hidden"><img src="${escapeHtml(img)}" alt="${escapeHtml(item.baslik)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none'" class="w-full h-48 object-cover"></div>` : ""}
+                    ${img ? `<div class="relative bg-slate-100 dark:bg-white/5 overflow-hidden"><img src="${escapeHtml(img)}" data-fallback="${escapeHtml(proxyImg)}" alt="${escapeHtml(item.baslik)}" loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.fallback){const f=this.dataset.fallback;this.dataset.fallback='';this.src=f;}else{this.parentElement.style.display='none';}" class="w-full h-48 object-cover"></div>` : ""}
                     <div class="p-5 space-y-3">
                         <div class="flex items-start justify-between gap-2">
                             <div class="flex items-center gap-2 flex-wrap min-w-0">
@@ -431,16 +440,18 @@
             }
         }
 
-        // Görsel ön izlemeyi anında güncelle
+        // Görsel ön izlemeyi anında güncelle (doğrudan + wsrv.nl yedeği)
         function updateImagePreview() {
             const url = safeUrl(document.getElementById("fImage").value.trim());
             const previewBox = document.getElementById("previewBox");
             const previewImg = document.getElementById("previewImg");
             if (url) {
+                previewImg.dataset.fallback = getProxyImgUrl(url);
                 previewImg.src = url;
                 previewBox.classList.remove("hidden");
             } else {
                 previewBox.classList.add("hidden");
+                previewImg.dataset.fallback = "";
                 previewImg.src = "";
             }
         }
@@ -451,8 +462,6 @@
             const link = safeUrl(rawLink);
             const status = document.getElementById("metaStatus");
             const fImg = document.getElementById("fImage");
-            const previewBox = document.getElementById("previewBox");
-            const previewImg = document.getElementById("previewImg");
 
             if (!link) {
                 showToast("Geçerli bir http/https linki gir");
@@ -479,8 +488,7 @@
                     const cleanImg = safeUrl(imgCandidate);
                     if (cleanImg) {
                         fImg.value = cleanImg;
-                        previewImg.src = cleanImg;
-                        previewBox.classList.remove("hidden");
+                        updateImagePreview();
                     }
                 }
                 if (d.description) {
@@ -545,9 +553,16 @@
         document.getElementById("fetchMetaBtn").addEventListener("click", fetchLinkMetadata);
         document.getElementById("fLink").addEventListener("paste", () => setTimeout(fetchLinkMetadata, 120));
         document.getElementById("fImage").addEventListener("input", updateImagePreview);
-        document.getElementById("previewImg").addEventListener("error", () => {
+        document.getElementById("fImage").addEventListener("paste", () => setTimeout(updateImagePreview, 50));
+        document.getElementById("previewImg").addEventListener("error", function () {
+            if (this.dataset.fallback) {
+                const fb = this.dataset.fallback;
+                this.dataset.fallback = "";
+                this.src = fb;
+                return;
+            }
             document.getElementById("previewBox").classList.add("hidden");
-            showToast("Görsel yüklenemedi, URL'yi kontrol et");
+            showToast("Bu görsel dış bağlantıya kapalı veya URL hatalı");
         });
         document.getElementById("submitIssueBtn").addEventListener("click", submitAsGitHubIssue);
         document.getElementById("refreshBtn").addEventListener("click", loadData);
