@@ -63,13 +63,18 @@ jobs:
           def link_kirik_mi(url):
               if not url or not url.startswith(("http://", "https://")):
                   return True
+              headers = {
+                  "User-Agent": (
+                      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                      "AppleWebKit/537.36 (KHTML, like Gecko) "
+                      "Chrome/131.0.0.0 Safari/537.36"
+                  ),
+                  "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                  "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7",
+              }
               try:
-                  req = urllib.request.Request(
-                      url,
-                      method="HEAD",
-                      headers={"User-Agent": "Mozilla/5.0 FirsatRadarBot/1.0"}
-                  )
-                  with urllib.request.urlopen(req, timeout=8) as resp:
+                  req = urllib.request.Request(url, method="GET", headers=headers)
+                  with urllib.request.urlopen(req, timeout=10) as resp:
                       return resp.status in (404, 410)
               except urllib.error.HTTPError as e:
                   return e.code in (404, 410)
