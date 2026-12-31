@@ -1,5 +1,19 @@
 [
   {
+    "id": "onayli-25",
+    "kaynak": "Amazon TR",
+    "kategori": "pazaryeri",
+    "baslik": "Apple EarPods (USB-C)",
+    "fiyat": "",
+    "olasi_kodlar": [],
+    "gorsel": "https://m.media-amazon.com/images/I/51oMc4XRaaL._AC_SL1500_.jpg",
+    "sart": "Otonom ajan tarafından doğrulandı.",
+    "son_tarih": "",
+    "link": "https://www.amazon.com.tr/Apple-MYQY3TU-A-EarPods-USB-C/dp/B0DCW94411/ref=sr_1_4",
+    "tarih": "2026-12-31T16:19:07Z",
+    "topluluk_onayli": true
+  },
+  {
     "id": "onayli-17",
     "kaynak": "Pazarama",
     "kategori": "pazaryeri",
