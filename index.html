@@ -153,6 +153,14 @@
                 </select>
             </div>
 
+            <!-- Arama yapıldığında açılan Cimri / Akakçe / Google fiyat karşılaştırma çubuğu -->
+            <div id="compareSearchBar" class="hidden flex-wrap items-center gap-2 px-3 py-2 rounded-2xl bg-white/80 dark:bg-[#1c1612]/90 border border-slate-200 dark:border-white/10 text-xs">
+                <span class="font-bold text-slate-500 dark:text-slate-400 shrink-0">Fiyat karşılaştır:</span>
+                <a id="compareCimriLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-200 font-bold hover:bg-sky-100 transition inline-flex items-center gap-1">Cimri.com'da Ara</a>
+                <a id="compareAkakceLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-200 font-bold hover:bg-indigo-100 transition inline-flex items-center gap-1">Akakçe.com'da Ara</a>
+                <a id="compareGoogleLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-200 font-bold hover:bg-emerald-100 transition inline-flex items-center gap-1">Google'da Ara</a>
+            </div>
+
             <!-- Dinamik Ana Filtre: Tümü, Favoriler + İlanlarda Bulunan Mağazalar -->
             <div id="filterBar" class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
                 <button type="button" data-filter="all" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-orange-500 text-white shadow-sm shrink-0">Tümü</button>
@@ -535,6 +543,11 @@
                             <span class="font-mono font-bold text-sm text-orange-700 dark:text-orange-200 truncate">${escapeHtml(code)}</span>
                             <button type="button" data-copy="${escapeHtml(code)}" class="px-3.5 py-1.5 rounded-full bg-orange-500 text-white text-xs font-bold shrink-0 hover:bg-orange-600 transition">Kopyala</button>
                         </div>`).join("")}
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <span class="text-[11px] font-bold text-slate-400">Fiyat karşılaştır:</span>
+                        <a href="https://www.cimri.com/arama?q=${encodeURIComponent(item.baslik || "")}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-200 text-[11px] font-bold hover:bg-sky-100 transition">Cimri</a>
+                        <a href="https://www.akakce.com/arama/?q=${encodeURIComponent(item.baslik || "")}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-200 text-[11px] font-bold hover:bg-indigo-100 transition">Akakçe</a>
+                    </div>
                     <div class="pt-2 flex items-center gap-2">
                         ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="flex-1 h-11 rounded-full bg-orange-500 hover:bg-orange-600 text-white text-sm font-extrabold inline-flex items-center justify-center gap-1.5 shadow-md transition">Fırsata Git <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>` : ""}
                         <button type="button" data-report-id="${escapeHtml(id)}" data-report-store="${escapeHtml(item.kaynak || "")}" data-report-title="${escapeHtml(item.baslik || "")}" data-report-link="${escapeHtml(link)}" title="Sorun Bildir" class="w-11 h-11 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300 flex items-center justify-center hover:bg-amber-100 transition shrink-0">
@@ -808,6 +821,21 @@
         document.getElementById("refreshBtn").addEventListener("click", loadData);
         document.getElementById("searchInput").addEventListener("input", (e) => {
             searchQuery = e.target.value;
+            const q = searchQuery.trim();
+            const compareBar = document.getElementById("compareSearchBar");
+            if (compareBar) {
+                if (q.length >= 2) {
+                    const enc = encodeURIComponent(q);
+                    document.getElementById("compareCimriLink").href = `https://www.cimri.com/arama?q=${enc}`;
+                    document.getElementById("compareAkakceLink").href = `https://www.akakce.com/arama/?q=${enc}`;
+                    document.getElementById("compareGoogleLink").href = `https://www.google.com/search?tbm=shop&q=${enc}`;
+                    compareBar.classList.remove("hidden");
+                    compareBar.classList.add("flex");
+                } else {
+                    compareBar.classList.add("hidden");
+                    compareBar.classList.remove("flex");
+                }
+            }
             render();
         });
         document.getElementById("sortSelect").addEventListener("change", (e) => {
