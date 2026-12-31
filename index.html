@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#f43f5e">
+    <meta name="theme-color" content="#f97316">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FırsatRadar">
     <title>FırsatRadar — Topluluk Onaylı İndirimler</title>
@@ -16,7 +16,7 @@
                     fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
                     boxShadow: {
                         'soft': '0 10px 30px -12px rgba(15, 23, 42, 0.10)',
-                        'glow': '0 20px 45px -15px rgba(244, 63, 94, 0.35)',
+                        'glow': '0 20px 45px -15px rgba(249, 115, 22, 0.35)',
                     }
                 }
             }
@@ -30,8 +30,8 @@
         .coupon-box {
             background: repeating-linear-gradient(
                 -45deg,
-                rgba(255, 241, 242, 0.9),
-                rgba(255, 241, 242, 0.9) 8px,
+                rgba(255, 237, 213, 0.9),
+                rgba(255, 237, 213, 0.9) 8px,
                 rgba(255, 255, 255, 0.9) 8px,
                 rgba(255, 255, 255, 0.9) 16px
             );
@@ -39,8 +39,8 @@
         .dark .coupon-box {
             background: repeating-linear-gradient(
                 -45deg,
-                rgba(244, 63, 94, 0.12),
-                rgba(244, 63, 94, 0.12) 8px,
+                rgba(249, 115, 22, 0.12),
+                rgba(249, 115, 22, 0.12) 8px,
                 rgba(255, 255, 255, 0.03) 8px,
                 rgba(255, 255, 255, 0.03) 16px
             );
@@ -52,23 +52,27 @@
         .animate-fade-up { animation: fadeUp 0.28s ease-out both; }
     </style>
 </head>
-<body class="min-h-screen bg-[#faf7f8] dark:bg-[#0f0b11] text-slate-900 dark:text-slate-100 antialiased selection:bg-rose-200 selection:text-rose-900">
+<body class="min-h-screen bg-[#faf8f5] dark:bg-[#0f0c0a] text-slate-900 dark:text-slate-100 antialiased selection:bg-orange-200 selection:text-orange-900">
 
     <!-- Üst Menü -->
-    <header class="sticky top-0 z-30 backdrop-blur-xl bg-white/80 dark:bg-[#140e17]/80 border-b border-rose-100/80 dark:border-white/10">
+    <header class="sticky top-0 z-30 backdrop-blur-xl bg-white/85 dark:bg-[#16110e]/85 border-b border-orange-100/80 dark:border-white/10">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-500 to-fuchsia-600 text-white flex items-center justify-center shadow-md shrink-0">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center shadow-md shrink-0">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
                 </div>
                 <div class="min-w-0">
                     <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">FırsatRadar</h1>
-                    <p class="text-[11px] font-medium text-rose-500 dark:text-rose-300 truncate">Sadece Onaylı &amp; Gerçek Fırsatlar</p>
+                    <p id="statusLabel" class="text-[11px] font-semibold text-orange-600 dark:text-orange-300 truncate">Fırsatlar yükleniyor...</p>
                 </div>
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
-                <button type="button" id="openAddModalBtn" class="px-4 py-2 rounded-full bg-gradient-to-r from-rose-500 to-fuchsia-600 hover:from-rose-600 hover:to-fuchsia-700 text-white text-xs sm:text-sm font-bold shadow-md active:scale-95 transition flex items-center gap-1.5">
+                <button type="button" id="refreshBtn" title="Yenile" aria-label="Yenile" class="w-9 h-9 sm:w-auto sm:px-3.5 sm:h-9 rounded-full bg-orange-50 dark:bg-orange-500/15 text-orange-600 dark:text-orange-300 hover:bg-orange-100 dark:hover:bg-orange-500/25 text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-95">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                    <span class="hidden sm:inline">Yenile</span>
+                </button>
+                <button type="button" id="openAddModalBtn" class="px-3.5 sm:px-4 h-9 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-xs sm:text-sm font-bold shadow-md active:scale-95 transition flex items-center gap-1.5">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                     <span>Fırsat Ekle</span>
                 </button>
@@ -80,45 +84,28 @@
         </div>
     </header>
 
-    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-        <!-- Hero Banner -->
-        <section class="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-rose-500 via-pink-500 to-fuchsia-600 text-white p-6 sm:p-8 shadow-glow">
-            <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div class="space-y-1.5">
-                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-[11px] font-bold">
-                        <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-300"></span>
-                        <span id="statusLabel">Anlık GitHub Verisi</span>
-                    </div>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Topluluk Onaylı İndirimler</h2>
-                    <p id="summaryText" class="text-sm text-rose-50/95">Fırsatlar yükleniyor...</p>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    <button type="button" id="refreshBtn" class="px-4 py-2.5 rounded-full bg-white/20 hover:bg-white/30 text-white text-xs sm:text-sm font-bold backdrop-blur-sm transition active:scale-95">
-                        Yenile
-                    </button>
-                </div>
-            </div>
-        </section>
-
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5">
         <!-- Arama, Kategori Filtreleri ve Sıralama -->
-        <section class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-            <div class="relative flex-1 max-w-md">
+        <section class="flex flex-col gap-3">
+            <div class="relative w-full">
                 <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <input id="searchInput" type="search" placeholder="Ürün, mağaza veya kupon ara..." class="w-full pl-10 pr-4 py-2.5 rounded-full bg-white dark:bg-[#1a131e] border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400 placeholder:text-slate-400">
+                <input id="searchInput" type="search" placeholder="Ürün, mağaza veya kupon ara..." class="w-full pl-10 pr-4 py-2.5 rounded-full bg-white dark:bg-[#1c1612] border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 placeholder:text-slate-400">
             </div>
-            <div id="filterBar" class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
-                <button type="button" data-filter="all" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 shrink-0">Tümü</button>
-                <button type="button" data-filter="teknoloji" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1a131e] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0">Teknoloji</button>
-                <button type="button" data-filter="giyim" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1a131e] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0">Giyim</button>
-                <button type="button" data-filter="pazaryeri" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1a131e] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0">Pazaryeri</button>
-                <button type="button" data-filter="spor" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1a131e] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0">Spor</button>
-                <button type="button" data-filter="fav" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1a131e] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0">Favoriler</button>
+            <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+                <div id="filterBar" class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+                    <button type="button" data-filter="all" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-orange-500 text-white shadow-sm shrink-0">Tümü</button>
+                    <button type="button" data-filter="teknoloji" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1c1612] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0">Teknoloji</button>
+                    <button type="button" data-filter="giyim" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1c1612] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0">Giyim</button>
+                    <button type="button" data-filter="pazaryeri" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1c1612] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0">Pazaryeri</button>
+                    <button type="button" data-filter="spor" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1c1612] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0">Spor</button>
+                    <button type="button" data-filter="fav" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1c1612] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0">Favoriler</button>
+                </div>
+                <select id="sortSelect" aria-label="Sıralama" class="px-3.5 py-2 rounded-full bg-white dark:bg-[#1c1612] border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-400 shrink-0">
+                    <option value="newest">En Yeni</option>
+                    <option value="price_asc">En Düşük Fiyat</option>
+                    <option value="ending_soon">Yakında Biten</option>
+                </select>
             </div>
-            <select id="sortSelect" aria-label="Sıralama" class="px-3.5 py-2 rounded-full bg-white dark:bg-[#1a131e] border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-400 shrink-0">
-                <option value="newest">En Yeni</option>
-                <option value="price_asc">En Düşük Fiyat</option>
-                <option value="ending_soon">Yakında Biten</option>
-            </select>
         </section>
 
         <!-- Kart Izgarası -->
@@ -144,7 +131,7 @@
             <div class="space-y-2">
                 <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Ürün / Kampanya Linki *</label>
                 <div class="flex gap-2">
-                    <input id="fLink" type="url" placeholder="https://www.amazon.com.tr/..." class="flex-1 px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400">
+                    <input id="fLink" type="url" placeholder="https://www.amazon.com.tr/..." class="flex-1 px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
                     <button type="button" id="fetchMetaBtn" class="px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shrink-0 hover:opacity-90 transition">
                         Bilgileri Getir
                     </button>
@@ -153,18 +140,18 @@
             </div>
 
             <!-- Görsel Ön İzleme -->
-            <div id="previewBox" class="hidden overflow-hidden rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5">
-                <img id="previewImg" src="" alt="Ön izleme" referrerpolicy="no-referrer" class="w-full h-40 object-cover">
+            <div id="previewBox" class="hidden overflow-hidden rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 p-2">
+                <img id="previewImg" src="" alt="Ön izleme" referrerpolicy="no-referrer" class="w-full h-44 object-contain">
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Mağaza / Site *</label>
-                    <input id="fStore" type="text" placeholder="Örn: Amazon TR" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400">
+                    <input id="fStore" type="text" placeholder="Örn: Amazon TR" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
                 </div>
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Kategori</label>
-                    <select id="fCategory" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400">
+                    <select id="fCategory" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
                         <option value="pazaryeri">Pazaryeri</option>
                         <option value="teknoloji">Teknoloji</option>
                         <option value="giyim">Giyim</option>
@@ -175,37 +162,37 @@
 
             <div class="space-y-1">
                 <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Başlık *</label>
-                <input id="fTitle" type="text" placeholder="Örn: KitchenAid 4.3L Mutfak Robotu" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400">
+                <input id="fTitle" type="text" placeholder="Örn: KitchenAid 4.3L Mutfak Robotu" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
             </div>
 
             <div class="grid grid-cols-2 gap-3">
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Fiyat (TL)</label>
-                    <input id="fPrice" type="text" placeholder="Örn: 2999" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400">
+                    <input id="fPrice" type="text" placeholder="Örn: 2999" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
                 </div>
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Kupon Kodu</label>
-                    <input id="fCode" type="text" placeholder="Varsa kod" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-rose-400">
+                    <input id="fCode" type="text" placeholder="Varsa kod" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-orange-400">
                 </div>
             </div>
 
             <div class="grid grid-cols-2 gap-3">
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Görsel URL</label>
-                    <input id="fImage" type="url" placeholder="Otomatik gelir" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400">
+                    <input id="fImage" type="url" placeholder="Otomatik gelir" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
                 </div>
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Bitiş Tarihi</label>
-                    <input id="fEndDate" type="date" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400">
+                    <input id="fEndDate" type="date" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
                 </div>
             </div>
 
             <div class="space-y-1">
                 <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Şart / Not</label>
-                <input id="fNote" type="text" placeholder="Örn: Sepette ekstra indirim, stok sınırlı..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400">
+                <input id="fNote" type="text" placeholder="Örn: Sepette ekstra indirim, stok sınırlı..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
             </div>
 
-            <button type="button" id="submitIssueBtn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-fuchsia-600 hover:from-rose-600 hover:to-fuchsia-700 text-white text-sm font-extrabold shadow-md transition active:scale-[0.98]">
+            <button type="button" id="submitIssueBtn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-sm font-extrabold shadow-md transition active:scale-[0.98]">
                 Onaya Gönder
             </button>
         </div>
@@ -240,7 +227,7 @@
     <script>
         const REPO_OWNER = "Staniss7";
         const REPO_NAME = "indirim-avcisi";
-        // Cloudflare Worker'ı kurduktan sonra URL'sini aşağıya yapıştır (boşsa GitHub sayfasına yönlendirir)
+        // Cloudflare Worker URL'si
         const SUBMIT_WORKER_URL = "https://still-fire-a2a7.indirim-avcisi.workers.dev/";
         const API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/topluluk_kuponlar.json`;
         const RAW_URL = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/topluluk_kuponlar.json`;
@@ -362,22 +349,20 @@
             const img = safeUrl(item.gorsel);
             const proxyImg = getProxyImgUrl(img);
             const codes = Array.isArray(item.olasi_kodlar) ? item.olasi_kodlar.filter(Boolean) : [];
-            const waHref = `https://wa.me/?text=${encodeURIComponent(`${item.kaynak} — ${item.baslik}${link ? "\n" + link : ""}`)}`;
-            const reportHref = `https://github.com/${REPO_OWNER}/${REPO_NAME}/issues/new?title=${encodeURIComponent(`Bildirim (Bitti/Hatalı): ${item.kaynak} — ${item.baslik}`)}&body=${encodeURIComponent(`### Fırsat ID\n${id}\n\n### Kampanya Linki\n${link || "-"}\n\n### Sorun\nFırsat sona erdi / fiyatı değişti.`)}`;
             const daysBadge = getDaysLeftBadge(item.son_tarih);
 
             return `
-            <article class="animate-fade-up flex flex-col justify-between rounded-[26px] bg-white dark:bg-[#1a131e] border border-slate-200/80 dark:border-white/10 shadow-soft hover:shadow-glow transition-all duration-200 overflow-hidden">
+            <article class="animate-fade-up flex flex-col justify-between rounded-[26px] bg-white dark:bg-[#1c1612] border-2 border-orange-300/80 dark:border-orange-500/40 hover:border-orange-500 dark:hover:border-orange-400 shadow-soft hover:shadow-glow transition-all duration-200 overflow-hidden">
                 <div>
-                    ${img ? `<div class="relative bg-slate-100 dark:bg-white/5 overflow-hidden"><img src="${escapeHtml(img)}" data-fallback="${escapeHtml(proxyImg)}" alt="${escapeHtml(item.baslik)}" loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.fallback){const f=this.dataset.fallback;this.dataset.fallback='';this.src=f;}else{this.parentElement.style.display='none';}" class="w-full h-48 object-cover"></div>` : ""}
+                    ${img ? `<div class="relative bg-white dark:bg-white/5 overflow-hidden p-2 border-b border-slate-100 dark:border-white/5"><img src="${escapeHtml(img)}" data-fallback="${escapeHtml(proxyImg)}" alt="${escapeHtml(item.baslik)}" loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.fallback){const f=this.dataset.fallback;this.dataset.fallback='';this.src=f;}else{this.parentElement.style.display='none';}" class="w-full h-48 object-contain"></div>` : ""}
                     <div class="p-5 space-y-3">
                         <div class="flex items-start justify-between gap-2">
                             <div class="flex items-center gap-2 flex-wrap min-w-0">
-                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 dark:bg-rose-500/20 text-rose-600 dark:text-rose-200">${escapeHtml(item.kaynak || "Mağaza")}</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-50 dark:bg-orange-500/20 text-orange-600 dark:text-orange-200">${escapeHtml(item.kaynak || "Mağaza")}</span>
                                 <span class="text-[11px] text-slate-400">${escapeHtml(formatRelDate(item.tarih))}</span>
                                 ${daysBadge}
                             </div>
-                            <button type="button" data-fav="${escapeHtml(id)}" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition ${isFav ? "bg-rose-500 text-white" : "bg-slate-100 dark:bg-white/10 text-slate-400 hover:text-rose-500"}">
+                            <button type="button" data-fav="${escapeHtml(id)}" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition ${isFav ? "bg-orange-500 text-white" : "bg-slate-100 dark:bg-white/10 text-slate-400 hover:text-orange-500"}">
                                 <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="${isFav ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
                             </button>
                         </div>
@@ -388,15 +373,15 @@
                         ${item.fiyat ? `<div class="inline-flex items-center px-3 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-sm font-extrabold">${escapeHtml(item.fiyat)} TL</div>` : ""}
 
                         ${codes.map(code => `
-                            <div class="coupon-box flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-dashed border-rose-300 dark:border-rose-400/40">
-                                <span class="font-mono font-bold text-sm text-rose-700 dark:text-rose-200 truncate">${escapeHtml(code)}</span>
-                                <button type="button" data-copy="${escapeHtml(code)}" class="px-3 py-1 rounded-full bg-rose-500 text-white text-xs font-bold shrink-0 hover:bg-rose-600 transition">Kopyala</button>
+                            <div class="coupon-box flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-dashed border-orange-300 dark:border-orange-400/40">
+                                <span class="font-mono font-bold text-sm text-orange-700 dark:text-orange-200 truncate">${escapeHtml(code)}</span>
+                                <button type="button" data-copy="${escapeHtml(code)}" class="px-3 py-1 rounded-full bg-orange-500 text-white text-xs font-bold shrink-0 hover:bg-orange-600 transition">Kopyala</button>
                             </div>`).join("")}
                     </div>
                 </div>
 
                 <div class="px-5 pb-5 pt-2 flex items-center gap-2">
-                    ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="flex-1 h-10 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold inline-flex items-center justify-center gap-1.5 hover:opacity-90 transition">Fırsata Git <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>` : ""}
+                    ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="flex-1 h-10 rounded-full bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-sm transition">Fırsata Git <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>` : ""}
                     <button type="button" data-report-id="${escapeHtml(id)}" data-report-store="${escapeHtml(item.kaynak || "")}" data-report-title="${escapeHtml(item.baslik || "")}" data-report-link="${escapeHtml(link)}" title="Süresi doldu / fiyat değişti bildir" class="w-10 h-10 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300 flex items-center justify-center hover:bg-amber-100 transition">
                         <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
                     </button>
@@ -434,10 +419,11 @@
                 return String(b.tarih || "").localeCompare(String(a.tarih || ""));
             });
 
-            document.getElementById("summaryText").textContent = `${filtered.length} onaylı fırsat yayında.`;
+            const statusLabel = document.getElementById("statusLabel");
+            if (statusLabel) statusLabel.textContent = `${filtered.length} aktif fırsat`;
             const container = document.getElementById("dealsContainer");
             if (!filtered.length) {
-                container.innerHTML = `<div class="col-span-full text-center py-14 rounded-3xl bg-white dark:bg-[#1a131e] border border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400 font-medium">Henüz bu filtrede onaylı fırsat yok. Sağ üstten <b>Fırsat Ekle</b> ile ilk fırsatı gönderebilirsin.</div>`;
+                container.innerHTML = `<div class="col-span-full text-center py-14 rounded-3xl bg-white dark:bg-[#1c1612] border border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400 font-medium">Henüz bu filtrede onaylı fırsat yok. Sağ üstten <b>Fırsat Ekle</b> ile ilk fırsatı gönderebilirsin.</div>`;
                 return;
             }
             container.innerHTML = filtered.map(renderCard).join("");
@@ -446,9 +432,7 @@
         // Anlık GitHub API çekimi (CDN gecikmesi yok)
         async function loadData() {
             const label = document.getElementById("statusLabel");
-            const summary = document.getElementById("summaryText");
-            label.textContent = "Güncelleniyor...";
-            summary.textContent = "Fırsatlar güncelleniyor...";
+            if (label) label.textContent = "Fırsatlar güncelleniyor...";
             try {
                 let data = [];
                 const bust = `t=${Date.now()}`;
@@ -461,11 +445,9 @@
                     if (r2.ok) data = await r2.json();
                 }
                 allDeals = Array.isArray(data) ? data.filter(it => it && it.baslik && safeUrl(it.link)) : [];
-                label.textContent = `Canlı • ${allDeals.length} Fırsat`;
                 render();
             } catch (_) {
-                label.textContent = "Bağlantı Hatası";
-                summary.textContent = "Bağlantı kurulamadı, lütfen tekrar deneyin.";
+                if (label) label.textContent = "Bağlantı hatası";
             }
         }
 
@@ -617,8 +599,8 @@
             activeFilter = btn.getAttribute("data-filter");
             document.querySelectorAll(".filter-btn").forEach(b => {
                 b.className = b === btn
-                    ? "filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 shrink-0"
-                    : "filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1a131e] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0";
+                    ? "filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-orange-500 text-white shadow-sm shrink-0"
+                    : "filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1c1612] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0";
             });
             render();
         });
