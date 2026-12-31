@@ -109,7 +109,7 @@
         </section>
 
         <!-- Kart Izgarası -->
-        <section id="dealsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <section id="dealsContainer" class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
             <div class="col-span-full text-center py-14 text-slate-500 dark:text-slate-400 font-medium">Fırsatlar yükleniyor...</div>
         </section>
     </main>
@@ -352,41 +352,41 @@
             const daysBadge = getDaysLeftBadge(item.son_tarih);
 
             return `
-            <article class="animate-fade-up flex flex-col justify-between rounded-[26px] bg-white dark:bg-[#1c1612] border-2 border-orange-300/80 dark:border-orange-500/40 hover:border-orange-500 dark:hover:border-orange-400 shadow-soft hover:shadow-glow transition-all duration-200 overflow-hidden">
+            <article class="animate-fade-up flex flex-col justify-between rounded-2xl sm:rounded-[26px] bg-white dark:bg-[#1c1612] border-2 border-orange-300/80 dark:border-orange-500/40 hover:border-orange-500 dark:hover:border-orange-400 shadow-soft hover:shadow-glow transition-all duration-200 overflow-hidden">
                 <div>
-                    ${img ? `<div class="relative bg-white dark:bg-white/5 overflow-hidden p-2 border-b border-slate-100 dark:border-white/5"><img src="${escapeHtml(img)}" data-fallback="${escapeHtml(proxyImg)}" alt="${escapeHtml(item.baslik)}" loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.fallback){const f=this.dataset.fallback;this.dataset.fallback='';this.src=f;}else{this.parentElement.style.display='none';}" class="w-full h-48 object-contain"></div>` : ""}
-                    <div class="p-5 space-y-3">
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="flex items-center gap-2 flex-wrap min-w-0">
-                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-50 dark:bg-orange-500/20 text-orange-600 dark:text-orange-200">${escapeHtml(item.kaynak || "Mağaza")}</span>
-                                <span class="text-[11px] text-slate-400">${escapeHtml(formatRelDate(item.tarih))}</span>
+                    ${img ? `<div class="relative bg-white dark:bg-white/5 overflow-hidden p-1.5 sm:p-2 border-b border-slate-100 dark:border-white/5"><img src="${escapeHtml(img)}" data-fallback="${escapeHtml(proxyImg)}" alt="${escapeHtml(item.baslik)}" loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.fallback){const f=this.dataset.fallback;this.dataset.fallback='';this.src=f;}else{this.parentElement.style.display='none';}" class="w-full h-28 sm:h-48 object-contain"></div>` : ""}
+                    <div class="p-2.5 sm:p-5 space-y-2 sm:space-y-3">
+                        <div class="flex items-start justify-between gap-1 sm:gap-2">
+                            <div class="flex items-center gap-1 sm:gap-2 flex-wrap min-w-0">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-orange-50 dark:bg-orange-500/20 text-orange-600 dark:text-orange-200 truncate max-w-full">${escapeHtml(item.kaynak || "Mağaza")}</span>
+                                <span class="hidden sm:inline text-[11px] text-slate-400">${escapeHtml(formatRelDate(item.tarih))}</span>
                                 ${daysBadge}
                             </div>
-                            <button type="button" data-fav="${escapeHtml(id)}" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition ${isFav ? "bg-orange-500 text-white" : "bg-slate-100 dark:bg-white/10 text-slate-400 hover:text-orange-500"}">
-                                <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="${isFav ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                            <button type="button" data-fav="${escapeHtml(id)}" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0 transition ${isFav ? "bg-orange-500 text-white" : "bg-slate-100 dark:bg-white/10 text-slate-400 hover:text-orange-500"}">
+                                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 pointer-events-none" viewBox="0 0 24 24" fill="${isFav ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
                             </button>
                         </div>
 
-                        <h3 class="text-[15px] font-bold leading-snug text-slate-900 dark:text-white line-clamp-3">${escapeHtml(item.baslik)}</h3>
-                        ${item.sart ? `<p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(item.sart)}</p>` : ""}
+                        <h3 class="text-xs sm:text-[15px] font-bold leading-snug text-slate-900 dark:text-white line-clamp-2 sm:line-clamp-3">${escapeHtml(item.baslik)}</h3>
+                        ${item.sart ? `<p class="hidden sm:block text-xs text-slate-500 dark:text-slate-400">${escapeHtml(item.sart)}</p>` : ""}
 
-                        ${item.fiyat ? `<div class="inline-flex items-center px-3 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-sm font-extrabold">${escapeHtml(item.fiyat)} TL</div>` : ""}
+                        ${item.fiyat ? `<div class="inline-flex items-center px-2 sm:px-3 py-0.5 sm:py-1 rounded-lg sm:rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm font-extrabold">${escapeHtml(item.fiyat)} TL</div>` : ""}
 
                         ${codes.map(code => `
-                            <div class="coupon-box flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-dashed border-orange-300 dark:border-orange-400/40">
-                                <span class="font-mono font-bold text-sm text-orange-700 dark:text-orange-200 truncate">${escapeHtml(code)}</span>
-                                <button type="button" data-copy="${escapeHtml(code)}" class="px-3 py-1 rounded-full bg-orange-500 text-white text-xs font-bold shrink-0 hover:bg-orange-600 transition">Kopyala</button>
+                            <div class="coupon-box flex items-center justify-between gap-1 sm:gap-2 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border border-dashed border-orange-300 dark:border-orange-400/40">
+                                <span class="font-mono font-bold text-[10px] sm:text-sm text-orange-700 dark:text-orange-200 truncate">${escapeHtml(code)}</span>
+                                <button type="button" data-copy="${escapeHtml(code)}" class="px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-orange-500 text-white text-[10px] sm:text-xs font-bold shrink-0 hover:bg-orange-600 transition">Kopyala</button>
                             </div>`).join("")}
                     </div>
                 </div>
 
-                <div class="px-5 pb-5 pt-2 flex items-center gap-2">
-                    ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="flex-1 h-10 rounded-full bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-sm transition">Fırsata Git <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>` : ""}
-                    <button type="button" data-report-id="${escapeHtml(id)}" data-report-store="${escapeHtml(item.kaynak || "")}" data-report-title="${escapeHtml(item.baslik || "")}" data-report-link="${escapeHtml(link)}" title="Süresi doldu / fiyat değişti bildir" class="w-10 h-10 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300 flex items-center justify-center hover:bg-amber-100 transition">
-                        <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                <div class="px-2.5 sm:px-5 pb-2.5 sm:pb-5 pt-1 sm:pt-2 flex items-center gap-1.5 sm:gap-2">
+                    ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="flex-1 h-8 sm:h-10 rounded-full bg-orange-500 hover:bg-orange-600 text-white text-[11px] sm:text-xs font-bold inline-flex items-center justify-center gap-1 shadow-sm transition">Git <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>` : ""}
+                    <button type="button" data-report-id="${escapeHtml(id)}" data-report-store="${escapeHtml(item.kaynak || "")}" data-report-title="${escapeHtml(item.baslik || "")}" data-report-link="${escapeHtml(link)}" title="Süresi doldu / fiyat değişti bildir" class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300 flex items-center justify-center hover:bg-amber-100 transition shrink-0">
+                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
                     </button>
-                    <button type="button" data-share-title="${escapeHtml(`${item.kaynak || ""} — ${item.baslik || ""}`)}" data-share-url="${escapeHtml(link)}" title="Paylaş" class="w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center hover:bg-emerald-100 transition">
-                        <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                    <button type="button" data-share-title="${escapeHtml(`${item.kaynak || ""} — ${item.baslik || ""}`)}" data-share-url="${escapeHtml(link)}" title="Paylaş" class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center hover:bg-emerald-100 transition shrink-0">
+                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                     </button>
                 </div>
             </article>`;
