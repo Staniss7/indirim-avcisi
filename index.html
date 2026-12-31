@@ -138,30 +138,37 @@
     </header>
 
     <main class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5">
-        <!-- Arama, Kategori Filtreleri ve Sıralama -->
+        <!-- Arama, Dinamik Mağaza Filtreleri ve Sıralama -->
         <section class="flex flex-col gap-3">
-            <div class="relative w-full">
-                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <input id="searchInput" type="search" placeholder="Ürün, mağaza veya kupon ara..." class="w-full pl-10 pr-4 py-2.5 rounded-full bg-white dark:bg-[#1c1612] border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 placeholder:text-slate-400">
-            </div>
-            <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-                <div id="filterBar" class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
-                    <button type="button" data-filter="all" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-orange-500 text-white shadow-sm shrink-0">Tümü</button>
-                    <button type="button" data-filter="fav" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1c1612] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0">Favoriler</button>
-                    <button type="button" data-filter="teknoloji" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1c1612] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0">Teknoloji</button>
-                    <button type="button" data-filter="giyim" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1c1612] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0">Giyim</button>
-                    <button type="button" data-filter="pazaryeri" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1c1612] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0">Pazaryeri</button>
-                    <button type="button" data-filter="spor" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1c1612] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0">Spor</button>
+            <!-- Büyüteç + Sıralama (arama açıldığında arama kutusu tam genişlik olur, sıralama gizlenir) -->
+            <div class="flex items-center gap-2">
+                <div id="searchBarWrap" class="hidden flex-1 relative">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input id="searchInput" type="search" placeholder="Ürün, mağaza veya kupon ara..." class="w-full pl-10 pr-10 py-2.5 rounded-full bg-white dark:bg-[#1c1612] border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 placeholder:text-slate-400">
+                    <button type="button" id="closeSearchBtn" aria-label="Aramayı kapat" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-white/10 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center absolute right-2 top-1/2 -translate-y-1/2 transition">
+                        <svg class="w-3.5 h-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    <span id="statusLabel" class="text-[11px] font-semibold text-orange-600 dark:text-orange-300 whitespace-nowrap">Yükleniyor...</span>
-                    <select id="sortSelect" aria-label="Sıralama" class="px-3.5 py-2 rounded-full bg-white dark:bg-[#1c1612] border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-400 shrink-0">
+                <div id="searchSortControls" class="flex items-center gap-2">
+                    <button type="button" id="openSearchBtn" title="Ara" aria-label="Aramayı aç" class="w-10 h-10 rounded-full bg-white dark:bg-[#1c1612] border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-200 hover:border-orange-400 hover:text-orange-500 flex items-center justify-center transition shrink-0">
+                        <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    </button>
+                    <select id="sortSelect" aria-label="Sıralama" class="px-3.5 py-2.5 rounded-full bg-white dark:bg-[#1c1612] border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-400 shrink-0">
                         <option value="newest">En Yeni</option>
                         <option value="price_asc">En Düşük Fiyat</option>
                         <option value="ending_soon">Yakında Biten</option>
                     </select>
                 </div>
             </div>
+
+            <!-- Dinamik Ana Filtre: Tümü, Favoriler + İlanlarda Bulunan Mağazalar -->
+            <div id="filterBar" class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+                <button type="button" data-filter="all" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-orange-500 text-white shadow-sm shrink-0">Tümü</button>
+                <button type="button" data-filter="fav" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1c1612] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0">Favoriler</button>
+            </div>
+
+            <!-- Mağaza seçildikten sonra açılan alt kategori filtreleri -->
+            <div id="subCategoryBar" class="hidden items-center gap-2 overflow-x-auto pb-1 sm:pb-0"></div>
         </section>
 
         <!-- Kart Izgarası -->
@@ -326,8 +333,16 @@
         const API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/topluluk_kuponlar.json`;
         const RAW_URL = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/topluluk_kuponlar.json`;
 
+        const CATEGORY_LABELS = {
+            teknoloji: "Teknoloji",
+            giyim: "Giyim",
+            pazaryeri: "Pazaryeri",
+            spor: "Spor",
+        };
+
         let allDeals = [];
         let activeFilter = "all";
+        let activeCategory = "all";
         let activeSort = "newest";
         let searchQuery = "";
         let expandedDealId = null;
@@ -437,6 +452,14 @@
             return Number.isFinite(n) && n > 0 ? n : Number.POSITIVE_INFINITY;
         }
 
+        function getSourceBadge(item, sizeCls = "w-6 h-6 text-xs") {
+            const isAi = String(item.kaynak_tipi || "").toLowerCase() === "ai";
+            if (isAi) {
+                return `<button type="button" data-badge-info="Robot tarafından oluşturulan ilan" title="Robot tarafından oluşturulan ilan" aria-label="Robot tarafından oluşturulan ilan" class="${sizeCls} rounded-full bg-purple-100 dark:bg-purple-500/25 text-purple-700 dark:text-purple-200 inline-flex items-center justify-center shrink-0 hover:scale-110 transition">🤖</button>`;
+            }
+            return `<button type="button" data-badge-info="Topluluk tarafından oluşturulan ilan" title="Topluluk tarafından oluşturulan ilan" aria-label="Topluluk tarafından oluşturulan ilan" class="${sizeCls} rounded-full bg-sky-100 dark:bg-sky-500/25 text-sky-700 dark:text-sky-200 inline-flex items-center justify-center shrink-0 hover:scale-110 transition">👥</button>`;
+        }
+
         function renderCard(item) {
             const id = String(item.id || `${item.kaynak}|${item.baslik}`);
             const isFav = favorites.has(id);
@@ -444,10 +467,7 @@
             const img = safeUrl(item.gorsel);
             const proxyImg = getProxyImgUrl(img);
             const codes = Array.isArray(item.olasi_kodlar) ? item.olasi_kodlar.filter(Boolean) : [];
-            const isAi = String(item.kaynak_tipi || "").toLowerCase() === "ai";
-            const sourceBadge = isAi
-                ? `<button type="button" data-badge-info="Robot tarafından oluşturulan ilan" title="Robot tarafından oluşturulan ilan" aria-label="Robot tarafından oluşturulan ilan" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full inline-flex items-center justify-center text-[11px] sm:text-xs bg-purple-100 dark:bg-purple-500/20 hover:bg-purple-200 dark:hover:bg-purple-500/30 transition shrink-0">🤖</button>`
-                : `<button type="button" data-badge-info="Topluluk tarafından oluşturulan ilan" title="Topluluk tarafından oluşturulan ilan" aria-label="Topluluk tarafından oluşturulan ilan" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full inline-flex items-center justify-center text-[11px] sm:text-xs bg-sky-100 dark:bg-sky-500/20 hover:bg-sky-200 dark:hover:bg-sky-500/30 transition shrink-0">👥</button>`;
+            const sourceBadge = getSourceBadge(item, "w-6 h-6 text-[11px]");
 
             return `
             <article data-deal-card="${escapeHtml(id)}" class="animate-fade-up cursor-pointer flex flex-col justify-between rounded-2xl sm:rounded-[26px] bg-white dark:bg-[#1c1612] border-2 border-orange-300/80 dark:border-orange-500/40 shadow-soft hover:border-orange-500 dark:hover:border-orange-400 hover:shadow-glow transition-all duration-200 overflow-hidden">
@@ -493,10 +513,7 @@
             const proxyImg = getProxyImgUrl(img);
             const codes = Array.isArray(item.olasi_kodlar) ? item.olasi_kodlar.filter(Boolean) : [];
             const daysBadge = getDaysLeftBadge(item.son_tarih);
-            const isAi = String(item.kaynak_tipi || "").toLowerCase() === "ai";
-            const sourceBadge = isAi
-                ? `<button type="button" data-badge-info="Robot tarafından oluşturulan ilan" title="Robot tarafından oluşturulan ilan" aria-label="Robot tarafından oluşturulan ilan" class="w-7 h-7 rounded-full inline-flex items-center justify-center text-sm bg-purple-100 dark:bg-purple-500/20 hover:bg-purple-200 dark:hover:bg-purple-500/30 transition shrink-0">🤖</button>`
-                : `<button type="button" data-badge-info="Topluluk tarafından oluşturulan ilan" title="Topluluk tarafından oluşturulan ilan" aria-label="Topluluk tarafından oluşturulan ilan" class="w-7 h-7 rounded-full inline-flex items-center justify-center text-sm bg-sky-100 dark:bg-sky-500/20 hover:bg-sky-200 dark:hover:bg-sky-500/30 transition shrink-0">👥</button>`;
+            const sourceBadge = getSourceBadge(item, "w-7 h-7 text-sm");
 
             const content = document.getElementById("detailModalContent");
             content.innerHTML = `
@@ -551,14 +568,74 @@
             document.body.classList.remove("overflow-hidden");
         }
 
+        function updateFilterBars(activeDeals) {
+            const filterBar = document.getElementById("filterBar");
+            const subBar = document.getElementById("subCategoryBar");
+            if (!filterBar || !subBar) return;
+
+            const stores = [...new Set(activeDeals.map(it => String(it.kaynak || "").trim()).filter(Boolean))]
+                .sort((a, b) => a.localeCompare(b, "tr"));
+
+            if (activeFilter !== "all" && activeFilter !== "fav" && !stores.includes(activeFilter)) {
+                activeFilter = "all";
+                activeCategory = "all";
+            }
+
+            const btnCls = (isActive) => isActive
+                ? "filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-orange-500 text-white shadow-sm shrink-0"
+                : "filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1c1612] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0";
+
+            filterBar.innerHTML = [
+                `<button type="button" data-filter="all" class="${btnCls(activeFilter === "all")}">Tümü</button>`,
+                `<button type="button" data-filter="fav" class="${btnCls(activeFilter === "fav")}">Favoriler</button>`,
+                ...stores.map(store => `<button type="button" data-filter="${escapeHtml(store)}" class="${btnCls(activeFilter === store)}">${escapeHtml(store)}</button>`)
+            ].join("");
+
+            if (activeFilter !== "all" && activeFilter !== "fav") {
+                const storeCats = [...new Set(
+                    activeDeals
+                        .filter(it => String(it.kaynak || "").trim() === activeFilter)
+                        .map(it => String(it.kategori || "").trim().toLowerCase())
+                        .filter(Boolean)
+                )].sort((a, b) => a.localeCompare(b, "tr"));
+
+                if (storeCats.length > 0) {
+                    const catCls = (isActive) => isActive
+                        ? "cat-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-purple-600 text-white shadow-sm shrink-0"
+                        : "cat-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-purple-50 dark:bg-purple-500/15 text-purple-700 dark:text-purple-200 border border-purple-200/70 dark:border-purple-400/30 shrink-0";
+
+                    subBar.innerHTML = [
+                        `<button type="button" data-category="all" class="${catCls(activeCategory === "all")}">Tüm Kategoriler</button>`,
+                        ...storeCats.map(cat => `<button type="button" data-category="${escapeHtml(cat)}" class="${catCls(activeCategory === cat)}">${escapeHtml(CATEGORY_LABELS[cat] || (cat.charAt(0).toUpperCase() + cat.slice(1)))}</button>`)
+                    ].join("");
+                    subBar.classList.remove("hidden");
+                    subBar.classList.add("flex");
+                } else {
+                    subBar.classList.add("hidden");
+                    subBar.classList.remove("flex");
+                }
+            } else {
+                subBar.classList.add("hidden");
+                subBar.classList.remove("flex");
+            }
+        }
+
         function render() {
             const q = searchQuery.trim().toLowerCase();
             const todayIso = new Date().toISOString().slice(0, 10);
-            const filtered = allDeals.filter(item => {
-                if (/^\d{4}-\d{2}-\d{2}$/.test(item.son_tarih || "") && item.son_tarih < todayIso) return false;
+            const activeDeals = allDeals.filter(item => {
+                return !(/^\d{4}-\d{2}-\d{2}$/.test(item.son_tarih || "") && item.son_tarih < todayIso);
+            });
+
+            updateFilterBars(activeDeals);
+
+            const filtered = activeDeals.filter(item => {
                 const id = String(item.id || `${item.kaynak}|${item.baslik}`);
                 if (activeFilter === "fav" && !favorites.has(id)) return false;
-                if (activeFilter !== "all" && activeFilter !== "fav" && (item.kategori || "").toLowerCase() !== activeFilter) return false;
+                if (activeFilter !== "all" && activeFilter !== "fav") {
+                    if (String(item.kaynak || "").trim() !== activeFilter) return false;
+                    if (activeCategory !== "all" && String(item.kategori || "").trim().toLowerCase() !== activeCategory) return false;
+                }
                 if (q) {
                     const hay = `${item.kaynak} ${item.baslik} ${item.sart} ${(item.olasi_kodlar || []).join(" ")}`.toLowerCase();
                     if (!hay.includes(q)) return false;
@@ -578,8 +655,6 @@
                 return String(b.tarih || "").localeCompare(String(a.tarih || ""));
             });
 
-            const statusLabel = document.getElementById("statusLabel");
-            if (statusLabel) statusLabel.textContent = `${filtered.length} aktif fırsat`;
             const container = document.getElementById("dealsContainer");
             if (!filtered.length) {
                 container.innerHTML = `<div class="col-span-full text-center py-14 rounded-3xl bg-white dark:bg-[#1c1612] border border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400 font-medium">Henüz bu filtrede onaylı fırsat yok. Sağ üstten <b>Fırsat Ekle</b> ile ilk fırsatı gönderebilirsin.</div>`;
@@ -590,8 +665,6 @@
 
         // Anlık GitHub API çekimi (CDN gecikmesi yok)
         async function loadData() {
-            const label = document.getElementById("statusLabel");
-            if (label) label.textContent = "Güncelleniyor...";
             try {
                 let data = [];
                 const bust = `t=${Date.now()}`;
@@ -606,11 +679,10 @@
                 allDeals = Array.isArray(data) ? data.filter(it => it && it.baslik && safeUrl(it.link)) : [];
                 render();
             } catch (_) {
-                if (label) label.textContent = "Bağlantı hatası";
+                showToast("Fırsatlar yüklenirken bağlantı hatası oluştu.");
             }
         }
 
-        // Görsel ön izlemeyi anında güncelle (doğrudan + wsrv.nl yedeği)
         function updateImagePreview() {
             const url = safeUrl(document.getElementById("fImage").value.trim());
             const previewBox = document.getElementById("previewBox");
@@ -626,7 +698,6 @@
             }
         }
 
-        // Link yapıştırınca bilgileri otomatik çek (Microlink API + logo yedeği)
         async function fetchLinkMetadata() {
             const rawLink = document.getElementById("fLink").value.trim();
             const link = safeUrl(rawLink);
@@ -662,7 +733,6 @@
             }
         }
 
-        // GitHub hesabı gerektirmeden doğrudan Worker üzerinden gönder (yoksa GitHub Issue yedeği)
         async function submitAsGitHubIssue() {
             const link = safeUrl(document.getElementById("fLink").value.trim());
             const store = document.getElementById("fStore").value.trim();
@@ -748,6 +818,18 @@
             searchQuery = e.target.value;
             render();
         });
+        document.getElementById("openSearchBtn").addEventListener("click", () => {
+            document.getElementById("searchSortControls").classList.add("hidden");
+            document.getElementById("searchBarWrap").classList.remove("hidden");
+            document.getElementById("searchInput").focus();
+        });
+        document.getElementById("closeSearchBtn").addEventListener("click", () => {
+            searchQuery = "";
+            document.getElementById("searchInput").value = "";
+            document.getElementById("searchBarWrap").classList.add("hidden");
+            document.getElementById("searchSortControls").classList.remove("hidden");
+            render();
+        });
         document.getElementById("sortSelect").addEventListener("change", (e) => {
             activeSort = e.target.value;
             render();
@@ -756,20 +838,19 @@
             const btn = e.target.closest(".filter-btn");
             if (!btn) return;
             activeFilter = btn.getAttribute("data-filter");
-            document.querySelectorAll(".filter-btn").forEach(b => {
-                b.className = b === btn
-                    ? "filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-orange-500 text-white shadow-sm shrink-0"
-                    : "filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1c1612] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0";
-            });
+            activeCategory = "all";
+            render();
+        });
+        document.getElementById("subCategoryBar").addEventListener("click", (e) => {
+            const btn = e.target.closest(".cat-filter-btn");
+            if (!btn) return;
+            activeCategory = btn.getAttribute("data-category");
             render();
         });
 
         document.getElementById("dealsContainer").addEventListener("click", async (e) => {
             const badgeBtn = e.target.closest("[data-badge-info]");
-            if (badgeBtn) {
-                e.stopPropagation();
-                return showToast(badgeBtn.getAttribute("data-badge-info"));
-            }
+            if (badgeBtn) return showToast(badgeBtn.getAttribute("data-badge-info"));
 
             const copyBtn = e.target.closest("[data-copy]");
             if (copyBtn) return copyText(copyBtn.getAttribute("data-copy"));
@@ -779,9 +860,7 @@
                 const title = shareBtn.getAttribute("data-share-title") || "FırsatRadar";
                 const url = shareBtn.getAttribute("data-share-url") || window.location.href;
                 if (navigator.share) {
-                    try {
-                        await navigator.share({ title, text: title, url });
-                    } catch (_) {}
+                    try { await navigator.share({ title, text: title, url }); } catch (_) {}
                 } else {
                     const ta = document.createElement("textarea");
                     ta.value = `${title}\n${url}`;
@@ -827,7 +906,6 @@
                 return;
             }
 
-            // Link/buton dışındaki karta tıklanınca tam ekran detay aç
             if (e.target.closest("a, button")) return;
             const card = e.target.closest("[data-deal-card]");
             if (card) {
@@ -841,10 +919,7 @@
                 return;
             }
             const badgeBtn = e.target.closest("[data-badge-info]");
-            if (badgeBtn) {
-                e.stopPropagation();
-                return showToast(badgeBtn.getAttribute("data-badge-info"));
-            }
+            if (badgeBtn) return showToast(badgeBtn.getAttribute("data-badge-info"));
 
             const copyBtn = e.target.closest("[data-copy]");
             if (copyBtn) return copyText(copyBtn.getAttribute("data-copy"));
@@ -889,7 +964,6 @@
                 return;
             }
 
-            // Link veya buton dışındaki ilan alanına tekrar tıklanınca kapat
             if (!e.target.closest("a, button")) {
                 closeDetailModal();
             }
@@ -942,7 +1016,6 @@
         });
         if (localStorage.getItem("fr_theme") === "dark") document.documentElement.classList.add("dark");
 
-        // Logo büyütme ve uygulamayı paylaşma
         async function shareApp() {
             const title = "FırsatRadar";
             const text = "FırsatRadar — Akıllı Alışverişin Yeni Merkezi! En güncel indirim ve kuponlara göz at:";
@@ -982,7 +1055,6 @@
             if (e.target.id === "logoModal") closeLogoModal();
         });
 
-        // Açılış ekranı: 1,5 saniye logoyu göster, o sırada arka planda ürünleri yükle
         const splashMinWait = new Promise(resolve => setTimeout(resolve, 1500));
         Promise.allSettled([loadData(), splashMinWait]).then(() => {
             const splash = document.getElementById("splashScreen");
