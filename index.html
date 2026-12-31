@@ -140,25 +140,17 @@
     <main class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5">
         <!-- Arama, Dinamik Mağaza Filtreleri ve Sıralama -->
         <section class="flex flex-col gap-3">
-            <!-- Büyüteç + Sıralama (arama açıldığında arama kutusu tam genişlik olur, sıralama gizlenir) -->
+            <!-- Her zaman açık geniş arama çubuğu + sağ yanında sıralama -->
             <div class="flex items-center gap-2">
-                <div id="searchBarWrap" class="hidden flex-1 relative">
+                <div class="flex-1 relative">
                     <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                    <input id="searchInput" type="search" placeholder="Ürün, mağaza veya kupon ara..." class="w-full pl-10 pr-10 py-2.5 rounded-full bg-white dark:bg-[#1c1612] border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 placeholder:text-slate-400">
-                    <button type="button" id="closeSearchBtn" aria-label="Aramayı kapat" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-white/10 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center absolute right-2 top-1/2 -translate-y-1/2 transition">
-                        <svg class="w-3.5 h-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                    </button>
+                    <input id="searchInput" type="search" placeholder="Ürün, mağaza veya kupon ara..." class="w-full pl-10 pr-4 py-2.5 rounded-full bg-white dark:bg-[#1c1612] border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 placeholder:text-slate-400">
                 </div>
-                <div id="searchSortControls" class="flex items-center gap-2">
-                    <button type="button" id="openSearchBtn" title="Ara" aria-label="Aramayı aç" class="w-10 h-10 rounded-full bg-white dark:bg-[#1c1612] border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-200 hover:border-orange-400 hover:text-orange-500 flex items-center justify-center transition shrink-0">
-                        <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                    </button>
-                    <select id="sortSelect" aria-label="Sıralama" class="px-3.5 py-2.5 rounded-full bg-white dark:bg-[#1c1612] border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-400 shrink-0">
-                        <option value="newest">En Yeni</option>
-                        <option value="price_asc">En Düşük Fiyat</option>
-                        <option value="ending_soon">Yakında Biten</option>
-                    </select>
-                </div>
+                <select id="sortSelect" aria-label="Sıralama" class="px-3.5 py-2.5 rounded-full bg-white dark:bg-[#1c1612] border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-400 shrink-0">
+                    <option value="newest">En Yeni</option>
+                    <option value="price_asc">En Düşük Fiyat</option>
+                    <option value="ending_soon">Yakında Biten</option>
+                </select>
             </div>
 
             <!-- Dinamik Ana Filtre: Tümü, Favoriler + İlanlarda Bulunan Mağazalar -->
@@ -816,18 +808,6 @@
         document.getElementById("refreshBtn").addEventListener("click", loadData);
         document.getElementById("searchInput").addEventListener("input", (e) => {
             searchQuery = e.target.value;
-            render();
-        });
-        document.getElementById("openSearchBtn").addEventListener("click", () => {
-            document.getElementById("searchSortControls").classList.add("hidden");
-            document.getElementById("searchBarWrap").classList.remove("hidden");
-            document.getElementById("searchInput").focus();
-        });
-        document.getElementById("closeSearchBtn").addEventListener("click", () => {
-            searchQuery = "";
-            document.getElementById("searchInput").value = "";
-            document.getElementById("searchBarWrap").classList.add("hidden");
-            document.getElementById("searchSortControls").classList.remove("hidden");
             render();
         });
         document.getElementById("sortSelect").addEventListener("change", (e) => {
