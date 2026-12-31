@@ -88,5 +88,20 @@
     "tarih": "2026-12-31T16:32:24Z",
     "kaynak_tipi": "topluluk",
     "topluluk_onayli": true
+  },
+  {
+    "id": "onayli-15",
+    "kaynak": "Teknosa",
+    "kategori": "pazaryeri",
+    "baslik": "5.000 TL ve Üzeri Ürün Alışverişlerinizde Seçili Ürünler Sepette Hediye!.",
+    "fiyat": "",
+    "olasi_kodlar": [],
+    "gorsel": "",
+    "sart": "teknosa.com'da Teknosa Satıcılı 5.000 TL ve Üzeri Ürün Alışverişlerinizde Seçili Ürünler Sepette Hediye olacaktır. Kampanya stoklarla sınırlıdır.",
+    "son_tarih": "2026-12-31",
+    "link": "https://www.teknosa.com/teknosada-hediyen-hazir",
+    "tarih": "2026-12-31T02:51:22Z",
+    "kaynak_tipi": "topluluk",
+    "topluluk_onayli": true
   }
 ]
