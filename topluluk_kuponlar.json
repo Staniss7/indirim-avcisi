@@ -1,5 +1,20 @@
 [
   {
+    "id": "onayli-36",
+    "kaynak": "Amazon",
+    "kategori": "teknoloji",
+    "baslik": "Apple AirPods Max 2 Kablosuz Kulak Üstü Kulaklık - Yıldız Işığı",
+    "fiyat": "27.916,27",
+    "olasi_kodlar": [],
+    "gorsel": "https://m.media-amazon.com/images/I/71XG9mRpaoL._AC_SX679_.jpg",
+    "sart": "Son 1 adet",
+    "son_tarih": "",
+    "link": "https://amzn.eu/d/08Ck4myY",
+    "tarih": "2026-12-31T18:04:37Z",
+    "kaynak_tipi": "topluluk",
+    "topluluk_onayli": true
+  },
+  {
     "id": "onayli-35",
     "kaynak": "Teknosa",
     "kategori": "teknoloji",
