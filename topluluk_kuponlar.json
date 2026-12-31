@@ -1,5 +1,19 @@
 [
   {
+    "id": "onayli-31",
+    "kaynak": "Amazon TR",
+    "kategori": "pazaryeri",
+    "baslik": "SKROSS World to Europe Seyahat Adaptörü",
+    "fiyat": "479",
+    "olasi_kodlar": [],
+    "gorsel": "https://m.media-amazon.com/images/I/71I+0hVc-yL._SL1500_.jpg",
+    "sart": "Otonom ajan tarafından doğrulandı.",
+    "son_tarih": "",
+    "link": "https://www.amazon.com.tr/Skross-Seyahat-Adapt%C3%B6r%C3%BC-World-Europe/dp/B0FVG1D91S/ref=sr_1_4",
+    "tarih": "2026-12-31T16:32:24Z",
+    "topluluk_onayli": true
+  },
+  {
     "id": "onayli-30",
     "kaynak": "Teknosa",
     "kategori": "teknoloji",
