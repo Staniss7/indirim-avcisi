@@ -214,6 +214,29 @@
     <!-- Bildirim Kutusu -->
     <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-200"></div>
 
+    <!-- Sorun Bildir Modalı -->
+    <div id="reportModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="w-full max-w-md rounded-[28px] bg-white dark:bg-[#18121c] border border-slate-200 dark:border-white/10 shadow-2xl p-6 space-y-4 animate-fade-up">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h3 class="text-lg font-extrabold tracking-tight">Sorun Bildir</h3>
+                    <p id="reportDealTitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2"></p>
+                </div>
+                <button type="button" id="closeReportModalBtn" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="space-y-1.5">
+                <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Sorun / Yorumunuz</label>
+                <textarea id="reportNote" rows="3" placeholder="Örn: Fiyat yükselmiş, stok bitti, kupon kodu çalışmıyor..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none"></textarea>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" id="cancelReportBtn" class="flex-1 py-2.5 rounded-2xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 text-xs font-bold hover:opacity-90 transition">Vazgeç</button>
+                <button type="button" id="sendReportBtn" class="flex-1 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-md transition active:scale-[0.98]">Gönder</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         const REPO_OWNER = "Staniss7";
         const REPO_NAME = "indirim-avcisi";
@@ -377,9 +400,9 @@
                     <button type="button" data-report-id="${escapeHtml(id)}" data-report-store="${escapeHtml(item.kaynak || "")}" data-report-title="${escapeHtml(item.baslik || "")}" data-report-link="${escapeHtml(link)}" title="Süresi doldu / fiyat değişti bildir" class="w-10 h-10 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300 flex items-center justify-center hover:bg-amber-100 transition">
                         <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
                     </button>
-                    <a href="${waHref}" target="_blank" rel="noopener noreferrer" title="Paylaş" class="w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center hover:bg-emerald-100 transition">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-                    </a>
+                    <button type="button" data-share-title="${escapeHtml(`${item.kaynak || ""} — ${item.baslik || ""}`)}" data-share-url="${escapeHtml(link)}" title="Paylaş" class="w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center hover:bg-emerald-100 transition">
+                        <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                    </button>
                 </div>
             </article>`;
         }
@@ -604,34 +627,48 @@
             const copyBtn = e.target.closest("[data-copy]");
             if (copyBtn) return copyText(copyBtn.getAttribute("data-copy"));
 
+            const shareBtn = e.target.closest("[data-share-url]");
+            if (shareBtn) {
+                const title = shareBtn.getAttribute("data-share-title") || "FırsatRadar";
+                const url = shareBtn.getAttribute("data-share-url") || window.location.href;
+                if (navigator.share) {
+                    try {
+                        await navigator.share({ title, text: title, url });
+                    } catch (_) {
+                        // Kullanıcı paylaşımı iptal ettiyse sessizce geç
+                    }
+                } else {
+                    const ta = document.createElement("textarea");
+                    ta.value = `${title}\n${url}`;
+                    ta.style.position = "fixed";
+                    ta.style.opacity = "0";
+                    document.body.appendChild(ta);
+                    ta.select();
+                    try {
+                        document.execCommand("copy");
+                        showToast("Paylaşım linki panoya kopyalandı!");
+                    } catch (_) {
+                        showToast("Link kopyalanamadı");
+                    }
+                    document.body.removeChild(ta);
+                }
+                return;
+            }
+
             const reportBtn = e.target.closest("[data-report-id]");
             if (reportBtn) {
-                const payload = {
+                window._pendingReport = {
                     type: "report",
                     id: reportBtn.getAttribute("data-report-id"),
                     store: reportBtn.getAttribute("data-report-store"),
                     title: reportBtn.getAttribute("data-report-title"),
                     link: reportBtn.getAttribute("data-report-link"),
                 };
-                if (!SUBMIT_WORKER_URL) {
-                    const fallback = `https://github.com/${REPO_OWNER}/${REPO_NAME}/issues/new?title=${encodeURIComponent(`Bildirim (Bitti/Hatalı): ${payload.store} — ${payload.title}`)}&body=${encodeURIComponent(`### Fırsat ID\n${payload.id}\n\n### Kampanya Linki\n${payload.link}\n\n### Sorun\nFırsat sona erdi / fiyatı değişti.`)}`;
-                    window.open(fallback, "_blank", "noopener,noreferrer");
-                    return;
-                }
-                reportBtn.disabled = true;
-                try {
-                    const res = await fetch(SUBMIT_WORKER_URL, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify(payload),
-                    });
-                    if (!res.ok) throw new Error("Worker hatası");
-                    showToast("Bildiriminiz alındı, teşekkürler!");
-                } catch (_) {
-                    showToast("Bildirim gönderilemedi, tekrar deneyin.");
-                } finally {
-                    reportBtn.disabled = false;
-                }
+                document.getElementById("reportDealTitle").textContent = `${window._pendingReport.store} — ${window._pendingReport.title}`;
+                document.getElementById("reportNote").value = "";
+                const modal = document.getElementById("reportModal");
+                modal.classList.remove("hidden");
+                modal.classList.add("flex");
                 return;
             }
 
@@ -642,6 +679,47 @@
                 else favorites.add(id);
                 localStorage.setItem("fr_favs", JSON.stringify([...favorites]));
                 render();
+            }
+        });
+
+        function closeReportModal() {
+            const modal = document.getElementById("reportModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            window._pendingReport = null;
+        }
+        document.getElementById("closeReportModalBtn").addEventListener("click", closeReportModal);
+        document.getElementById("cancelReportBtn").addEventListener("click", closeReportModal);
+        document.getElementById("reportModal").addEventListener("click", (e) => {
+            if (e.target.id === "reportModal") closeReportModal();
+        });
+        document.getElementById("sendReportBtn").addEventListener("click", async () => {
+            if (!window._pendingReport) return;
+            const note = document.getElementById("reportNote").value.trim() || "Fırsat sona erdi / fiyatı değişti.";
+            const payload = { ...window._pendingReport, note };
+            if (!SUBMIT_WORKER_URL) {
+                const fallback = `https://github.com/${REPO_OWNER}/${REPO_NAME}/issues/new?title=${encodeURIComponent(`Bildirim (Bitti/Hatalı): ${payload.store} — ${payload.title}`)}&body=${encodeURIComponent(`### Fırsat ID\n${payload.id}\n\n### Kampanya Linki\n${payload.link}\n\n### Sorun / Yorum\n${note}`)}`;
+                window.open(fallback, "_blank", "noopener,noreferrer");
+                closeReportModal();
+                return;
+            }
+            const btn = document.getElementById("sendReportBtn");
+            btn.disabled = true;
+            btn.textContent = "Gönderiliyor...";
+            try {
+                const res = await fetch(SUBMIT_WORKER_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload),
+                });
+                if (!res.ok) throw new Error("Worker hatası");
+                closeReportModal();
+                showToast("Bildiriminiz alındı, teşekkürler!");
+            } catch (_) {
+                showToast("Bildirim gönderilemedi, tekrar deneyin.");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Gönder";
             }
         });
 
