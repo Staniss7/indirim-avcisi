@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#f43f5e">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FırsatRadar">
-    <title>FırsatRadar — Onaylı İndirim ve Kuponlar</title>
+    <title>FırsatRadar — Topluluk Onaylı İndirimler</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -15,8 +15,8 @@
                 extend: {
                     fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
                     boxShadow: {
-                        'soft': '0 12px 32px -12px rgba(225, 29, 72, 0.12)',
-                        'glow': '0 18px 42px -14px rgba(225, 29, 72, 0.28)',
+                        'soft': '0 10px 30px -12px rgba(15, 23, 42, 0.10)',
+                        'glow': '0 20px 45px -15px rgba(244, 63, 94, 0.35)',
                     }
                 }
             }
@@ -100,7 +100,7 @@
             </div>
         </section>
 
-        <!-- Arama ve Kategori Filtreleri -->
+        <!-- Arama, Kategori Filtreleri ve Sıralama -->
         <section class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
             <div class="relative flex-1 max-w-md">
                 <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -431,11 +431,29 @@
             }
         }
 
-        // Link yapıştırınca bilgileri otomatik çek (Microlink API)
+        // Görsel ön izlemeyi anında güncelle
+        function updateImagePreview() {
+            const url = safeUrl(document.getElementById("fImage").value.trim());
+            const previewBox = document.getElementById("previewBox");
+            const previewImg = document.getElementById("previewImg");
+            if (url) {
+                previewImg.src = url;
+                previewBox.classList.remove("hidden");
+            } else {
+                previewBox.classList.add("hidden");
+                previewImg.src = "";
+            }
+        }
+
+        // Link yapıştırınca bilgileri otomatik çek (Microlink API + logo yedeği)
         async function fetchLinkMetadata() {
             const rawLink = document.getElementById("fLink").value.trim();
             const link = safeUrl(rawLink);
             const status = document.getElementById("metaStatus");
+            const fImg = document.getElementById("fImage");
+            const previewBox = document.getElementById("previewBox");
+            const previewImg = document.getElementById("previewImg");
+
             if (!link) {
                 showToast("Geçerli bir http/https linki gir");
                 return;
@@ -446,16 +464,24 @@
                 document.getElementById("fStore").value = guessStore(link);
             }
             try {
-                const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(link)}`);
+                const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(link)}&screenshot=false`);
                 const json = await res.json();
                 const d = json && json.data ? json.data : {};
                 if (d.title && !document.getElementById("fTitle").value.trim()) {
                     document.getElementById("fTitle").value = d.title.slice(0, 140);
                 }
-                if (d.image && d.image.url) {
-                    document.getElementById("fImage").value = d.image.url;
-                    document.getElementById("previewImg").src = d.image.url;
-                    document.getElementById("previewBox").classList.remove("hidden");
+                const imgCandidate =
+                    (d.image && d.image.url) ||
+                    (Array.isArray(d.image) && d.image[0] && d.image[0].url) ||
+                    (d.logo && d.logo.url) ||
+                    "";
+                if (imgCandidate) {
+                    const cleanImg = safeUrl(imgCandidate);
+                    if (cleanImg) {
+                        fImg.value = cleanImg;
+                        previewImg.src = cleanImg;
+                        previewBox.classList.remove("hidden");
+                    }
                 }
                 if (d.description) {
                     const mPrice = d.description.match(/(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?)\s*(?:TL|₺)/i);
@@ -463,7 +489,9 @@
                         document.getElementById("fPrice").value = mPrice[1];
                     }
                 }
-                status.textContent = "Bilgiler getirildi. Kontrol edip gönderebilirsin.";
+                status.textContent = imgCandidate
+                    ? "Bilgiler ve görsel getirildi. Kontrol edip gönderebilirsin."
+                    : "Başlık getirildi ancak bu site görsel paylaşmadı; istersen Görsel URL'sini elle yapıştırabilirsin.";
             } catch (_) {
                 status.textContent = "Otomatik bilgi alınamadı, alanları elle doldurabilirsin.";
             }
@@ -516,6 +544,11 @@
         });
         document.getElementById("fetchMetaBtn").addEventListener("click", fetchLinkMetadata);
         document.getElementById("fLink").addEventListener("paste", () => setTimeout(fetchLinkMetadata, 120));
+        document.getElementById("fImage").addEventListener("input", updateImagePreview);
+        document.getElementById("previewImg").addEventListener("error", () => {
+            document.getElementById("previewBox").classList.add("hidden");
+            showToast("Görsel yüklenemedi, URL'yi kontrol et");
+        });
         document.getElementById("submitIssueBtn").addEventListener("click", submitAsGitHubIssue);
         document.getElementById("refreshBtn").addEventListener("click", loadData);
         document.getElementById("searchInput").addEventListener("input", (e) => { searchQuery = e.target.value; render(); });
