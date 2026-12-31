@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-title" content="FırsatRadar">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ff8a00'/%3E%3Cstop offset='100%25' stop-color='%23ff5c00'/%3E%3C/linearGradient%3E%3ClinearGradient id='pr' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%239333ea'/%3E%3Cstop offset='100%25' stop-color='%235b21b6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='30' fill='url(%23bg)'/%3E%3Cpath d='M44 46V38a20 20 0 0 1 40 0v8' fill='none' stroke='url(%23pr)' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M30 44h68l6 56a10 10 0 0 1-10 10H34a10 10 0 0 1-10-10l6-56z' fill='url(%23pr)' stroke='%23fdba74' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='64' cy='76' r='22' fill='%23ff7a00' stroke='%23f3e8ff' stroke-width='4'/%3E%3Cpath d='M64 48v8M64 96v8M36 76h8M84 76h8' stroke='%23f3e8ff' stroke-width='4' stroke-linecap='round'/%3E%3Ctext x='64' y='84' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='26' fill='%23ffffff'%3E%25%3C/text%3E%3Cpath d='M96 36l-18 18m0 0l10-1m-10 1l1-10' fill='none' stroke='%23581c87' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <link rel="apple-touch-icon" href="logo.png">
-    <title>FırsatRadar — Akıllı Alışverişin Yeni Nesil Fırsat Merkezi</title>
+    <title>FırsatRadar — Akıllı Alışverişin Yeni Merkezi</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -87,7 +87,7 @@
             </div>
             <div>
                 <h2 class="font-brand text-3xl sm:text-4xl font-extrabold tracking-tight drop-shadow-md">FırsatRadar</h2>
-                <p class="text-xs sm:text-sm font-medium text-orange-100 mt-1">Akıllı alışverişin yeni nesil fırsat merkezi</p>
+                <p class="text-xs sm:text-sm font-medium text-orange-100 mt-1">Akıllı Alışverişin Yeni Merkezi</p>
             </div>
             <div class="mt-2 flex items-center gap-2 text-xs font-semibold text-white/85">
                 <span class="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin"></span>
@@ -118,7 +118,7 @@
                 </button>
                 <div class="min-w-0">
                     <h1 class="font-brand text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-orange-600 via-orange-500 to-purple-600 bg-clip-text text-transparent truncate">FırsatRadar</h1>
-                    <p class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-300 truncate">Akıllı alışverişin yeni nesil fırsat merkezi</p>
+                    <p class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-300 truncate">Akıllı Alışverişin Yeni Merkezi</p>
                 </div>
             </div>
 
@@ -309,7 +309,7 @@
             </div>
             <div>
                 <h3 class="font-brand text-2xl font-extrabold bg-gradient-to-r from-orange-600 via-orange-500 to-purple-600 bg-clip-text text-transparent">FırsatRadar</h3>
-                <p class="text-xs font-medium text-slate-500 dark:text-slate-300 mt-1">Akıllı alışverişin yeni nesil fırsat merkezi</p>
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-300 mt-1">Akıllı Alışverişin Yeni Merkezi</p>
             </div>
             <button type="button" id="shareAppFromModalBtn" class="w-full py-2.5 rounded-full bg-gradient-to-r from-orange-500 to-purple-600 hover:opacity-95 text-white text-xs font-extrabold shadow-md flex items-center justify-center gap-1.5 transition active:scale-95">
                 <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
@@ -923,7 +923,7 @@
         // Logo büyütme ve uygulamayı paylaşma
         async function shareApp() {
             const title = "FırsatRadar";
-            const text = "FırsatRadar — Akıllı alışverişin yeni nesil fırsat merkezi! En güncel indirim ve kuponlara göz at:";
+            const text = "FırsatRadar — Akıllı Alışverişin Yeni Merkezi! En güncel indirim ve kuponlara göz at:";
             const url = window.location.href;
             if (navigator.share) {
                 try { await navigator.share({ title, text, url }); } catch (_) {}
