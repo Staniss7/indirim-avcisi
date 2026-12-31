@@ -206,7 +206,7 @@
             </div>
 
             <button type="button" id="submitIssueBtn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-fuchsia-600 hover:from-rose-600 hover:to-fuchsia-700 text-white text-sm font-extrabold shadow-md transition active:scale-[0.98]">
-                Onaya Gönder (GitHub)
+                Onaya Gönder
             </button>
         </div>
     </div>
@@ -217,6 +217,8 @@
     <script>
         const REPO_OWNER = "Staniss7";
         const REPO_NAME = "indirim-avcisi";
+        // Cloudflare Worker'ı kurduktan sonra URL'sini aşağıya yapıştır (boşsa GitHub sayfasına yönlendirir)
+        const SUBMIT_WORKER_URL = "https://still-fire-a2a7.indirim-avcisi.workers.dev/";
         const API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/topluluk_kuponlar.json`;
         const RAW_URL = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/topluluk_kuponlar.json`;
 
@@ -479,34 +481,21 @@
                 if (d.title && !document.getElementById("fTitle").value.trim()) {
                     document.getElementById("fTitle").value = d.title.slice(0, 140);
                 }
-                const imgCandidate =
-                    (d.image && d.image.url) ||
-                    (Array.isArray(d.image) && d.image[0] && d.image[0].url) ||
-                    (d.logo && d.logo.url) ||
-                    "";
-                if (imgCandidate) {
-                    const cleanImg = safeUrl(imgCandidate);
-                    if (cleanImg) {
-                        fImg.value = cleanImg;
-                        updateImagePreview();
-                    }
+                const imgUrl = (d.image && d.image.url) || (d.logo && d.logo.url) || "";
+                if (imgUrl && !fImg.value.trim()) {
+                    fImg.value = imgUrl;
+                    updateImagePreview();
                 }
-                if (d.description) {
-                    const mPrice = d.description.match(/(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?)\s*(?:TL|₺)/i);
-                    if (mPrice && !document.getElementById("fPrice").value.trim()) {
-                        document.getElementById("fPrice").value = mPrice[1];
-                    }
-                }
-                status.textContent = imgCandidate
-                    ? "Bilgiler ve görsel getirildi. Kontrol edip gönderebilirsin."
-                    : "Başlık getirildi ancak bu site görsel paylaşmadı; istersen Görsel URL'sini elle yapıştırabilirsin.";
+                status.textContent = imgUrl
+                    ? "Bilgiler ve görsel otomatik getirildi."
+                    : "Başlık alındı, görsel bulunamadı (elle URL ekleyebilirsin).";
             } catch (_) {
-                status.textContent = "Otomatik bilgi alınamadı, alanları elle doldurabilirsin.";
+                status.textContent = "Otomatik bilgi alınamadı; alanları elle doldurabilirsin.";
             }
         }
 
-        // GitHub Issue ile onay akışı başlat
-        function submitAsGitHubIssue() {
+        // GitHub hesabı gerektirmeden doğrudan Worker üzerinden gönder (yoksa GitHub Issue yedeği)
+        async function submitAsGitHubIssue() {
             const link = safeUrl(document.getElementById("fLink").value.trim());
             const store = document.getElementById("fStore").value.trim();
             const category = document.getElementById("fCategory").value;
@@ -519,6 +508,33 @@
 
             if (!link || !store || !title) {
                 showToast("Link, Mağaza ve Başlık zorunlu");
+                return;
+            }
+
+            if (SUBMIT_WORKER_URL) {
+                const btn = document.getElementById("submitIssueBtn");
+                btn.disabled = true;
+                btn.textContent = "Gönderiliyor...";
+                try {
+                    const res = await fetch(SUBMIT_WORKER_URL, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ store, category, title, price, code, image, endDate, note, link }),
+                    });
+                    if (!res.ok) throw new Error("Worker hatası");
+                    document.getElementById("addModal").classList.add("hidden");
+                    document.getElementById("addModal").classList.remove("flex");
+                    ["fLink", "fStore", "fTitle", "fPrice", "fCode", "fImage", "fEndDate", "fNote"].forEach(id => {
+                        document.getElementById(id).value = "";
+                    });
+                    updateImagePreview();
+                    showToast("Teşekkürler! Fırsat onaya gönderildi.");
+                } catch (_) {
+                    showToast("Gönderim başarısız, lütfen tekrar deneyin.");
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = "Onaya Gönder";
+                }
                 return;
             }
 
