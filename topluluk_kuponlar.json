@@ -11,6 +11,7 @@
     "son_tarih": "",
     "link": "https://www.teknosa.com/lg-oled55c64laapdz-55-139-ekran-4k-uhd-webos-smart-oled-tv-teshir-p-T100000063216",
     "tarih": "2026-12-31T16:33:21Z",
+    "kaynak_tipi": "topluluk",
     "topluluk_onayli": true
   },
   {
@@ -25,6 +26,7 @@
     "son_tarih": "",
     "link": "https://www.teknosa.com/backbone-one-usb-black-ph-gen2-outlet-p-202504110054",
     "tarih": "2026-12-31T16:33:08Z",
+    "kaynak_tipi": "topluluk",
     "topluluk_onayli": true
   },
   {
@@ -39,6 +41,7 @@
     "son_tarih": "",
     "link": "https://www.hepsiburada.com/tcl-32g64-gaming-monitoru-32-1ms-180hz-qhd-2k-qd-mini-led-oyuncu-monitoru-hdmi-dp-fast-hva-panel-hdr-600-freesync-tcl-turkiye-garantili-p-HBCV0000GGBKIF",
     "tarih": "2026-12-31T16:32:51Z",
+    "kaynak_tipi": "topluluk",
     "topluluk_onayli": true
   },
   {
@@ -53,6 +56,7 @@
     "son_tarih": "",
     "link": "https://www.amazon.com.tr/Mack-Zen-MCE-1304-S%C4%B1rt-%C3%87antas%C4%B1/dp/B0DCZQ8NF7/ref=sr_1_5",
     "tarih": "2026-12-31T16:32:38Z",
+    "kaynak_tipi": "topluluk",
     "topluluk_onayli": true
   },
   {
@@ -67,50 +71,7 @@
     "son_tarih": "",
     "link": "https://www.amazon.com.tr/Skross-Seyahat-Adapt%C3%B6r%C3%BC-World-Europe/dp/B0FVG1D91S/ref=sr_1_4",
     "tarih": "2026-12-31T16:32:24Z",
-    "topluluk_onayli": true
-  },
-  {
-    "id": "onayli-17",
-    "kaynak": "Pazarama",
-    "kategori": "pazaryeri",
-    "baslik": "SELAM200 Kupon Kodu ile İlk Alışverişinde 500 TL ve üzeri alışverişe 200 TL İndirim Seni Bekliyor!",
-    "fiyat": "",
-    "olasi_kodlar": [
-      "SELAM200"
-    ],
-    "gorsel": "https://img.pzrmcdn.com/mnresize/1200/800/files/26/1218/14/1931415548-BFEA4D40EF3B55E1C5813BB7452079DC4127CD7C1FE2800192EC96A8884B05CE",
-    "sart": "Kupon; dijital servisler, altın, altın takılar, enerji içecekleri, bebek sütü kategorilerinde ve Pazarama Pluxee, Karaca mağazalarında geçerli değildir.",
-    "son_tarih": "2026-12-31",
-    "link": "https://www.pazarama.com/kampanya/ilk-alisverise-kupon",
-    "tarih": "2026-12-31T03:02:28Z",
-    "topluluk_onayli": true
-  },
-  {
-    "id": "onayli-15",
-    "kaynak": "Teknosa",
-    "kategori": "pazaryeri",
-    "baslik": "5.000 TL ve Üzeri Ürün Alışverişlerinizde Seçili Ürünler Sepette Hediye!.",
-    "fiyat": "",
-    "olasi_kodlar": [],
-    "gorsel": "",
-    "sart": "teknosa.com'da Teknosa Satıcılı 5.000 TL ve Üzeri Ürün Alışverişlerinizde Seçili Ürünler Sepette Hediye olacaktır. Kampanya stoklarla sınırlıdır.",
-    "son_tarih": "2026-12-31",
-    "link": "https://www.teknosa.com/teknosada-hediyen-hazir",
-    "tarih": "2026-12-31T02:51:22Z",
-    "topluluk_onayli": true
-  },
-  {
-    "id": "onayli-14",
-    "kaynak": "Amazon TR",
-    "kategori": "teknoloji",
-    "baslik": "Apple iPhone 18 Pro, 256 GB, A20 Pro Çip",
-    "fiyat": "119.604,05TL",
-    "olasi_kodlar": [],
-    "gorsel": "https://m.media-amazon.com/images/I/610ADO5ksWL._AC_SL1500_.jpg",
-    "sart": "İkinci El: Yeni Gibi | Ayrıntılar Satıcı Amazon Depo Amazon Lojistik",
-    "son_tarih": "2027-01-01",
-    "link": "https://www.amazon.com.tr/Apple-iPhone-ProMotion-teknolojisine-Retina/dp/B0HJBCXM7M/ref=sr_1_5?dib=eyJ2IjoiMSJ9.ntbF7KEQJ0fZi3n_NCd-SQ2alDffZh0Vet2ddHSgABsjV__6WLXJIp44PZJ8D87GZftgFaWN-0feMi_O10kgO-T2t9m0Kv0EcumGC92eKz4WSsrkwTaV5IXkHdexbwApsejLkzKlazboV7k3zUIDlU-stucdsPVBEVNQ-PM60rJ4uVXpGDUsYMAVg3CkbmX-CG57D3yEaHfHxgWIEVcLIdntNci97mY0m98rS5d12qR3wi1lg7dQ1uzmvnQrpaDu65dpLT2jJcafdNARN0rU3gC_T9KYVmCeZ0zOKR2PmJY.q1sIlztvvjR7fputzx2XqhG87tIPf1iV77JUs56RMyA&dib_tag=se&m=A215JX4S9CANSO&pf_rd_i=44219324",
-    "tarih": "2026-12-31T02:40:57Z",
+    "kaynak_tipi": "topluluk",
     "topluluk_onayli": true
   }
 ]
