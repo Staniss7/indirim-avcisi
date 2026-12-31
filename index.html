@@ -123,13 +123,11 @@
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
-                <button type="button" id="refreshBtn" title="Yenile" aria-label="Yenile" class="w-9 h-9 sm:w-auto sm:px-3.5 sm:h-9 rounded-full bg-orange-50 dark:bg-orange-500/15 text-orange-600 dark:text-orange-300 hover:bg-orange-100 dark:hover:bg-orange-500/25 text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-95">
+                <button type="button" id="refreshBtn" title="Yenile" aria-label="Yenile" class="w-9 h-9 rounded-full bg-orange-50 dark:bg-orange-500/15 text-orange-600 dark:text-orange-300 hover:bg-orange-100 dark:hover:bg-orange-500/25 flex items-center justify-center transition active:scale-95 shrink-0">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-                    <span class="hidden sm:inline">Yenile</span>
                 </button>
-                <button type="button" id="openAddModalBtn" class="px-3.5 sm:px-4 h-9 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-xs sm:text-sm font-bold shadow-md active:scale-95 transition flex items-center gap-1.5">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                    <span>Fırsat Ekle</span>
+                <button type="button" id="openAddModalBtn" title="Fırsat Ekle" aria-label="Fırsat Ekle" class="w-9 h-9 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white shadow-md active:scale-95 transition flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 </button>
                 <button type="button" id="themeToggle" aria-label="Temayı değiştir" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-200 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-white/15 transition">
                     <svg class="w-4 h-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -149,11 +147,11 @@
             <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
                 <div id="filterBar" class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
                     <button type="button" data-filter="all" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-orange-500 text-white shadow-sm shrink-0">Tümü</button>
+                    <button type="button" data-filter="fav" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1c1612] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0">Favoriler</button>
                     <button type="button" data-filter="teknoloji" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1c1612] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0">Teknoloji</button>
                     <button type="button" data-filter="giyim" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1c1612] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0">Giyim</button>
                     <button type="button" data-filter="pazaryeri" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1c1612] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0">Pazaryeri</button>
                     <button type="button" data-filter="spor" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1c1612] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0">Spor</button>
-                    <button type="button" data-filter="fav" class="filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#1c1612] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 shrink-0">Favoriler</button>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
                     <span id="statusLabel" class="text-[11px] font-semibold text-orange-600 dark:text-orange-300 whitespace-nowrap">Yükleniyor...</span>
@@ -284,7 +282,7 @@
 
     <!-- Tam Ekran İlan Detay Modalı -->
     <div id="detailModal" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-md">
-        <div id="detailModalContent" class="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-[28px] bg-white dark:bg-[#1c1612] border-2 border-orange-300/80 dark:border-orange-500/40 shadow-2xl animate-fade-up"></div>
+        <div id="detailModalContent" class="cursor-pointer w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-[28px] bg-white dark:bg-[#1c1612] border-2 border-orange-300/80 dark:border-orange-500/40 shadow-2xl animate-fade-up"></div>
     </div>
 
     <!-- Büyük Logo & Uygulama Paylaş Modalı -->
@@ -866,6 +864,12 @@
                 localStorage.setItem("fr_favs", JSON.stringify([...favorites]));
                 render();
                 openDetailModal(id);
+                return;
+            }
+
+            // Link veya buton dışındaki ilan alanına tekrar tıklanınca kapat
+            if (!e.target.closest("a, button")) {
+                closeDetailModal();
             }
         });
 
@@ -956,8 +960,8 @@
             if (e.target.id === "logoModal") closeLogoModal();
         });
 
-        // Açılış ekranı: 2 saniye logoyu göster, o sırada arka planda ürünleri yükle
-        const splashMinWait = new Promise(resolve => setTimeout(resolve, 2000));
+        // Açılış ekranı: 1,5 saniye logoyu göster, o sırada arka planda ürünleri yükle
+        const splashMinWait = new Promise(resolve => setTimeout(resolve, 1500));
         Promise.allSettled([loadData(), splashMinWait]).then(() => {
             const splash = document.getElementById("splashScreen");
             if (!splash) return;
