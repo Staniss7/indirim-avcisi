@@ -205,8 +205,11 @@ jobs:
           git add topluluk_kuponlar.json
           if ! git diff --cached --quiet; then
             git commit -m "Otomatik güncelleme: topluluk_kuponlar.json"
-            git pull --rebase --autostash origin main || true
-            git push
+            for i in 1 2 3; do
+              git pull --rebase --autostash origin main && git push && break
+              echo "Push çakıştı, 5 sn sonra tekrar deneniyor ($i/3)..."
+              sleep 5
+            done
           else
             echo "Değişiklik yok."
           fi
