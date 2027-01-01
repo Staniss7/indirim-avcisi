@@ -2,7 +2,7 @@ name: Topluluk ve AI Onay
 
 on:
   issues:
-    types: [labeled, unlabeled, closed, reopened]
+    types: [labeled, unlabeled, closed, reopened, edited]
   schedule:
     # Her gece 00:00 UTC (03:00 TSİ) süresi dolanları temizle
     - cron: "0 0 * * *"
