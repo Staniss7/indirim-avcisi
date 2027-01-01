@@ -1,5 +1,35 @@
 [
   {
+    "id": "onayli-75",
+    "kaynak": "Amazon TR",
+    "kategori": "pazaryeri",
+    "baslik": "Champion Erkek",
+    "fiyat": "692,49",
+    "olasi_kodlar": [],
+    "gorsel": "https://m.media-amazon.com/images/I/61zrJpG1tcL._AC_SL1500_.jpg",
+    "sart": "Champion Erkek Büyük Logolu Mayo, Siyah, S : Amazon.com.tr: Moda",
+    "son_tarih": "",
+    "link": "https://www.amazon.com.tr/dp/B0C6KT5KB3",
+    "tarih": "2027-01-01T13:33:25Z",
+    "kaynak_tipi": "ai",
+    "topluluk_onayli": true
+  },
+  {
+    "id": "onayli-74",
+    "kaynak": "Amazon TR",
+    "kategori": "pazaryeri",
+    "baslik": "adidas Kadın W CB SKORT Kısa Şort",
+    "fiyat": "1110,17",
+    "olasi_kodlar": [],
+    "gorsel": "https://m.media-amazon.com/images/I/818mIMhc5kL._AC_SL1500_.jpg",
+    "sart": "adidas Kadın W CB SKORT Kısa Şort PURRUB M : Amazon.com.tr: Moda",
+    "son_tarih": "",
+    "link": "https://www.amazon.com.tr/dp/B0DNR9PRWR",
+    "tarih": "2027-01-01T13:33:08Z",
+    "kaynak_tipi": "ai",
+    "topluluk_onayli": true
+  },
+  {
     "id": "onayli-73",
     "kaynak": "Amazon TR",
     "kategori": "pazaryeri",
