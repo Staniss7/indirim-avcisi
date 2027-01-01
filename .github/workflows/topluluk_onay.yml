@@ -82,6 +82,20 @@ jobs:
                   return False
 
           issues = fetch_issues("onaylandi")
+          bildirimler = fetch_issues("bildirim")
+
+          # Aynı ürün ID'si için hangi etiketin kaç kez bildirildiğini say
+          rapor_sayaci = {}
+          for b in bildirimler:
+              b_body = b.get("body") or ""
+              fid = extract_field(b_body, "Fırsat ID").strip()
+              sebep = extract_field(b_body, "Sorun / Yorum").strip().lower()
+              if fid and sebep:
+                  anahtar = (fid, sebep)
+                  rapor_sayaci[anahtar] = rapor_sayaci.get(anahtar, 0) + 1
+
+          otomatik_kaldir_idleri = {fid for (fid, _sebep), sayi in rapor_sayaci.items() if sayi >= 2}
+
           items = []
           seen_links = set()
 
@@ -117,7 +131,7 @@ jobs:
                   except Exception:
                       pass
 
-              if suresi_doldu or link_kirik_mi(link):
+              if suresi_doldu or f"onayli-{num}" in otomatik_kaldir_idleri or link_kirik_mi(link):
                   subprocess.run(
                       ["gh", "issue", "edit", str(num), "--repo", REPO, "--add-label", "suresi-doldu", "--remove-label", "onaylandi"],
                       check=False
