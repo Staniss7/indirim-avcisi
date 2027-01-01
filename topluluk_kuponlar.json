@@ -1,5 +1,20 @@
 [
   {
+    "id": "onayli-89",
+    "kaynak": "Amazon TR",
+    "kategori": "teknoloji",
+    "baslik": "Levi's LSE_511 Slim Jean Erkek",
+    "fiyat": "1499,90",
+    "olasi_kodlar": [],
+    "gorsel": "https://m.media-amazon.com/images/I/61niIYbyt6L._AC_SL1500_.jpg",
+    "sart": "Levi",
+    "son_tarih": "",
+    "link": "https://www.amazon.com.tr/dp/B07S7M6BPV",
+    "tarih": "2027-01-01T13:37:40Z",
+    "kaynak_tipi": "ai",
+    "topluluk_onayli": true
+  },
+  {
     "id": "onayli-88",
     "kaynak": "Amazon TR",
     "kategori": "teknoloji",
