@@ -1,5 +1,22 @@
 [
   {
+    "id": "onayli-253",
+    "kaynak": "Avansas",
+    "kategori": "pazaryeri",
+    "baslik": "Çaykur Tiryaki 5 kg Çay",
+    "fiyat": "1845",
+    "eski_fiyat": "",
+    "indirim_orani": 0,
+    "olasi_kodlar": [],
+    "gorsel": "https://cdnsta.avansas.com/mnresize/900/-/urun/60952/caykur-edt-tiryaki-cayi-5000-gr-zoom-1.jpg?v=1504328139127",
+    "sart": "Çaykur Tiryaki 5 kg Çay uygun fiyatla Avansas",
+    "son_tarih": "",
+    "link": "https://www.avansas.com/caykur-tiryaki-5-kg-cay-p-60952",
+    "tarih": "2027-01-01T22:19:54Z",
+    "kaynak_tipi": "ai",
+    "topluluk_onayli": true
+  },
+  {
     "id": "onayli-252",
     "kaynak": "Mediamarkt",
     "kategori": "pazaryeri",
