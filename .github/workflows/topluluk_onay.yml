@@ -8,6 +8,11 @@ on:
     - cron: "0 0 * * *"
   workflow_dispatch:
 
+# Aynı anda birden fazla ilan eklendiğinde çakışma (git push rejected) olmasını önler
+concurrency:
+  group: topluluk-onay-sync
+  cancel-in-progress: false
+
 permissions:
   contents: write
   issues: write
@@ -46,7 +51,7 @@ jobs:
           def fetch_issues(label):
               cmd = [
                   "gh", "issue", "list", "--repo", REPO, "--state", "all",
-                  "--label", label, "--limit", "200",
+                  "--label", label, "--limit", "500",
                   "--json", "number,title,body,createdAt,state,labels"
               ]
               res = subprocess.run(cmd, capture_output=True, text=True)
@@ -84,7 +89,6 @@ jobs:
           issues = fetch_issues("onaylandi")
           bildirimler = fetch_issues("bildirim")
 
-          # Aynı ürün ID'si için hangi etiketin kaç kez bildirildiğini say
           rapor_sayaci = {}
           for b in bildirimler:
               b_body = b.get("body") or ""
@@ -119,7 +123,6 @@ jobs:
               if not baslik or not link or not link.startswith(("http://", "https://")):
                   continue
 
-              # Süre kontrolü: Bitiş tarihi geçmişse veya tarih boşsa ve 30 günü doldurduysa kapat
               suresi_doldu = False
               if re.match(r"^20\d{2}-\d{2}-\d{2}$", bitis) and bitis < TODAY_ISO:
                   suresi_doldu = True
@@ -179,6 +182,7 @@ jobs:
           git add topluluk_kuponlar.json
           if ! git diff --cached --quiet; then
             git commit -m "Otomatik güncelleme: topluluk_kuponlar.json"
+            git pull --rebase --autostash origin main || true
             git push
           else
             echo "Değişiklik yok."
