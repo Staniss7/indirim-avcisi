@@ -386,25 +386,31 @@
         };
 
         const PRODUCT_TYPE_RULES = [
-            { id: "telefon", label: "Telefon & Aksesuar", re: /iphone|samsung|xiaomi|telefon|kılıf|şarj|powerbank|type-c|lightning|adaptör|kablo/i },
-            { id: "bilgisayar", label: "Bilgisayar & Tablet", re: /laptop|macbook|notebook|bilgisayar|tablet|ipad|monitör|klavye|mouse|ssd|ram|yazıcı|printer|çanta/i },
-            { id: "ses", label: "Ses & Kulaklık", re: /kulaklık|airpods|hoparlör|speaker|bluetooth|soundbar|mikrofon/i },
-            { id: "ev", label: "Ev & Yaşam", re: /süpürge|robot|klima|hava temiz|termostat|lamba|baharat|mutfak|bardak|termos|tava|kahve|ütü|bambu|cam|çay/i },
-            { id: "tv", label: "TV & Görüntü", re: /oled|qled|televizyon|\btv\b|projeksiyon|kamera/i },
-            { id: "oyun", label: "Oyun & Konsol", re: /ps5|ps4|playstation|xbox|gaming|oyuncu|direksiyon|gamepad|backbone/i },
-            { id: "moda", label: "Moda & Giyim", re: /jean|pantolon|tişört|t-shirt|gömlek|mont|ceket|kazak|sweat|ayakkabı|bot|sneaker|elbise|valiz|sırt çantası|gözlük|güneş gözlüğü|saat|bileklik|kolye|küpe|takı|şapka|kemer|cüzdan|bere|atkı/i },
-            { id: "kozmetik", label: "Kozmetik & Bakım", re: /biotin|keratin|şampuan|krem|serum|parfüm|diş|tıraş|bakım|makyaj|vitamin/i },
-            { id: "evcil", label: "Evcil Hayvan", re: /kedi|köpek|mama|kum|pet/i },
-            { id: "oto", label: "Oto & Seyahat", re: /ayna|araç|oto|seyahat|lastik/i },
+            { id: "telefon", label: "Telefon & Aksesuar", re: /iphone|samsung|xiaomi|redmi|poco|telefon|kılıf|ekran koruyucu|şarj|powerbank|type-c|usb-c|lightning|adaptör|kablo/i },
+            { id: "bilgisayar", label: "Bilgisayar & Tablet", re: /laptop|macbook|notebook|bilgisayar|tablet|ipad|monitör|klavye|mouse|fare|ssd|hdd|ram|yazıcı|printer|router|modem|usb bellek/i },
+            { id: "ses", label: "Ses & Kulaklık", re: /kulaklık|airpods|earbuds|hoparlör|speaker|bluetooth|soundbar|mikrofon|anfi/i },
+            { id: "tv", label: "TV & Görüntü", re: /oled|qled|televizyon|\btv\b|projeksiyon|kamera|webcam|gopro|lens/i },
+            { id: "oyun", label: "Oyun & Konsol", re: /ps5|ps4|playstation|xbox|nintendo|gaming|oyuncu|direksiyon|gamepad|joystick|backbone|koltuk/i },
+            { id: "kucuk_ev", label: "Küçük Ev Aletleri", re: /süpürge|robot|dikey süpürge|klima|hava temiz|termostat|ütü|kahve makinesi|espresso|blender|mikser|airfryer|tost|kettle|su ısıtıcı|çay makinesi|fön|saç kurutma/i },
+            { id: "ev_mutfak", label: "Ev & Mutfak", re: /tencere|tava|bardak|fincan|termos|tabak|çatal|kaşık|bıçak|bambu|cam|saklama kabı|baharat|lamba|avize|yastık|yorgan|nevresim|havlu|halı|perde|masa|sandalye/i },
+            { id: "gozluk_taki", label: "Gözlük, Saat & Takı", re: /güneş gözlüğü|gözlük|kol saati|akıllı saat|saat|bileklik|kolye|küpe|yüzük|takı|cüzdan/i },
+            { id: "ayakkabi_canta", label: "Ayakkabı & Çanta", re: /ayakkabı|bot|sneaker|çizme|terlik|sandalet|valiz|bavul|sırt çantası|el çantası|omuz çantası|çanta/i },
+            { id: "moda", label: "Moda & Giyim", re: /jean|kot|pantolon|tişört|t-shirt|gömlek|mont|kaban|ceket|kazak|hırka|sweat|eşofman|tayt|şort|elbise|etek|pijama|iç giyim|çorap|şapka|bere|atkı|kemer/i },
+            { id: "kozmetik", label: "Kozmetik & Bakım", re: /parfüm|deodorant|şampuan|saç kremi|biotin|keratin|yüz kremi|krem|serum|güneş kremi|ruj|rimel|fondöten|makyaj|diş macunu|diş fırçası|tıraş|bakım|vitamin|kolajen|takviye/i },
+            { id: "spor", label: "Spor & Outdoor", re: /çadır|kamp|mat|dambıl|ağırlık|fitness|koşu|bisiklet|top|raket|havuz|deniz|forma|outdoor|dağcılık|polar/i },
+            { id: "evcil", label: "Evcil Hayvan", re: /kedi|köpek|mama|kedi kumu|tasma|pet|akvaryum|kuş/i },
+            { id: "anne_bebek", label: "Anne & Bebek", re: /bebek|bez|emzik|biberon|mama sandalyesi|bebek arabası|oyuncak|lego|pampers|prima/i },
+            { id: "oto", label: "Oto & Seyahat", re: /araç|oto|lastik|motor yağı|silecek|navigasyon|seyahat|ayna/i },
+            { id: "kitap", label: "Kitap & Kırtasiye", re: /kitap|roman|defter|kalem|kalemlik|boya|ajanda|kırtasiye/i },
+            { id: "market", label: "Süpermarket & Gıda", re: /kahve|çay|zeytinyağı|deterjan|yumuşatıcı|çikolata|bisküvi|salça|makarna|pirinç|atıştırmalık|temizlik|peçete|kağıt havlu/i },
         ];
 
         function detectProductType(item) {
-            const text = `${item.baslik || ""} ${item.sart || ""}`;
+            const text = String(item.baslik || "");
             for (const rule of PRODUCT_TYPE_RULES) {
                 if (rule.re.test(text)) return rule.id;
             }
-            const rawCat = String(item.kategori || "").trim().toLowerCase();
-            return rawCat || "diger";
+            return "diger";
         }
 
         function getProductTypeLabel(id) {
