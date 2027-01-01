@@ -316,8 +316,14 @@
                 </button>
             </div>
             <div class="space-y-1.5">
-                <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Sorun / Yorumunuz</label>
-                <textarea id="reportNote" rows="3" placeholder="Örn: Fiyat yükselmiş, stok bitti, kupon kodu çalışmıyor..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none"></textarea>
+                <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Sorun Nedir?</label>
+                <div id="reportTagGroup" class="flex flex-wrap gap-2">
+                    <button type="button" data-report-tag="Fiyat değişti" class="report-tag-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-amber-400 transition">Fiyat değişti</button>
+                    <button type="button" data-report-tag="Stok bitti" class="report-tag-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-amber-400 transition">Stok bitti</button>
+                    <button type="button" data-report-tag="Link çalışmıyor" class="report-tag-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-amber-400 transition">Link çalışmıyor</button>
+                    <button type="button" data-report-tag="Kupon çalışmıyor" class="report-tag-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-amber-400 transition">Kupon çalışmıyor</button>
+                    <button type="button" data-report-tag="Yanlış bilgi" class="report-tag-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-amber-400 transition">Yanlış bilgi</button>
+                </div>
             </div>
             <div class="flex items-center gap-2">
                 <button type="button" id="cancelReportBtn" class="flex-1 py-2.5 rounded-2xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 text-xs font-bold hover:opacity-90 transition">Vazgeç</button>
@@ -955,7 +961,11 @@
                     link: reportBtn.getAttribute("data-report-link"),
                 };
                 document.getElementById("reportDealTitle").textContent = `${window._pendingReport.store} — ${window._pendingReport.title}`;
-                document.getElementById("reportNote").value = "";
+                window._selectedReportTag = "";
+                document.querySelectorAll(".report-tag-btn").forEach(b => {
+                    b.classList.remove("bg-amber-500", "text-white", "border-amber-500");
+                    b.classList.add("bg-slate-100", "dark:bg-white/10", "text-slate-700", "dark:text-slate-200");
+                });
                 const modal = document.getElementById("reportModal");
                 modal.classList.remove("hidden");
                 modal.classList.add("flex");
@@ -1009,7 +1019,11 @@
                     link: reportBtn.getAttribute("data-report-link"),
                 };
                 document.getElementById("reportDealTitle").textContent = `${window._pendingReport.store} — ${window._pendingReport.title}`;
-                document.getElementById("reportNote").value = "";
+                window._selectedReportTag = "";
+                document.querySelectorAll(".report-tag-btn").forEach(b => {
+                    b.classList.remove("bg-amber-500", "text-white", "border-amber-500");
+                    b.classList.add("bg-slate-100", "dark:bg-white/10", "text-slate-700", "dark:text-slate-200");
+                });
                 const modal = document.getElementById("reportModal");
                 modal.classList.remove("hidden");
                 modal.classList.add("flex");
@@ -1037,7 +1051,19 @@
             modal.classList.add("hidden");
             modal.classList.remove("flex");
             window._pendingReport = null;
+            window._selectedReportTag = "";
         }
+        document.getElementById("reportTagGroup").addEventListener("click", (e) => {
+            const btn = e.target.closest(".report-tag-btn");
+            if (!btn) return;
+            window._selectedReportTag = btn.getAttribute("data-report-tag") || "";
+            document.querySelectorAll(".report-tag-btn").forEach(b => {
+                b.classList.remove("bg-amber-500", "text-white", "border-amber-500");
+                b.classList.add("bg-slate-100", "dark:bg-white/10", "text-slate-700", "dark:text-slate-200");
+            });
+            btn.classList.remove("bg-slate-100", "dark:bg-white/10", "text-slate-700", "dark:text-slate-200");
+            btn.classList.add("bg-amber-500", "text-white", "border-amber-500");
+        });
         document.getElementById("closeReportModalBtn").addEventListener("click", closeReportModal);
         document.getElementById("cancelReportBtn").addEventListener("click", closeReportModal);
         document.getElementById("reportModal").addEventListener("click", (e) => {
@@ -1045,10 +1071,14 @@
         });
         document.getElementById("sendReportBtn").addEventListener("click", async () => {
             if (!window._pendingReport) return;
-            const note = document.getElementById("reportNote").value.trim() || "Fırsat sona erdi / fiyatı değişti.";
-            const payload = { ...window._pendingReport, note };
+            const selectedTag = window._selectedReportTag || "";
+            if (!selectedTag) {
+                showToast("Lütfen bir sorun etiketi seçin.");
+                return;
+            }
+            const payload = { ...window._pendingReport, note: selectedTag };
             if (!SUBMIT_WORKER_URL) {
-                const fallback = `https://github.com/${REPO_OWNER}/${REPO_NAME}/issues/new?title=${encodeURIComponent(`Bildirim (Bitti/Hatalı): ${payload.store} — ${payload.title}`)}&body=${encodeURIComponent(`### Fırsat ID\n${payload.id}\n\n### Kampanya Linki\n${payload.link}\n\n### Sorun / Yorum\n${note}`)}`;
+                const fallback = `https://github.com/${REPO_OWNER}/${REPO_NAME}/issues/new?title=${encodeURIComponent(`Bildirim (Bitti/Hatalı): ${payload.store} — ${payload.title}`)}&body=${encodeURIComponent(`### Fırsat ID\n${payload.id}\n\n### Kampanya Linki\n${payload.link}\n\n### Sorun / Yorum\n${selectedTag}`)}`;
                 window.open(fallback, "_blank", "noopener,noreferrer");
                 closeReportModal();
                 return;
