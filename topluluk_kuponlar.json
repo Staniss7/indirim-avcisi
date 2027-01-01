@@ -1,5 +1,35 @@
 [
   {
+    "id": "onayli-88",
+    "kaynak": "Amazon TR",
+    "kategori": "teknoloji",
+    "baslik": "Levi's 502 Taper Jeans Jean Pantolon Erkek",
+    "fiyat": "700,01",
+    "olasi_kodlar": [],
+    "gorsel": "https://m.media-amazon.com/images/I/51GsXZ5b3iL._AC_SL1500_.jpg",
+    "sart": "Levi",
+    "son_tarih": "",
+    "link": "https://www.amazon.com.tr/dp/B0CHFNG3RM",
+    "tarih": "2027-01-01T13:37:23Z",
+    "kaynak_tipi": "ai",
+    "topluluk_onayli": true
+  },
+  {
+    "id": "onayli-87",
+    "kaynak": "Amazon TR",
+    "kategori": "teknoloji",
+    "baslik": "Levi's 511 Slim Jeans Jean Pantolon Erkek",
+    "fiyat": "1999,90",
+    "olasi_kodlar": [],
+    "gorsel": "https://m.media-amazon.com/images/I/51qaOcnTLSL._AC_SL1000_.jpg",
+    "sart": "Levi",
+    "son_tarih": "",
+    "link": "https://www.amazon.com.tr/dp/B0CHFM527G",
+    "tarih": "2027-01-01T13:37:05Z",
+    "kaynak_tipi": "ai",
+    "topluluk_onayli": true
+  },
+  {
     "id": "onayli-86",
     "kaynak": "Amazon TR",
     "kategori": "teknoloji",
