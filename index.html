@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
     <meta name="theme-color" content="#f97316">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FırsatRadar">
@@ -144,9 +144,10 @@
             <div class="flex items-center gap-2">
                 <div class="flex-1 relative">
                     <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                    <input id="searchInput" type="search" placeholder="Ürün, mağaza veya kupon ara..." class="w-full pl-10 pr-4 py-2.5 rounded-full bg-white dark:bg-[#1c1612] border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 placeholder:text-slate-400">
+                    <input id="searchInput" type="search" placeholder="Ürün, mağaza veya kupon ara..." class="w-full pl-10 pr-4 py-2.5 rounded-full bg-white dark:bg-[#1c1612] border border-slate-200 dark:border-white/10 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 placeholder:text-slate-400">
                 </div>
                 <select id="sortSelect" aria-label="Sıralama" class="px-3.5 py-2.5 rounded-full bg-white dark:bg-[#1c1612] border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-400 shrink-0">
+                    <option value="price_drop" selected>Fiyatı Düşenler</option>
                     <option value="newest">En Yeni</option>
                     <option value="price_asc">En Düşük Fiyat</option>
                     <option value="ending_soon">Yakında Biten</option>
@@ -423,7 +424,7 @@
         let allDeals = [];
         let activeFilter = "all";
         let activeCategory = "all";
-        let activeSort = "newest";
+        let activeSort = "price_drop";
         let searchQuery = "";
         let expandedDealId = null;
         let favorites = new Set(JSON.parse(localStorage.getItem("fr_favs") || "[]"));
@@ -788,6 +789,15 @@
             });
 
             filtered.sort((a, b) => {
+                if (activeSort === "price_drop") {
+                    const aRate = Number(a.indirim_orani) || 0;
+                    const bRate = Number(b.indirim_orani) || 0;
+                    const aDropped = aRate > 0 || /fiyat düştü|fiyat dustu/i.test(String(a.sart || ""));
+                    const bDropped = bRate > 0 || /fiyat düştü|fiyat dustu/i.test(String(b.sart || ""));
+                    if (aDropped !== bDropped) return bDropped ? 1 : -1;
+                    if (bRate !== aRate) return bRate - aRate;
+                    return String(b.tarih || "").localeCompare(String(a.tarih || ""));
+                }
                 if (activeSort === "price_asc") {
                     return parsePriceNumber(a.fiyat) - parsePriceNumber(b.fiyat);
                 }
