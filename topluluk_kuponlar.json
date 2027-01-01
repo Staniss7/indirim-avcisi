@@ -1,5 +1,35 @@
 [
   {
+    "id": "onayli-103",
+    "kaynak": "Amazon TR",
+    "kategori": "teknoloji",
+    "baslik": "Samsonite Guardit 3.0 - Slim evrak çantası",
+    "fiyat": "8999",
+    "olasi_kodlar": [],
+    "gorsel": "https://m.media-amazon.com/images/I/61Xfe9em3sL._AC_SL1500_.jpg",
+    "sart": "SAMSONITE KR2-09-010 17.3\" Guard IT 3.0 Tekerlekli Notebook Çantası Siyah : Amazon.com.tr: Moda",
+    "son_tarih": "",
+    "link": "https://www.amazon.com.tr/dp/B0DXVNB92R",
+    "tarih": "2027-01-01T13:41:54Z",
+    "kaynak_tipi": "ai",
+    "topluluk_onayli": true
+  },
+  {
+    "id": "onayli-102",
+    "kaynak": "Amazon TR",
+    "kategori": "teknoloji",
+    "baslik": "Samsonite Guard IT 3.0 laptop sırt çantası Üniseks Yetişkin",
+    "fiyat": "4499",
+    "olasi_kodlar": [],
+    "gorsel": "https://m.media-amazon.com/images/I/71SEUFoKJnL._AC_SL1500_.jpg",
+    "sart": "SAMSONITE KR2-01-001 14.1\" Guard IT 3.0 Notebook Sırt Çantası Lacivert : Amazon.com.tr: Bilgisayar",
+    "son_tarih": "",
+    "link": "https://www.amazon.com.tr/dp/B0DXVN7PJJ",
+    "tarih": "2027-01-01T13:41:37Z",
+    "kaynak_tipi": "ai",
+    "topluluk_onayli": true
+  },
+  {
     "id": "onayli-101",
     "kaynak": "Amazon TR",
     "kategori": "teknoloji",
