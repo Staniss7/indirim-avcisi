@@ -8,7 +8,6 @@ on:
     - cron: "0 0 * * *"
   workflow_dispatch:
 
-# Aynı anda birden fazla ilan eklendiğinde çakışma (git push rejected) olmasını önler
 concurrency:
   group: topluluk-onay-sync
   cancel-in-progress: false
@@ -65,6 +64,21 @@ jobs:
               val = m.group(1).strip()
               return "" if val in ("-", "Yok", "yok", "N/A") else val
 
+          def parse_price(val):
+              s = re.sub(r"[^\d.,]", "", str(val or "")).strip()
+              if not s:
+                  return None
+              if "," in s and "." in s:
+                  s = s.replace(".", "").replace(",", ".")
+              elif "," in s:
+                  s = s.replace(",", ".")
+              elif re.match(r"^\d{1,3}(?:\.\d{3})+$", s):
+                  s = s.replace(".", "")
+              try:
+                  return float(s)
+              except ValueError:
+                  return None
+
           def link_kirik_mi(url):
               if not url or not url.startswith(("http://", "https://")):
                   return True
@@ -113,6 +127,7 @@ jobs:
               kategori = (extract_field(body, "Kategori") or "pazaryeri").strip().lower()
               baslik = extract_field(body, "Kampanya Başlığı") or iss.get("title", "").replace("Fırsat:", "").strip()
               fiyat = extract_field(body, "Fiyat")
+              eski_fiyat = extract_field(body, "Eski Fiyat")
               kod = extract_field(body, "İndirim Kodu").upper()
               gorsel = extract_field(body, "Görsel URL")
               bitis = extract_field(body, "Bitiş Tarihi").strip()
@@ -150,6 +165,12 @@ jobs:
                   continue
               seen_links.add(lk)
 
+              indirim_orani = 0
+              p_num = parse_price(fiyat)
+              op_num = parse_price(eski_fiyat)
+              if p_num and op_num and op_num > p_num:
+                  indirim_orani = int(round(((op_num - p_num) / op_num) * 100))
+
               label_names = {str(lb.get("name") or "").lower() for lb in (iss.get("labels") or [])}
               kaynak_tipi = "ai" if ("otonom" in label_names or "ai" in label_names) else "topluluk"
 
@@ -159,6 +180,8 @@ jobs:
                   "kategori": kategori if kategori in ("giyim", "pazaryeri", "spor", "teknoloji") else "pazaryeri",
                   "baslik": baslik[:180],
                   "fiyat": fiyat[:30],
+                  "eski_fiyat": eski_fiyat[:30] if indirim_orani > 0 else "",
+                  "indirim_orani": indirim_orani,
                   "olasi_kodlar": [kod[:32]] if kod else [],
                   "gorsel": gorsel[:500],
                   "sart": sart[:160],
