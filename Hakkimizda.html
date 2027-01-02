@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hakkımızda — FırsatRadar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' }
+        if (localStorage.getItem("fr_theme") === "dark") document.documentElement.classList.add("dark");
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', system-ui, sans-serif; }
+        .font-brand { font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif; }
+    </style>
+</head>
+<body class="min-h-screen bg-[#faf8f5] dark:bg-[#0f0c0a] text-slate-900 dark:text-slate-100 antialiased">
+    <header class="sticky top-0 z-20 backdrop-blur-xl bg-white/85 dark:bg-[#16110e]/85 border-b border-orange-100/80 dark:border-white/10">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <a href="index.html" class="font-brand text-xl font-extrabold bg-gradient-to-r from-orange-600 via-orange-500 to-purple-600 bg-clip-text text-transparent">FırsatRadar</a>
+            <a href="index.html" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-orange-50 dark:bg-orange-500/15 text-orange-600 dark:text-orange-300 hover:bg-orange-100 dark:hover:bg-orange-500/25 transition">← Fırsatlara Dön</a>
+        </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <article class="rounded-3xl bg-white dark:bg-[#1c1612] border border-slate-200 dark:border-white/10 p-6 sm:p-10 space-y-6 shadow-sm">
+            <div class="space-y-2">
+                <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold bg-orange-50 dark:bg-orange-500/20 text-orange-600 dark:text-orange-300">Kurumsal</span>
+                <h1 class="font-brand text-2xl sm:text-3xl font-extrabold tracking-tight">Hakkımızda & Nasıl Çalışır?</h1>
+                <p class="text-sm text-slate-500 dark:text-slate-400">FırsatRadar — Akıllı Alışverişin Yeni Merkezi</p>
+            </div>
+
+            <div class="space-y-4 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                <p><strong>FırsatRadar</strong>, Türkiye'deki önde gelen e-ticaret sitelerindeki güncel indirimleri, fiyatı düşen ürünleri ve kampanya fırsatlarını tek bir sade ekranda keşfetmenizi sağlayan bağımsız bir <strong>fırsat keşif ve karşılaştırma platformudur</strong>.</p>
+
+                <h2 class="text-base font-extrabold text-slate-900 dark:text-white pt-2">Satıcı Değiliz</h2>
+                <p>FırsatRadar doğrudan ürün satışı yapmaz, stok tutmaz, ödeme veya kargo süreçlerine aracılık etmez. Sitede yer alan her ürün bağlantısı sizi doğrudan ilgili mağazanın kendi resmi web sitesine yönlendirir. Satın alma, iade, garanti ve müşteri hizmetleri süreçleri tamamen alışveriş yaptığınız mağazanın sorumluluğundadır.</p>
+
+                <h2 class="text-base font-extrabold text-slate-900 dark:text-white pt-2">Otomatik Fiyat & Link Kontrolü Nasıl Çalışır?</h2>
+                <ul class="list-disc pl-5 space-y-1.5">
+                    <li>Aktif ilanların bağlantıları ve fiyatları düzenli aralıklarla otomatik sistemler tarafından kontrol edilir.</li>
+                    <li>Stoktan kalkan, kırık link (404/410) döndüren veya fiyatı önemli ölçüde yükselen ilanlar otomatik olarak yayından kaldırılır.</li>
+                    <li>Fiyatı düşen ürünler tespit edilerek <strong>"Fiyatı Düşenler"</strong> sıralamasında öncelikli olarak öne çıkarılır.</li>
+                </ul>
+
+                <h2 class="text-base font-extrabold text-slate-900 dark:text-white pt-2">Şeffaflık İlkesi</h2>
+                <p>FırsatRadar'da üyelik zorunluluğu yoktur ve ziyaretçilerden kişisel veri talep edilmez. Platformun sürdürülebilirliğini sağlamak amacıyla ileride bazı dış mağaza bağlantılarında satış ortaklığı (affiliate) bağlantıları yer alabilir. Bu bağlantılar size herhangi bir ek maliyet yansıtmaz.</p>
+            </div>
+        </article>
+    </main>
+
+    <footer class="max-w-3xl mx-auto px-4 sm:px-6 pb-10 text-center text-xs text-slate-500 dark:text-slate-400 space-x-3">
+        <a href="hakkimizda.html" class="hover:text-orange-500 font-semibold">Hakkımızda</a>
+        <span>•</span>
+        <a href="gizlilik-politikasi.html" class="hover:text-orange-500">Gizlilik & KVKK</a>
+        <span>•</span>
+        <a href="kullanim-kosullari.html" class="hover:text-orange-500">Kullanım Koşulları</a>
+        <span>•</span>
+        <a href="iletisim.html" class="hover:text-orange-500">İletişim & Uyar-Kaldır</a>
+    </footer>
+</body>
+</html>
