@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gizlilik Politikası & KVKK — FırsatRadar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' }
+        if (localStorage.getItem("fr_theme") === "dark") document.documentElement.classList.add("dark");
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', system-ui, sans-serif; }
+        .font-brand { font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif; }
+    </style>
+</head>
+<body class="min-h-screen bg-[#faf8f5] dark:bg-[#0f0c0a] text-slate-900 dark:text-slate-100 antialiased">
+    <header class="sticky top-0 z-20 backdrop-blur-xl bg-white/85 dark:bg-[#16110e]/85 border-b border-orange-100/80 dark:border-white/10">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <a href="index.html" class="font-brand text-xl font-extrabold bg-gradient-to-r from-orange-600 via-orange-500 to-purple-600 bg-clip-text text-transparent">FırsatRadar</a>
+            <a href="index.html" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-orange-50 dark:bg-orange-500/15 text-orange-600 dark:text-orange-300 hover:bg-orange-100 dark:hover:bg-orange-500/25 transition">← Fırsatlara Dön</a>
+        </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <article class="rounded-3xl bg-white dark:bg-[#1c1612] border border-slate-200 dark:border-white/10 p-6 sm:p-10 space-y-6 shadow-sm">
+            <div class="space-y-2">
+                <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">KVKK & Gizlilik</span>
+                <h1 class="font-brand text-2xl sm:text-3xl font-extrabold tracking-tight">Gizlilik Politikası, Çerez ve KVKK Aydınlatma Metni</h1>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Son güncelleme: 2027</p>
+            </div>
+
+            <div class="space-y-4 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                <p><strong>FırsatRadar</strong> olarak ziyaretçilerimizin gizliliğine önem veriyoruz. Platformumuz 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında veri minimizasyonu ilkesiyle tasarlanmıştır.</p>
+
+                <h2 class="text-base font-extrabold text-slate-900 dark:text-white pt-2">1. Toplanmayan Veriler</h2>
+                <p>Sitemizde üyelik sistemi bulunmamaktadır. Ziyaretçilerden ad, soyad, e-posta adresi, telefon numarası, konum bilgisi, ödeme bilgisi veya şifre talep edilmez ve sunucularımızda tutulmaz.</p>
+
+                <h2 class="text-base font-extrabold text-slate-900 dark:text-white pt-2">2. Tarayıcı İçi Depolama (localStorage)</h2>
+                <p>Kullanıcı deneyiminizi iyileştirmek amacıyla yalnızca kendi cihazınızda (tarayıcınızda) şu iki tercih saklanır:</p>
+                <ul class="list-disc pl-5 space-y-1.5">
+                    <li><code>fr_favs</code>: Favori olarak işaretlediğiniz fırsatların kimlik numaraları.</li>
+                    <li><code>fr_theme</code>: Açık veya koyu tema seçiminiz.</li>
+                </ul>
+                <p>Bu veriler hiçbir sunucuya gönderilmez; tarayıcı geçmişinizi veya site verilerinizi temizlediğinizde tamamen silinir.</p>
+
+                <h2 class="text-base font-extrabold text-slate-900 dark:text-white pt-2">3. Fırsat Önerisi Gönderimi</h2>
+                <p>"Fırsat Ekle" formu aracılığıyla gönderilen ürün bilgileri (mağaza, başlık, fiyat, link vb.) kötüye kullanımı önlemek amacıyla <strong>Cloudflare Workers</strong> altyapısı üzerinden işlenir. Gönderim güvenliği ve hız sınırlaması devreye alındığında IP adresleri düz metin olarak değil, yalnızca günlük olarak değişen tek yönlü kriptografik özet (SHA-256) biçiminde geçici olarak kontrol edilir.</p>
+
+                <h2 class="text-base font-extrabold text-slate-900 dark:text-white pt-2">4. Üçüncü Taraf Hizmetler</h2>
+                <p>Sitenin çalışması ve görsel sunumu sırasında tarayıcınız aşağıdaki üçüncü taraf servislerle iletişim kurabilir (bu servisler kendi gizlilik politikaları kapsamında teknik bağlantı/IP verilerini işleyebilir):</p>
+                <ul class="list-disc pl-5 space-y-1.5">
+                    <li><strong>Cloudflare Workers:</strong> Güvenli form gönderim altyapısı.</li>
+                    <li><strong>Google Fonts & Google Favicons:</strong> Yazı tipi ve mağaza simgelerinin yüklenmesi.</li>
+                    <li><strong>wsrv.nl:</strong> Yedek ürün görseli yükleme servisi.</li>
+                    <li><strong>Microlink:</strong> Kullanıcı fırsat eklerken bağlantının ön izleme bilgilerini getirme servisi.</li>
+                </ul>
+
+                <h2 class="text-base font-extrabold text-slate-900 dark:text-white pt-2">5. İletişim ve Haklarınız</h2>
+                <p>Bu politika veya gizlilik haklarınızla ilgili her türlü soru ve talebiniz için <a href="iletisim.html" class="text-orange-600 dark:text-orange-400 font-semibold underline">İletişim & Uyar-Kaldır</a> sayfamızı kullanabilirsiniz. Gelecekte reklam veya analitik hizmetleri (ör. Google AdSense) eklenmesi durumunda bu metin güncellenecek ve gerekli çerez bilgilendirmesi sunulacaktır.</p>
+            </div>
+        </article>
+    </main>
+
+    <footer class="max-w-3xl mx-auto px-4 sm:px-6 pb-10 text-center text-xs text-slate-500 dark:text-slate-400 space-x-3">
+        <a href="hakkimizda.html" class="hover:text-orange-500">Hakkımızda</a>
+        <span>•</span>
+        <a href="gizlilik-politikasi.html" class="hover:text-orange-500 font-semibold">Gizlilik & KVKK</a>
+        <span>•</span>
+        <a href="kullanim-kosullari.html" class="hover:text-orange-500">Kullanım Koşulları</a>
+        <span>•</span>
+        <a href="iletisim.html" class="hover:text-orange-500">İletişim & Uyar-Kaldır</a>
+    </footer>
+</body>
+</html>
