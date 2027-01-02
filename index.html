@@ -304,35 +304,6 @@
     <!-- Bildirim Kutusu -->
     <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-200"></div>
 
-    <!-- Sorun Bildir Modalı -->
-    <div id="reportModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-        <div class="w-full max-w-md rounded-[28px] bg-white dark:bg-[#18121c] border border-slate-200 dark:border-white/10 shadow-2xl p-6 space-y-4 animate-fade-up">
-            <div class="flex items-start justify-between gap-3">
-                <div>
-                    <h3 class="text-lg font-extrabold tracking-tight">Sorun Bildir</h3>
-                    <p id="reportDealTitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2"></p>
-                </div>
-                <button type="button" id="closeReportModalBtn" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                </button>
-            </div>
-            <div class="space-y-1.5">
-                <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Sorun Nedir?</label>
-                <div id="reportTagGroup" class="flex flex-wrap gap-2">
-                    <button type="button" data-report-tag="Fiyat değişti" class="report-tag-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-amber-400 transition">Fiyat değişti</button>
-                    <button type="button" data-report-tag="Stok bitti" class="report-tag-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-amber-400 transition">Stok bitti</button>
-                    <button type="button" data-report-tag="Link çalışmıyor" class="report-tag-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-amber-400 transition">Link çalışmıyor</button>
-                    <button type="button" data-report-tag="Kupon çalışmıyor" class="report-tag-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-amber-400 transition">Kupon çalışmıyor</button>
-                    <button type="button" data-report-tag="Yanlış bilgi" class="report-tag-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-amber-400 transition">Yanlış bilgi</button>
-                </div>
-            </div>
-            <div class="flex items-center gap-2">
-                <button type="button" id="cancelReportBtn" class="flex-1 py-2.5 rounded-2xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 text-xs font-bold hover:opacity-90 transition">Vazgeç</button>
-                <button type="button" id="sendReportBtn" class="flex-1 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-md transition active:scale-[0.98]">Gönder</button>
-            </div>
-        </div>
-    </div>
-
     <!-- Tam Ekran İlan Detay Modalı -->
     <div id="detailModal" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-md">
         <div id="detailModalContent" class="cursor-pointer w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-[28px] bg-white dark:bg-[#1c1612] border-2 border-orange-300/80 dark:border-orange-500/40 shadow-2xl animate-fade-up"></div>
@@ -596,9 +567,6 @@
 
                 <div class="px-2.5 sm:px-4 pb-2.5 sm:pb-4 pt-1 flex items-center gap-1.5 sm:gap-2">
                     ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="flex-1 h-7 sm:h-9 text-[11px] sm:text-xs rounded-full bg-orange-500 hover:bg-orange-600 text-white font-bold inline-flex items-center justify-center gap-1 shadow-sm transition">Git <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>` : ""}
-                    <button type="button" data-report-id="${escapeHtml(id)}" data-report-store="${escapeHtml(item.kaynak || "")}" data-report-title="${escapeHtml(item.baslik || "")}" data-report-link="${escapeHtml(link)}" title="Süresi doldu / fiyat değişti bildir" class="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300 flex items-center justify-center hover:bg-amber-100 transition shrink-0">
-                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-                    </button>
                     <button type="button" data-share-title="${escapeHtml(`${item.kaynak || ""} — ${item.baslik || ""}`)}" data-share-url="${escapeHtml(link)}" title="Paylaş" class="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center hover:bg-emerald-100 transition shrink-0">
                         <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                     </button>
@@ -682,9 +650,6 @@
                     </div>
                     <div class="pt-2 flex items-center gap-2">
                         ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="flex-1 h-11 rounded-full bg-orange-500 hover:bg-orange-600 text-white text-sm font-extrabold inline-flex items-center justify-center gap-1.5 shadow-md transition">Fırsata Git <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>` : ""}
-                        <button type="button" data-report-id="${escapeHtml(id)}" data-report-store="${escapeHtml(item.kaynak || "")}" data-report-title="${escapeHtml(item.baslik || "")}" data-report-link="${escapeHtml(link)}" title="Sorun Bildir" class="w-11 h-11 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300 flex items-center justify-center hover:bg-amber-100 transition shrink-0">
-                            <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-                        </button>
                         <button type="button" data-share-title="${escapeHtml(`${item.kaynak || ""} — ${item.baslik || ""}`)}" data-share-url="${escapeHtml(link)}" title="Paylaş" class="w-11 h-11 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center hover:bg-emerald-100 transition shrink-0">
                             <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                         </button>
@@ -1036,27 +1001,6 @@
                 return;
             }
 
-            const reportBtn = e.target.closest("[data-report-id]");
-            if (reportBtn) {
-                window._pendingReport = {
-                    type: "report",
-                    id: reportBtn.getAttribute("data-report-id"),
-                    store: reportBtn.getAttribute("data-report-store"),
-                    title: reportBtn.getAttribute("data-report-title"),
-                    link: reportBtn.getAttribute("data-report-link"),
-                };
-                document.getElementById("reportDealTitle").textContent = `${window._pendingReport.store} — ${window._pendingReport.title}`;
-                window._selectedReportTag = "";
-                document.querySelectorAll(".report-tag-btn").forEach(b => {
-                    b.classList.remove("bg-amber-500", "text-white", "border-amber-500");
-                    b.classList.add("bg-slate-100", "dark:bg-white/10", "text-slate-700", "dark:text-slate-200");
-                });
-                const modal = document.getElementById("reportModal");
-                modal.classList.remove("hidden");
-                modal.classList.add("flex");
-                return;
-            }
-
             const favBtn = e.target.closest("[data-fav]");
             if (favBtn) {
                 const id = favBtn.getAttribute("data-fav");
@@ -1094,27 +1038,6 @@
                 return;
             }
 
-            const reportBtn = e.target.closest("[data-report-id]");
-            if (reportBtn) {
-                window._pendingReport = {
-                    type: "report",
-                    id: reportBtn.getAttribute("data-report-id"),
-                    store: reportBtn.getAttribute("data-report-store"),
-                    title: reportBtn.getAttribute("data-report-title"),
-                    link: reportBtn.getAttribute("data-report-link"),
-                };
-                document.getElementById("reportDealTitle").textContent = `${window._pendingReport.store} — ${window._pendingReport.title}`;
-                window._selectedReportTag = "";
-                document.querySelectorAll(".report-tag-btn").forEach(b => {
-                    b.classList.remove("bg-amber-500", "text-white", "border-amber-500");
-                    b.classList.add("bg-slate-100", "dark:bg-white/10", "text-slate-700", "dark:text-slate-200");
-                });
-                const modal = document.getElementById("reportModal");
-                modal.classList.remove("hidden");
-                modal.classList.add("flex");
-                return;
-            }
-
             const favBtn = e.target.closest("[data-fav]");
             if (favBtn) {
                 const id = favBtn.getAttribute("data-fav");
@@ -1128,63 +1051,6 @@
 
             if (!e.target.closest("a, button")) {
                 closeDetailModal();
-            }
-        });
-
-        function closeReportModal() {
-            const modal = document.getElementById("reportModal");
-            modal.classList.add("hidden");
-            modal.classList.remove("flex");
-            window._pendingReport = null;
-            window._selectedReportTag = "";
-        }
-        document.getElementById("reportTagGroup").addEventListener("click", (e) => {
-            const btn = e.target.closest(".report-tag-btn");
-            if (!btn) return;
-            window._selectedReportTag = btn.getAttribute("data-report-tag") || "";
-            document.querySelectorAll(".report-tag-btn").forEach(b => {
-                b.classList.remove("bg-amber-500", "text-white", "border-amber-500");
-                b.classList.add("bg-slate-100", "dark:bg-white/10", "text-slate-700", "dark:text-slate-200");
-            });
-            btn.classList.remove("bg-slate-100", "dark:bg-white/10", "text-slate-700", "dark:text-slate-200");
-            btn.classList.add("bg-amber-500", "text-white", "border-amber-500");
-        });
-        document.getElementById("closeReportModalBtn").addEventListener("click", closeReportModal);
-        document.getElementById("cancelReportBtn").addEventListener("click", closeReportModal);
-        document.getElementById("reportModal").addEventListener("click", (e) => {
-            if (e.target.id === "reportModal") closeReportModal();
-        });
-        document.getElementById("sendReportBtn").addEventListener("click", async () => {
-            if (!window._pendingReport) return;
-            const selectedTag = window._selectedReportTag || "";
-            if (!selectedTag) {
-                showToast("Lütfen bir sorun etiketi seçin.");
-                return;
-            }
-            const payload = { ...window._pendingReport, note: selectedTag };
-            if (!SUBMIT_WORKER_URL) {
-                const fallback = `https://github.com/${REPO_OWNER}/${REPO_NAME}/issues/new?title=${encodeURIComponent(`Bildirim (Bitti/Hatalı): ${payload.store} — ${payload.title}`)}&body=${encodeURIComponent(`### Fırsat ID\n${payload.id}\n\n### Kampanya Linki\n${payload.link}\n\n### Sorun / Yorum\n${selectedTag}`)}`;
-                window.open(fallback, "_blank", "noopener,noreferrer");
-                closeReportModal();
-                return;
-            }
-            const btn = document.getElementById("sendReportBtn");
-            btn.disabled = true;
-            btn.textContent = "Gönderiliyor...";
-            try {
-                const res = await fetch(SUBMIT_WORKER_URL, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(payload),
-                });
-                if (!res.ok) throw new Error("Worker hatası");
-                closeReportModal();
-                showToast("Bildiriminiz alındı, teşekkürler!");
-            } catch (_) {
-                showToast("Bildirim gönderilemedi, tekrar deneyin.");
-            } finally {
-                btn.disabled = false;
-                btn.textContent = "Gönder";
             }
         });
 
